@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hub Financeiro — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v2 — Retiro Espiritual 2027 (IBCT)</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -68,6 +68,23 @@
     .tag-ok { background: #dcfce7; color: #166534; }
     .tag-pend { background: #ffedd5; color: #9a3412; }
 
+    .dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 14px; margin-bottom: 14px; }
+    .chart-card { background: var(--sf); border: 1px solid var(--bd); border-radius: 12px; padding: 16px; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }
+    .chart-card h3 { margin: 0 0 10px; font-size: 14.5px; color: var(--pr); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .health-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+    .hp-ok { background: #dcfce7; color: #166534; }
+    .hp-warn { background: #fef3c7; color: #92400e; }
+    .hp-red { background: #fee2e2; color: #991b1b; }
+    .legend-list { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; flex: 1; }
+    .legend-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; display: inline-block; margin-right: 6px; }
+    .donut-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+    .hbar-row { margin-bottom: 9px; }
+    .hbar-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 3px; }
+    .hbar-bg { background: #e2e8f0; border-radius: 999px; height: 10px; overflow: hidden; }
+    .hbar-fill { height: 100%; border-radius: 999px; }
+    .tag-tes { background: #e0f2fe; color: #0369a1; }
+    .nf-pdf-list { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
     .bar-wrap { background: #e2e8f0; border-radius: 999px; height: 9px; overflow: hidden; margin-top: 4px; }
     .bar-fill { height: 100%; background: var(--ac); border-radius: 999px; }
 
@@ -123,20 +140,22 @@
     <div class="kpi-grid" id="kpiGrid"></div>
 
     <div class="tabs no-print" id="tabsBar">
-      <button type="button" class="tab active" data-tab="dre">📊 Resumo &amp; DRE Contábil</button>
+      <button type="button" class="tab active" data-tab="dash">📈 Dashboard Gráfico</button>
+      <button type="button" class="tab" data-tab="dre">📊 Resumo &amp; DRE Contábil</button>
       <button type="button" class="tab" data-tab="projecao">📅 Projeção Mensal (Parcelas até 6×)</button>
       <button type="button" class="tab" data-tab="extras">📝 Lançamentos Livres &amp; Parcerias</button>
       <button type="button" class="tab" data-tab="nfs">🧾 Auditoria de Notas Fiscais</button>
     </div>
 
-    <div id="tab-dre" class="tab-content"></div>
+    <div id="tab-dash" class="tab-content"></div>
+    <div id="tab-dre" class="tab-content" hidden></div>
     <div id="tab-projecao" class="tab-content" hidden></div>
     <div id="tab-extras" class="tab-content" hidden></div>
     <div id="tab-nfs" class="tab-content" hidden></div>
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v1</strong> (01/12/2026)</div>
+    <div><strong>Hub Financeiro v2 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v2</strong> (01/12/2026)</div>
     <div>Leitura automática: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita isolada: <code>retiro_financeiro_extras</code></div>
   </footer>
 
@@ -220,7 +239,8 @@
 
     let sb = null;
     let operador = sessionStorage.getItem(OP_KEY) || "";
-    let activeTab = "dre";
+    let activeTab = "dash";
+    let nfFilter = "todas";
 
     let dbData = {
       familias: [],
@@ -346,6 +366,7 @@
         if (pg.pago || val > 0) {
           if (pg.pago) kanbanPago = R(kanbanPago + val);
           nfsLista.push({
+            cardId: c.id,
             origem: "Kanban (" + (c.fornecedor || c.cat || "Fornecedor") + ")",
             desc: c.titulo,
             valor: val,
@@ -353,7 +374,11 @@
             forma: pg.forma || "-",
             data: pg.data || "-",
             nfOk: !!nf.recebida,
-            nfNumero: nf.numero || ((nf.pdfs && nf.pdfs.length) ? `${nf.pdfs.length} PDF(s)` : "-")
+            nfNumero: nf.numero || "-",
+            nfPdfs: Array.isArray(nf.pdfs) ? nf.pdfs : [],
+            enviadaTesouraria: !!nf.enviadaTesouraria,
+            enviadaEm: nf.enviadaEm || "",
+            enviadaPor: nf.enviadaPor || ""
           });
         }
       });
@@ -401,7 +426,11 @@
               forma: ex.forma || "-",
               data: ex.data || "-",
               nfOk: !!(ex.nf && ex.nf.trim() && ex.nf.trim().toUpperCase() !== "N/A"),
-              nfNumero: ex.nf || "-"
+              nfNumero: ex.nf || "-",
+              nfPdfs: [],
+              enviadaTesouraria: false,
+              enviadaEm: "",
+              enviadaPor: ""
             });
           } else {
             extraDespPrev = R(extraDespPrev + v);
@@ -430,6 +459,108 @@
       };
     }
 
+    function svgDonut(items, total) {
+      if (!total || total <= 0) return `<svg width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="52" fill="none" stroke="#e2e8f0" stroke-width="22"/><text x="75" y="79" text-anchor="middle" font-size="12" fill="#64748b">Sem dados</text></svg>`;
+      const r = 52, cx = 75, cy = 75, circ = 2 * Math.PI * r;
+      let offset = 0;
+      const segs = items.filter(i => i.val > 0).map(i => {
+        const dash = (i.val / total) * circ;
+        const s = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${i.cor}" stroke-width="22" stroke-dasharray="${dash.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"/>`;
+        offset += dash;
+        return s;
+      }).join("");
+      return `<svg width="150" height="150" viewBox="0 0 150 150" style="flex-shrink:0;">
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#f1f5f9" stroke-width="22"/>
+        ${segs}
+        <text x="${cx}" y="${cy - 3}" text-anchor="middle" font-size="10.5" fill="#64748b" font-weight="700">TOTAL</text>
+        <text x="${cx}" y="${cy + 13}" text-anchor="middle" font-size="12" fill="#1e3a5f" font-weight="800">${esc(fmt(total))}</text>
+      </svg>`;
+    }
+
+    function svgCompBars(m) {
+      const pairs = [
+        { lbl: "Realizado (Caixa)", rec: m.recRealizada, desp: m.despRealizada },
+        { lbl: "Previsto / Futuro", rec: R(m.recProjetadaTotal - m.recRealizada), desp: R(m.despProjetadaTotal - m.despRealizada) },
+        { lbl: "Consolidado Total", rec: m.recProjetadaTotal, desp: m.despProjetadaTotal }
+      ];
+      const maxV = Math.max(1, ...pairs.flatMap(p => [p.rec, p.desp]));
+      const w = 440, h = 190, barW = 36, padL = 16;
+      const groupW = 136;
+      const bars = pairs.map((p, i) => {
+        const x0 = padL + i * groupW + 18;
+        const hRec = Math.max(2, (p.rec / maxV) * 120);
+        const hDesp = Math.max(2, (p.desp / maxV) * 120);
+        const yRec = 145 - hRec;
+        const yDesp = 145 - hDesp;
+        return `
+          <rect x="${x0}" y="${yRec}" width="${barW}" height="${hRec}" rx="4" fill="#16a34a"/>
+          <text x="${x0 + barW/2}" y="${yRec - 4}" text-anchor="middle" font-size="9.5" fill="#15803d" font-weight="700">${esc((p.rec/1000).toFixed(1))}k</text>
+          <rect x="${x0 + barW + 8}" y="${yDesp}" width="${barW}" height="${hDesp}" rx="4" fill="#dc2626"/>
+          <text x="${x0 + barW + 8 + barW/2}" y="${yDesp - 4}" text-anchor="middle" font-size="9.5" fill="#b91c1c" font-weight="700">${esc((p.desp/1000).toFixed(1))}k</text>
+          <text x="${x0 + barW + 4}" y="165" text-anchor="middle" font-size="10.5" fill="#334155" font-weight="700">${esc(p.lbl)}</text>
+        `;
+      }).join("");
+      return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;max-height:210px;">
+        <line x1="12" y1="145" x2="${w - 12}" y2="145" stroke="#cbd5e1" stroke-width="1.5"/>
+        ${bars}
+        <rect x="120" y="176" width="10" height="10" rx="2" fill="#16a34a"/><text x="134" y="185" font-size="10.5" fill="#334155">Receitas</text>
+        <rect x="215" y="176" width="10" height="10" rx="2" fill="#dc2626"/><text x="229" y="185" font-size="10.5" fill="#334155">Despesas</text>
+      </svg>`;
+    }
+
+    function svgFluxoMensal(m) {
+      const meses = Object.keys(m.projecaoMeses).sort();
+      if (!meses.length) return `<p style="color:var(--mu);font-size:13px;">Nenhuma parcela ou previsão futura em aberto para plotar no gráfico.</p>`;
+      let acum = m.saldoCaixa;
+      const pts = meses.map(ym => {
+        const r = m.projecaoMeses[ym];
+        const ent = R(r.ins + r.recExtra);
+        const sai = r.despExtra;
+        acum = R(acum + ent - sai);
+        return { ym, ent, sai, acum };
+      });
+      const maxV = Math.max(1, ...pts.flatMap(p => [p.ent, p.sai, Math.abs(p.acum)]));
+      const w = Math.max(440, pts.length * 76 + 40), h = 200;
+      const step = (w - 40) / pts.length;
+      const polyPts = pts.map((p, i) => {
+        const cx = 20 + i * step + step / 2;
+        const cy = 148 - (Math.max(0, p.acum) / maxV) * 118;
+        return `${cx.toFixed(1)},${cy.toFixed(1)}`;
+      }).join(" ");
+      const itemsSvg = pts.map((p, i) => {
+        const cx = 20 + i * step + step / 2;
+        const hEnt = Math.max(2, (p.ent / maxV) * 118);
+        const yEnt = 148 - hEnt;
+        const cy = 148 - (Math.max(0, p.acum) / maxV) * 118;
+        return `
+          <rect x="${cx - 14}" y="${yEnt}" width="28" height="${hEnt}" rx="4" fill="#0d9488" opacity="0.82"/>
+          <circle cx="${cx}" cy="${cy}" r="4.5" fill="#1e3a5f" stroke="#fff" stroke-width="1.5"/>
+          <text x="${cx}" y="${cy - 8}" text-anchor="middle" font-size="9.5" fill="#1e3a5f" font-weight="800">${esc((p.acum/1000).toFixed(1))}k</text>
+          <text x="${cx}" y="166" text-anchor="middle" font-size="10" fill="#475569" font-weight="700">${esc(p.ym.slice(2))}</text>
+        `;
+      }).join("");
+      return `<div style="overflow-x:auto;"><svg viewBox="0 0 ${w} ${h}" style="width:100%;min-width:420px;height:auto;max-height:220px;">
+        <line x1="16" y1="148" x2="${w - 16}" y2="148" stroke="#cbd5e1" stroke-width="1.5"/>
+        ${itemsSvg}
+        <polyline fill="none" stroke="#1e3a5f" stroke-width="2.5" points="${polyPts}"/>
+        <rect x="16" y="180" width="10" height="10" rx="2" fill="#0d9488"/><text x="30" y="189" font-size="10.5" fill="#334155">Entradas do Mês (Parcelas + Extras)</text>
+        <circle cx="245" cy="185" r="4.5" fill="#1e3a5f"/><text x="255" y="189" font-size="10.5" fill="#334155">Saldo Acumulado (Caixa + Parcelas)</text>
+      </svg></div>`;
+    }
+
+    window.abrirPdfHub = function(cardId, pdfIdx) {
+      const c = dbData.kanban.find(x => x.id === cardId);
+      const p = c && c.notaFiscal && c.notaFiscal.pdfs && c.notaFiscal.pdfs[pdfIdx];
+      if (!p || !p.dataUrl) return;
+      const w = window.open("", "_blank");
+      if (w) w.document.write(`<title>${esc(p.nome)}</title><iframe src="${p.dataUrl}" style="width:100%;height:100vh;border:0;"></iframe>`);
+    };
+
+    window.setNfFilter = function(f) {
+      nfFilter = f;
+      renderAll();
+    };
+
     function renderAll() {
       const m = processarConsolidado();
 
@@ -454,6 +585,100 @@
           <div class="lbl">Saldo Projetado Final</div>
           <div class="val ${m.saldoProjetado >= 0 ? "val-ok" : "val-red"}">${fmt(m.saldoProjetado)}</div>
           <div class="sub">A receber (6× + Cantina): +${fmt(R(m.insAReceber + m.cantinaAReceber))} · Sítio a pagar: -${fmt(m.sitioSaldoAPagar)}</div>
+        </div>
+      `;
+
+      // TAB 0: Dashboard Gráfico
+      const cobAtual = m.despProjetadaTotal > 0 ? Math.min(100, Math.round((m.recRealizada / m.despProjetadaTotal) * 100)) : 100;
+      const cobProj = m.despProjetadaTotal > 0 ? Math.min(150, Math.round((m.recProjetadaTotal / m.despProjetadaTotal) * 100)) : 100;
+      const healthCls = m.saldoProjetado > 0 ? "hp-ok" : (m.saldoProjetado === 0 ? "hp-warn" : "hp-red");
+      const healthTxt = m.saldoProjetado > 0 ? "✅ Superávit Projetado" : (m.saldoProjetado === 0 ? "⚖️ Ponto de Equilíbrio" : "⚠️ Déficit Projetado");
+
+      const recComp = [
+        { nome: "Inscrições (Recebido)", val: m.insPago, cor: "#16a34a" },
+        { nome: "Inscrições (Parcelas a Receber)", val: m.insAReceber, cor: "#4ade80" },
+        { nome: "Cantina (Consumo Total)", val: m.cantinaConsumido, cor: "#0d9488" },
+        { nome: "Parcerias de Ministérios", val: R(m.extraParcReal + m.extraParcPrev), cor: "#7c3aed" },
+        { nome: "Ofertas / Almoços / Orç. IBCT", val: R(m.extraRecReal + m.extraRecPrev), cor: "#2563eb" }
+      ];
+      const recTotComp = recComp.reduce((a, x) => R(a + x.val), 0);
+
+      const despComp = [
+        { nome: "Sítio Quinca Donna (Adiant. + Saldo)", val: R(Number(m.acertoCfg.adi || 0) + m.sitioSaldoAPagar), cor: "#dc2626" },
+        { nome: "Fornecedores / Gráficas (Kanban)", val: m.kanbanPago, cor: "#ea580c" },
+        { nome: "Despesas Avulsas / Cantina (Extras)", val: R(m.extraDespReal + m.extraDespPrev), cor: "#d97706" }
+      ];
+      const despMax = Math.max(1, ...despComp.map(d => d.val));
+
+      const nfTot = m.nfsLista.length;
+      const nfEnv = m.nfsLista.filter(n => n.enviadaTesouraria).length;
+      const nfOk = m.nfsLista.filter(n => n.nfOk && !n.enviadaTesouraria).length;
+      const nfPend = m.nfsLista.filter(n => !n.nfOk).length;
+      const tesWa = (dbData.configMap["tesouraria"] || {}).wa || "";
+
+      document.getElementById("tab-dash").innerHTML = `
+        <div class="dash-grid">
+          <div class="chart-card">
+            <h3>
+              <span>🩺 Saúde Financeira &amp; Ponto de Equilíbrio</span>
+              <span class="health-pill ${healthCls}">${healthTxt}</span>
+            </h3>
+            <div style="margin-bottom:12px;">
+              <div class="hbar-top"><span>Cobertura Atual (Caixa Hoje / Despesas Totais)</span><span>${cobAtual}%</span></div>
+              <div class="hbar-bg"><div class="hbar-fill" style="width:${cobAtual}%;background:${cobAtual >= 100 ? "#16a34a" : "#0284c7"}"></div></div>
+            </div>
+            <div style="margin-bottom:12px;">
+              <div class="hbar-top"><span>Cobertura Projetada (Receita Total / Despesas Totais)</span><span>${cobProj}%</span></div>
+              <div class="hbar-bg"><div class="hbar-fill" style="width:${Math.min(100, cobProj)}%;background:${m.saldoProjetado >= 0 ? "#16a34a" : "#dc2626"}"></div></div>
+            </div>
+            <div style="font-size:12px;color:var(--mu);background:#f8fafc;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);">
+              <strong>6 Cortesias abatidas do Sítio:</strong> ${fmt(m.cortesiasValor)} · <strong>WhatsApp Tesouraria:</strong> ${esc(tesWa || "Não configurado nas Inscrições")}
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <h3><span>📊 Receitas × Despesas (Realizado vs. Projetado)</span></h3>
+            ${svgCompBars(m)}
+          </div>
+
+          <div class="chart-card">
+            <h3><span>🍩 Composição das Receitas Projetadas</span></h3>
+            <div class="donut-wrap">
+              ${svgDonut(recComp, recTotComp)}
+              <div class="legend-list">
+                ${recComp.map(i => `
+                  <div class="legend-item">
+                    <span><span class="legend-dot" style="background:${i.cor}"></span>${esc(i.nome)}</span>
+                    <strong>${fmt(i.val)}</strong>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <h3><span>📉 Composição das Despesas</span></h3>
+            ${despComp.map(d => {
+              const pct = Math.round((d.val / despMax) * 100);
+              return `<div class="hbar-row">
+                <div class="hbar-top"><span>${esc(d.nome)}</span><strong>${fmt(d.val)}</strong></div>
+                <div class="hbar-bg"><div class="hbar-fill" style="width:${pct}%;background:${d.cor}"></div></div>
+              </div>`;
+            }).join("")}
+            <div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--bd);">
+              <div style="font-size:12px;font-weight:700;color:var(--pr);margin-bottom:6px;">🧾 Auditoria Rápida de Notas Fiscais (${nfTot} itens)</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:12px;">
+                <span class="tag tag-tes">📲 Enviadas Tesouraria: ${nfEnv}</span>
+                <span class="tag tag-ok">🧾 NF OK: ${nfOk}</span>
+                <span class="tag tag-pend">⏳ Aguardando NF: ${nfPend}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <h3><span>📅 Evolução Mensal — Parcelas a Receber (até 6×) &amp; Saldo Acumulado</span></h3>
+          ${svgFluxoMensal(m)}
         </div>
       `;
 
@@ -552,23 +777,48 @@
       `;
 
       // TAB 4: Auditoria de NFs
+      const nfsFiltradas = m.nfsLista.filter(n => {
+        if (nfFilter === "tes") return n.enviadaTesouraria;
+        if (nfFilter === "ok") return n.nfOk;
+        if (nfFilter === "pend") return !n.nfOk;
+        return true;
+      });
       document.getElementById("tab-nfs").innerHTML = `
         <div class="panel">
-          <h2>Auditoria de Notas Fiscais — CNPJ IBCT 00.108.613/0001-47</h2>
+          <h2>
+            <span>Auditoria de Notas Fiscais — CNPJ IBCT 00.108.613/0001-47</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn-xs" style="${nfFilter==="todas"?"background:var(--pr);color:#fff;":""}" onclick="setNfFilter('todas')">Todas (${m.nfsLista.length})</button>
+              <button type="button" class="btn-xs" style="${nfFilter==="tes"?"background:#0369a1;color:#fff;":""}" onclick="setNfFilter('tes')">📲 Enviadas p/ Tesouraria (${nfEnv})</button>
+              <button type="button" class="btn-xs" style="${nfFilter==="ok"?"background:var(--ok);color:#fff;":""}" onclick="setNfFilter('ok')">🧾 NF OK (${nfEnv + nfOk})</button>
+              <button type="button" class="btn-xs" style="${nfFilter==="pend"?"background:var(--warn);color:#fff;":""}" onclick="setNfFilter('pend')">⏳ Aguardando NF (${nfPend})</button>
+            </div>
+          </h2>
           <table>
-            <thead><tr><th>Origem</th><th>Descrição</th><th>Data</th><th>Forma</th><th class="num">Valor</th><th>Status NF</th><th>Nº / Anexo</th></tr></thead>
+            <thead><tr><th>Origem</th><th>Descrição</th><th>Data / Forma</th><th class="num">Valor</th><th>Status NF &amp; Envio</th><th>Nº / PDFs Anexados (Consulta Permanente)</th></tr></thead>
             <tbody>
-              ${m.nfsLista.length ? m.nfsLista.map(n => `
+              ${nfsFiltradas.length ? nfsFiltradas.map(n => `
                 <tr>
                   <td>${esc(n.origem)}</td>
                   <td><strong>${esc(n.desc)}</strong></td>
-                  <td>${esc(n.data)}</td>
-                  <td>${esc(n.forma)}</td>
+                  <td>${esc(n.data)} · ${esc(n.forma)}</td>
                   <td class="num">${fmt(n.valor)}</td>
-                  <td>${n.nfOk ? `<span class="tag tag-ok">🧾 NF OK</span>` : `<span class="tag tag-pend">⏳ Pendente NF</span>`}</td>
-                  <td>${esc(n.nfNumero)}</td>
+                  <td>
+                    ${n.nfOk ? `<span class="tag tag-ok">🧾 NF OK</span>` : `<span class="tag tag-pend">⏳ Pendente NF</span>`}
+                    ${n.enviadaTesouraria ? `<div style="margin-top:3px;"><span class="tag tag-tes">📲 Tesouraria OK</span><div style="font-size:10.5px;color:var(--mu);">${esc((n.enviadaEm || "").slice(0, 10))} · ${esc(n.enviadaPor || "")}</div></div>` : ""}
+                  </td>
+                  <td>
+                    <div>${esc(n.nfNumero)}</div>
+                    ${(n.nfPdfs && n.nfPdfs.length) ? `<div class="nf-pdf-list">${n.nfPdfs.map((p, pi) => `
+                      <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
+                        <span style="font-size:11px;color:#1e3a5f;font-weight:600;">📎 ${esc(p.nome)}</span>
+                        <button type="button" class="btn-xs" onclick="abrirPdfHub('${n.cardId}', ${pi})">👁 Ver</button>
+                        <a class="btn-xs" href="${p.dataUrl}" download="${esc(p.nome)}" style="text-decoration:none;">⬇ Baixar</a>
+                      </div>
+                    `).join("")}</div>` : ""}
+                  </td>
                 </tr>
-              `).join("") : `<tr><td colspan="7" style="color:var(--mu);">Nenhuma despesa com pagamento registrado ainda no Kanban ou Campos Livres.</td></tr>`}
+              `).join("") : `<tr><td colspan="6" style="color:var(--mu);">Nenhum registro para este filtro.</td></tr>`}
             </tbody>
           </table>
         </div>
@@ -686,7 +936,7 @@
       const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\n");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-      a.download = "balancete-consolidado-retiro-2027.csv";
+      a.download = "balancete-consolidado-retiro-2027-v2.csv";
       a.click();
     };
 
