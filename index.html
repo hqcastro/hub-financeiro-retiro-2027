@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hub Financeiro — Retiro Espiritual 2027 (IBCT)</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --sf: #ffffff;
+      --tx: #1e293b;
+      --mu: #64748b;
+      --bd: #e2e8f0;
+      --pr: #1e3a5f;
+      --ac: #0d9488;
+      --ok: #15803d;
+      --warn: #b45309;
+      --red: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--tx); }
+    header { background: var(--pr); color: #fff; padding: 14px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    header h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    header .sub { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
+    .hdr-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .badge-sync { background: rgba(255,255,255,0.14); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .btn { border: 1px solid var(--bd); background: var(--sf); color: var(--tx); padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+    .btn:hover { background: #f8fafc; }
+    .btn-primary { background: var(--ac); color: #fff; border-color: var(--ac); }
+    .btn-primary:hover { background: #0f766e; }
+    .btn-dark { background: rgba(255,255,255,0.15); color: #fff; border-color: rgba(255,255,255,0.25); }
+    .btn-dark:hover { background: rgba(255,255,255,0.25); }
+    .btn-xs { padding: 3px 8px; font-size: 11.5px; border-radius: 6px; border: 1px solid var(--bd); background: #f8fafc; cursor: pointer; font-weight: 600; color: var(--tx); }
+    .btn-xs:hover { background: #e2e8f0; }
+
+    .container { max-width: 1420px; margin: 0 auto; padding: 16px; }
+    .alert-sql { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; font-size: 13px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi { background: var(--sf); border: 1px solid var(--bd); border-radius: 12px; padding: 14px 16px; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }
+    .kpi .lbl { font-size: 11.5px; text-transform: uppercase; color: var(--mu); font-weight: 700; letter-spacing: .03em; }
+    .kpi .val { font-size: 24px; font-weight: 800; margin-top: 4px; color: var(--pr); }
+    .kpi .sub { font-size: 11.5px; color: var(--mu); margin-top: 4px; }
+    .val-ok { color: var(--ok) !important; }
+    .val-red { color: var(--red) !important; }
+    .val-warn { color: var(--warn) !important; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; border-bottom: 2px solid var(--bd); padding-bottom: 10px; }
+    .tab { border: 1px solid var(--bd); background: var(--sf); color: var(--tx); padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .tab.active { background: var(--pr); color: #fff; border-color: var(--pr); }
+
+    .panel { background: var(--sf); border: 1px solid var(--bd); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+    .panel h2 { margin: 0 0 10px; font-size: 16px; color: var(--pr); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--bd); text-align: left; }
+    th { background: #f8fafc; font-size: 11.5px; text-transform: uppercase; color: var(--mu); font-weight: 700; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.tot-row td { font-weight: 800; background: #f1f5f9; border-top: 2px solid #cbd5e1; color: var(--pr); }
+
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .tag-rec { background: #dcfce7; color: #166534; }
+    .tag-desp { background: #fee2e2; color: #991b1b; }
+    .tag-parc { background: #ede9fe; color: #5b21b6; }
+    .tag-prev { background: #fef3c7; color: #92400e; }
+    .tag-ok { background: #dcfce7; color: #166534; }
+    .tag-pend { background: #ffedd5; color: #9a3412; }
+
+    .bar-wrap { background: #e2e8f0; border-radius: 999px; height: 9px; overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; background: var(--ac); border-radius: 999px; }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.75); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 1000; }
+    .modal-bg[hidden] { display: none; }
+    .modal { background: #fff; border-radius: 12px; max-width: 580px; width: 100%; padding: 20px; max-height: 92vh; overflow-y: auto; }
+    .modal h2 { margin: 0 0 12px; font-size: 17px; color: var(--pr); }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 3px; }
+    .field input, .field select, .field textarea { width: 100%; padding: 8px; border: 1px solid var(--bd); border-radius: 8px; font: inherit; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .modal-btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .app-footer { margin: 16px auto; max-width: 1420px; padding: 10px 14px; background: var(--sf); border: 1px solid var(--bd); border-radius: 10px; font-size: 12px; color: var(--mu); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+
+    @media print {
+      header .hdr-right, .tabs, .no-print { display: none !important; }
+      body { background: #fff; }
+      .panel, .kpi { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div id="telaLogin" class="modal-bg">
+    <div class="modal" style="max-width:390px;">
+      <h2>Hub Financeiro — Retiro IBCT 2027</h2>
+      <p style="color:var(--mu);font-size:13px;margin-top:0;">Informe seu nome e o PIN da equipe (<strong>2027</strong>) para consolidar Inscrições, Cantina, Kanban e Lançamentos Livres.</p>
+      <form id="formLogin">
+        <div class="field"><label>Seu nome (Tesouraria / Coordenação)</label><input id="loginNome" placeholder="Ex.: Tesouraria / Coordenação" required></div>
+        <div class="field"><label>PIN da equipe</label><input id="loginPin" type="password" placeholder="PIN" required></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:10px;">Acessar Hub Financeiro</button>
+      </form>
+    </div>
+  </div>
+
+  <header>
+    <div>
+      <h1>Hub Financeiro Consolidado — Retiro Espiritual 2027 (IBCT)</h1>
+      <div class="sub">CNPJ IBCT: <strong>00.108.613/0001-47</strong> · Inscrições + Cantina + Kanban + Campos Livres · <span id="opLabel"></span></div>
+    </div>
+    <div class="hdr-right">
+      <span id="syncBadge" class="badge-sync">Conectando...</span>
+      <button id="btnNovoExtra" class="btn btn-primary">+ Lançamento Livre / Parceria</button>
+      <button id="btnPrint" class="btn btn-dark">🖨 Imprimir / PDF</button>
+      <button id="btnCsv" class="btn btn-dark">Exportar Balancete CSV</button>
+      <button id="btnReload" class="btn btn-dark">Atualizar Dados</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="avisoSql" class="alert-sql" hidden></div>
+
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <div class="tabs no-print" id="tabsBar">
+      <button type="button" class="tab active" data-tab="dre">📊 Resumo &amp; DRE Contábil</button>
+      <button type="button" class="tab" data-tab="projecao">📅 Projeção Mensal (Parcelas até 6×)</button>
+      <button type="button" class="tab" data-tab="extras">📝 Lançamentos Livres &amp; Parcerias</button>
+      <button type="button" class="tab" data-tab="nfs">🧾 Auditoria de Notas Fiscais</button>
+    </div>
+
+    <div id="tab-dre" class="tab-content"></div>
+    <div id="tab-projecao" class="tab-content" hidden></div>
+    <div id="tab-extras" class="tab-content" hidden></div>
+    <div id="tab-nfs" class="tab-content" hidden></div>
+  </div>
+
+  <footer class="app-footer">
+    <div><strong>Hub Financeiro — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v1</strong> (01/12/2026)</div>
+    <div>Leitura automática: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita isolada: <code>retiro_financeiro_extras</code></div>
+  </footer>
+
+  <!-- Modal Lançamento Livre / Parceria -->
+  <div id="modalExtra" class="modal-bg" hidden>
+    <div class="modal">
+      <h2 id="modalExtraTitle">Novo Lançamento Financeiro / Parceria</h2>
+      <form id="formExtra">
+        <input type="hidden" id="exId">
+        <div class="row2">
+          <div class="field">
+            <label>Tipo de Lançamento</label>
+            <select id="exTipo">
+              <option value="receita">Receita (Oferta / Almoço / Lanche / Orçamento IBCT)</option>
+              <option value="parceria">Parceria / Rateio de Ministério (Repasse p/ despesa)</option>
+              <option value="despesa">Despesa Avulsa (Cantina, Aluguel, Frete, Decoração...)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Situação (Regime)</label>
+            <select id="exStatus">
+              <option value="realizado">Realizado (Já entrou / Já pago no caixa)</option>
+              <option value="previsto">Previsto / Futuro (A receber ou a pagar)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field"><label>Descrição</label><input id="exDesc" placeholder="Ex.: Repasse NUCOM (50% brinquedos infláveis) ou Compra Cantina Atacado" required></div>
+        <div class="row3">
+          <div class="field">
+            <label>Centro de Custo / Categoria</label>
+            <select id="exCat">
+              <option value="Inscrições & Ofertas">Inscrições &amp; Ofertas</option>
+              <option value="Almoços & Lanches">Almoços &amp; Lanches</option>
+              <option value="Orçamento Igreja (IBCT)">Orçamento Igreja (IBCT)</option>
+              <option value="Parceria / Rateio Ministério">Parceria / Rateio Ministério</option>
+              <option value="Cantina (Compras / Insumos)">Cantina (Compras / Insumos)</option>
+              <option value="Decoração & Aluguéis">Decoração &amp; Aluguéis</option>
+              <option value="Gráfica & Comunicação">Gráfica &amp; Comunicação</option>
+              <option value="Logística & Frete">Logística &amp; Frete</option>
+              <option value="Sítio / Hospedagem">Sítio / Hospedagem</option>
+              <option value="Outros">Outros</option>
+            </select>
+          </div>
+          <div class="field"><label>Valor (R$)</label><input id="exValor" placeholder="Ex.: 450,00" required></div>
+          <div class="field"><label>Data (Realização ou Previsão)</label><input id="exData" type="date" required></div>
+        </div>
+        <div class="row3">
+          <div class="field">
+            <label>Forma</label>
+            <select id="exForma">
+              <option value="PIX">PIX</option>
+              <option value="Dinheiro (espécie)">Dinheiro (espécie)</option>
+              <option value="Transferência / Orçamento">Transferência / Orçamento</option>
+              <option value="Cartão">Cartão</option>
+              <option value="Outro">Outro</option>
+            </select>
+          </div>
+          <div class="field"><label>Origem / Ministério / Fornecedor</label><input id="exOrigem" placeholder="Ex.: Ministério Adm. / Atacadão"></div>
+          <div class="field"><label>Nota Fiscal (CNPJ 00.108.613/0001-47)</label><input id="exNf" placeholder="Ex.: NF 1234 ou N/A"></div>
+        </div>
+        <div class="field"><label>Observações p/ Diretoria e Assembleia</label><textarea id="exObs" rows="2"></textarea></div>
+        <div class="modal-btns">
+          <button type="button" id="btnDelExtra" class="btn" style="color:var(--red);margin-right:auto;" hidden>Excluir</button>
+          <button type="button" id="btnCancelExtra" class="btn">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Lançamento</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_CONFIG = {
+      url: "https://potijcpswtjttvwrlvto.supabase.co",
+      anonKey: "sb_publishable_qGvw72g8ub1MuUdcrUldgg_jAXTNH0E",
+      pin: "2027"
+    };
+
+    const OP_KEY = "hub_fin_2027_op";
+    const AUTH_KEY = "hub_fin_2027_auth";
+    const LOCAL_EXTRAS_KEY = "hub_fin_2027_extras_cache";
+
+    let sb = null;
+    let operador = sessionStorage.getItem(OP_KEY) || "";
+    let activeTab = "dre";
+
+    let dbData = {
+      familias: [],
+      pagamentos: [],
+      configMap: {},
+      kanban: [],
+      extras: JSON.parse(localStorage.getItem(LOCAL_EXTRAS_KEY) || "[]")
+    };
+
+    function R(v) { return Math.round((Number(v) || 0) * 100) / 100; }
+    function parseBRL(s) {
+      if (typeof s === "number") return isNaN(s) ? 0 : s;
+      const str = String(s || "").trim();
+      if (!str) return 0;
+      if (str.includes(",")) return parseFloat(str.replace(/\./g, "").replace(",", ".")) || 0;
+      return parseFloat(str) || 0;
+    }
+    function fmt(v) {
+      return (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+    function setBadge(txt, bg) {
+      const el = document.getElementById("syncBadge");
+      el.textContent = txt;
+      el.style.background = bg || "rgba(255,255,255,0.14)";
+    }
+
+    // Regras de valores das inscrições (espelho do Sistema de Inscrições 2027)
+    function valMembro(m) {
+      if (!m) return 0;
+      if (m.isento || m.cat === "ISENTO") return 0;
+      if (m.tipo === "D" || m.regime === "Diária") {
+        const d = Number(m.dias || 1);
+        return (m.meia || m.cat === "MEIA") ? 72.5 * d : 145 * d;
+      }
+      return (m.meia || m.cat === "MEIA") ? 282.5 : 565;
+    }
+    function calcFamilia(f, ps) {
+      const totBase = R((f.membros || []).reduce((a, m) => a + (m.cortesia ? 0 : valMembro(m)), 0));
+      const n = Math.max(1, Math.min(6, Number(f.parcelas || 1)));
+      const pago = R(ps.reduce((a, p) => a + (Number(p.valor) || 0) + (Number(p.centId) || 0), 0));
+      const tot = totBase;
+      const pv = R(tot / n);
+      const v1 = f.v1 || "2026-10-10";
+      const d0 = new Date(v1 + "T12:00:00");
+      let rest = pago;
+      const cron = [];
+      for (let k = 1; k <= n; k++) {
+        const vParc = (k === n) ? R(tot - pv * (n - 1)) : pv;
+        const am = Math.min(rest, vParc);
+        rest = R(rest - am);
+        const sd = R(vParc - am);
+        const dt = new Date(d0);
+        dt.setMonth(dt.getMonth() + (k - 1));
+        const ym = isNaN(dt.getTime()) ? "Sem data" : dt.toISOString().slice(0, 7);
+        cron.push({ k, v: vParc, am, sd, ym });
+      }
+      return { tot, pago, saldo: Math.max(0, R(tot - pago)), cron };
+    }
+
+    function processarConsolidado() {
+      // 1. Inscrições
+      const pagsPorFam = {};
+      dbData.pagamentos.forEach(p => {
+        if (!p.fam) return;
+        pagsPorFam[p.fam] = pagsPorFam[p.fam] || [];
+        pagsPorFam[p.fam].push(p);
+      });
+
+      let insContratado = 0, insPago = 0, insAReceber = 0;
+      const projecaoMeses = {};
+      dbData.familias.forEach(f => {
+        const c = calcFamilia(f.dados, pagsPorFam[f.id] || []);
+        insContratado = R(insContratado + c.tot);
+        insPago = R(insPago + c.pago);
+        insAReceber = R(insAReceber + c.saldo);
+        c.cron.forEach(p => {
+          if (p.sd > 0.01) {
+            projecaoMeses[p.ym] = projecaoMeses[p.ym] || { ins: 0, recExtra: 0, despExtra: 0 };
+            projecaoMeses[p.ym].ins = R(projecaoMeses[p.ym].ins + p.sd);
+          }
+        });
+      });
+
+      // 2. Cantina (config prefixo cnt-mov-)
+      let cantinaConsumido = 0, cantinaPago = 0;
+      Object.entries(dbData.configMap).forEach(([id, dados]) => {
+        if (id.startsWith("cnt-mov-") && dados) {
+          const v = Number(dados.valor || 0);
+          if (dados.tipo === "pagamento") cantinaPago = R(cantinaPago + v);
+          else if (dados.tipo === "consumo") cantinaConsumido = R(cantinaConsumido + v);
+        }
+      });
+      const cantinaAReceber = Math.max(0, R(cantinaConsumido - cantinaPago));
+
+      // 3. Sítio / Acerto (config/acerto_final ou config/acerto)
+      const acertoFinal = dbData.configMap["acerto_final"];
+      const acertoCfg = dbData.configMap["acerto"] || {};
+      const cortesiasValor = R(6 * 565); // 6 cortesias padrão
+      let sitioTotal = 0, sitioAbatimentos = cortesiasValor, sitioSaldoAPagar = 0;
+      if (acertoFinal && acertoFinal.tot !== undefined) {
+        sitioTotal = Number(acertoFinal.tot || 0);
+        sitioAbatimentos = Number(acertoFinal.ab || cortesiasValor);
+        sitioSaldoAPagar = Number(acertoFinal.saldo || 0);
+      } else {
+        const adi = Number(acertoCfg.adi || 0);
+        const brq = Number(acertoCfg.brq || 0);
+        const out = Number(acertoCfg.out || 0);
+        sitioAbatimentos = R(adi + brq + out + cortesiasValor);
+        sitioTotal = insContratado;
+        sitioSaldoAPagar = Math.max(0, R(sitioTotal - sitioAbatimentos));
+      }
+
+      // 4. Kanban NUCOM (despesas pagas + NFs)
+      let kanbanPago = 0;
+      const nfsLista = [];
+      dbData.kanban.forEach(c => {
+        const pg = c.pagamento || {};
+        const nf = c.notaFiscal || {};
+        const val = parseBRL(pg.valor);
+        if (pg.pago || val > 0) {
+          if (pg.pago) kanbanPago = R(kanbanPago + val);
+          nfsLista.push({
+            origem: "Kanban (" + (c.fornecedor || c.cat || "Fornecedor") + ")",
+            desc: c.titulo,
+            valor: val,
+            pago: !!pg.pago,
+            forma: pg.forma || "-",
+            data: pg.data || "-",
+            nfOk: !!nf.recebida,
+            nfNumero: nf.numero || ((nf.pdfs && nf.pdfs.length) ? `${nf.pdfs.length} PDF(s)` : "-")
+          });
+        }
+      });
+
+      // 5. Campos Livres & Parcerias
+      let extraRecReal = 0, extraRecPrev = 0, extraParcReal = 0, extraParcPrev = 0, extraDespReal = 0, extraDespPrev = 0;
+      const dreReceitasCat = {
+        "Inscrições (Recebido)": insPago,
+        "Cantina (Recebido)": cantinaPago
+      };
+      const dreDespesasCat = {
+        "Fornecedores / Gráficas / Produção (Kanban)": kanbanPago
+      };
+
+      dbData.extras.forEach(ex => {
+        const v = parseBRL(ex.valor);
+        const ym = (ex.data || "").slice(0, 7) || "Sem data";
+        if (ex.tipo === "receita") {
+          if (ex.status === "realizado") {
+            extraRecReal = R(extraRecReal + v);
+            dreReceitasCat[ex.cat] = R((dreReceitasCat[ex.cat] || 0) + v);
+          } else {
+            extraRecPrev = R(extraRecPrev + v);
+            projecaoMeses[ym] = projecaoMeses[ym] || { ins: 0, recExtra: 0, despExtra: 0 };
+            projecaoMeses[ym].recExtra = R(projecaoMeses[ym].recExtra + v);
+          }
+        } else if (ex.tipo === "parceria") {
+          if (ex.status === "realizado") {
+            extraParcReal = R(extraParcReal + v);
+            dreReceitasCat["Parcerias / Rateios de Ministérios"] = R((dreReceitasCat["Parcerias / Rateios de Ministérios"] || 0) + v);
+          } else {
+            extraParcPrev = R(extraParcPrev + v);
+            projecaoMeses[ym] = projecaoMeses[ym] || { ins: 0, recExtra: 0, despExtra: 0 };
+            projecaoMeses[ym].recExtra = R(projecaoMeses[ym].recExtra + v);
+          }
+        } else if (ex.tipo === "despesa") {
+          if (ex.status === "realizado") {
+            extraDespReal = R(extraDespReal + v);
+            dreDespesasCat[ex.cat] = R((dreDespesasCat[ex.cat] || 0) + v);
+            nfsLista.push({
+              origem: "Campo Livre (" + (ex.origem || ex.cat) + ")",
+              desc: ex.desc,
+              valor: v,
+              pago: true,
+              forma: ex.forma || "-",
+              data: ex.data || "-",
+              nfOk: !!(ex.nf && ex.nf.trim() && ex.nf.trim().toUpperCase() !== "N/A"),
+              nfNumero: ex.nf || "-"
+            });
+          } else {
+            extraDespPrev = R(extraDespPrev + v);
+            projecaoMeses[ym] = projecaoMeses[ym] || { ins: 0, recExtra: 0, despExtra: 0 };
+            projecaoMeses[ym].despExtra = R(projecaoMeses[ym].despExtra + v);
+          }
+        }
+      });
+
+      const recRealizada = R(insPago + cantinaPago + extraRecReal + extraParcReal);
+      const despRealizada = R(kanbanPago + extraDespReal + Number(acertoCfg.adi || 0));
+      const saldoCaixa = R(recRealizada - despRealizada);
+
+      const recProjetadaTotal = R(recRealizada + insAReceber + cantinaAReceber + extraRecPrev + extraParcPrev);
+      const despProjetadaTotal = R(despRealizada + sitioSaldoAPagar + extraDespPrev);
+      const saldoProjetado = R(recProjetadaTotal - despProjetadaTotal);
+
+      return {
+        insContratado, insPago, insAReceber,
+        cantinaConsumido, cantinaPago, cantinaAReceber,
+        sitioTotal, sitioAbatimentos, sitioSaldoAPagar, cortesiasValor, acertoCfg,
+        kanbanPago, extraRecReal, extraRecPrev, extraParcReal, extraParcPrev, extraDespReal, extraDespPrev,
+        recRealizada, despRealizada, saldoCaixa,
+        recProjetadaTotal, despProjetadaTotal, saldoProjetado,
+        projecaoMeses, dreReceitasCat, dreDespesasCat, nfsLista
+      };
+    }
+
+    function renderAll() {
+      const m = processarConsolidado();
+
+      // KPIs
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi">
+          <div class="lbl">Receita Realizada (Caixa)</div>
+          <div class="val val-ok">${fmt(m.recRealizada)}</div>
+          <div class="sub">Inscrições: ${fmt(m.insPago)} · Cantina: ${fmt(m.cantinaPago)} · Extras/Parcerias: ${fmt(R(m.extraRecReal + m.extraParcReal))}</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Despesa Realizada (Caixa)</div>
+          <div class="val val-red">${fmt(m.despRealizada)}</div>
+          <div class="sub">Kanban Fornecedores: ${fmt(m.kanbanPago)} · Avulsas: ${fmt(m.extraDespReal)}</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Saldo Atual em Caixa</div>
+          <div class="val ${m.saldoCaixa >= 0 ? "val-ok" : "val-red"}">${fmt(m.saldoCaixa)}</div>
+          <div class="sub">Disponível hoje antes das obrigações futuras</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Saldo Projetado Final</div>
+          <div class="val ${m.saldoProjetado >= 0 ? "val-ok" : "val-red"}">${fmt(m.saldoProjetado)}</div>
+          <div class="sub">A receber (6× + Cantina): +${fmt(R(m.insAReceber + m.cantinaAReceber))} · Sítio a pagar: -${fmt(m.sitioSaldoAPagar)}</div>
+        </div>
+      `;
+
+      // TAB 1: DRE Contábil
+      const recRows = Object.entries(m.dreReceitasCat).filter(([, v]) => v > 0);
+      const despRows = Object.entries(m.dreDespesasCat).filter(([, v]) => v > 0);
+      document.getElementById("tab-dre").innerHTML = `
+        <div class="grid2">
+          <div class="panel">
+            <h2>Receitas Realizadas (Entradas)</h2>
+            <table>
+              <thead><tr><th>Categoria / Fonte</th><th class="num">Valor (R$)</th></tr></thead>
+              <tbody>
+                ${recRows.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${fmt(v)}</td></tr>`).join("")}
+                <tr class="tot-row"><td>Total de Receitas Realizadas</td><td class="num">${fmt(m.recRealizada)}</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="panel">
+            <h2>Despesas Realizadas &amp; Compromissos do Sítio</h2>
+            <table>
+              <thead><tr><th>Centro de Custo</th><th class="num">Valor (R$)</th></tr></thead>
+              <tbody>
+                ${despRows.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${fmt(v)}</td></tr>`).join("")}
+                <tr><td>Adiantamento Sítio Quinca Donna</td><td class="num">${fmt(m.acertoCfg.adi || 0)}</td></tr>
+                <tr><td><em>Saldo Previsto Sítio (após 6 cortesias = ${fmt(m.cortesiasValor)})</em></td><td class="num val-warn">${fmt(m.sitioSaldoAPagar)}</td></tr>
+                <tr class="tot-row"><td>Total Despesas Realizadas (Caixa)</td><td class="num">${fmt(m.despRealizada)}</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Resumo Contábil Consolidado (Diretoria &amp; Assembleia)</h2>
+          <table>
+            <thead><tr><th>Indicador</th><th class="num">Realizado Hoje</th><th class="num">Previsto / A Realizar</th><th class="num">Consolidado Projetado</th></tr></thead>
+            <tbody>
+              <tr><td>Inscrições (${dbData.familias.length} famílias/grupos)</td><td class="num">${fmt(m.insPago)}</td><td class="num">${fmt(m.insAReceber)}</td><td class="num">${fmt(m.insContratado)}</td></tr>
+              <tr><td>Cantina do Retiro</td><td class="num">${fmt(m.cantinaPago)}</td><td class="num">${fmt(m.cantinaAReceber)}</td><td class="num">${fmt(m.cantinaConsumido)}</td></tr>
+              <tr><td>Ofertas, Almoços, Lanches &amp; Orçamento IBCT</td><td class="num">${fmt(m.extraRecReal)}</td><td class="num">${fmt(m.extraRecPrev)}</td><td class="num">${fmt(R(m.extraRecReal + m.extraRecPrev))}</td></tr>
+              <tr><td>Parcerias &amp; Rateios de Outros Ministérios</td><td class="num">${fmt(m.extraParcReal)}</td><td class="num">${fmt(m.extraParcPrev)}</td><td class="num">${fmt(R(m.extraParcReal + m.extraParcPrev))}</td></tr>
+              <tr><td>Despesas (Kanban + Avulsas + Sítio Quinca Donna)</td><td class="num val-red">-${fmt(m.despRealizada)}</td><td class="num val-red">-${fmt(R(m.sitioSaldoAPagar + m.extraDespPrev))}</td><td class="num val-red">-${fmt(m.despProjetadaTotal)}</td></tr>
+              <tr class="tot-row"><td>Resultado Líquido do Retiro 2027</td><td class="num">${fmt(m.saldoCaixa)}</td><td class="num">${fmt(R(m.saldoProjetado - m.saldoCaixa))}</td><td class="num">${fmt(m.saldoProjetado)}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      // TAB 2: Projeção Mensal
+      const mesesOrd = Object.keys(m.projecaoMeses).sort();
+      let acum = m.saldoCaixa;
+      document.getElementById("tab-projecao").innerHTML = `
+        <div class="panel">
+          <h2>Projeção de Fluxo de Caixa Mês a Mês (Parcelas até 6× + Previstos)</h2>
+          <p style="font-size:12.5px;color:var(--mu);margin-top:0;">Saldo inicial de partida em caixa hoje: <strong>${fmt(m.saldoCaixa)}</strong>. As parcelas futuras das inscrições são agrupadas automaticamente pelo mês de vencimento.</p>
+          <table>
+            <thead><tr><th>Mês (AAAA-MM)</th><th class="num">Parcelas Inscrições</th><th class="num">Extras / Parcerias Prev.</th><th class="num">Despesas Prev.</th><th class="num">Saldo do Mês</th><th class="num">Saldo Acumulado</th></tr></thead>
+            <tbody>
+              ${mesesOrd.length ? mesesOrd.map(ym => {
+                const row = m.projecaoMeses[ym];
+                const net = R(row.ins + row.recExtra - row.despExtra);
+                acum = R(acum + net);
+                return `<tr><td><strong>${esc(ym)}</strong></td><td class="num">${fmt(row.ins)}</td><td class="num">${fmt(row.recExtra)}</td><td class="num val-red">${fmt(row.despExtra)}</td><td class="num">${fmt(net)}</td><td class="num"><strong>${fmt(acum)}</strong></td></tr>`;
+              }).join("") : `<tr><td colspan="6" style="color:var(--mu);">Nenhuma parcela ou previsão futura em aberto.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      // TAB 3: Lançamentos Livres & Parcerias
+      document.getElementById("tab-extras").innerHTML = `
+        <div class="panel">
+          <h2>
+            <span>Lançamentos Livres &amp; Parcerias de Ministérios (${dbData.extras.length})</span>
+            <button type="button" class="btn btn-primary" onclick="abrirModalExtra(null)">+ Novo Lançamento</button>
+          </h2>
+          <table>
+            <thead><tr><th>Data</th><th>Tipo</th><th>Descrição</th><th>Categoria</th><th>Origem / Ministério</th><th>NF</th><th class="num">Valor</th><th>Ações</th></tr></thead>
+            <tbody>
+              ${dbData.extras.length ? dbData.extras.map(ex => {
+                const tagCls = ex.tipo === "despesa" ? "tag-desp" : (ex.tipo === "parceria" ? "tag-parc" : "tag-rec");
+                const tagLbl = ex.tipo === "despesa" ? "Despesa" : (ex.tipo === "parceria" ? "Parceria Min." : "Receita");
+                return `<tr>
+                  <td>${esc(ex.data || "-")}</td>
+                  <td><span class="tag ${tagCls}">${tagLbl}</span> ${ex.status === "previsto" ? `<span class="tag tag-prev">Previsto</span>` : ""}</td>
+                  <td><strong>${esc(ex.desc)}</strong>${ex.obs ? `<div style="font-size:11px;color:var(--mu);">${esc(ex.obs)}</div>` : ""}</td>
+                  <td>${esc(ex.cat)}</td>
+                  <td>${esc(ex.origem || "-")}</td>
+                  <td>${esc(ex.nf || "-")}</td>
+                  <td class="num"><strong>${fmt(parseBRL(ex.valor))}</strong></td>
+                  <td><button type="button" class="btn-xs" onclick="abrirModalExtra('${ex.id}')">Editar</button></td>
+                </tr>`;
+              }).join("") : `<tr><td colspan="8" style="color:var(--mu);">Nenhum lançamento extra cadastrado ainda. Clique em <strong>+ Novo Lançamento</strong> para registrar ofertas, almoços, compras da cantina ou rateios de ministérios.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      // TAB 4: Auditoria de NFs
+      document.getElementById("tab-nfs").innerHTML = `
+        <div class="panel">
+          <h2>Auditoria de Notas Fiscais — CNPJ IBCT 00.108.613/0001-47</h2>
+          <table>
+            <thead><tr><th>Origem</th><th>Descrição</th><th>Data</th><th>Forma</th><th class="num">Valor</th><th>Status NF</th><th>Nº / Anexo</th></tr></thead>
+            <tbody>
+              ${m.nfsLista.length ? m.nfsLista.map(n => `
+                <tr>
+                  <td>${esc(n.origem)}</td>
+                  <td><strong>${esc(n.desc)}</strong></td>
+                  <td>${esc(n.data)}</td>
+                  <td>${esc(n.forma)}</td>
+                  <td class="num">${fmt(n.valor)}</td>
+                  <td>${n.nfOk ? `<span class="tag tag-ok">🧾 NF OK</span>` : `<span class="tag tag-pend">⏳ Pendente NF</span>`}</td>
+                  <td>${esc(n.nfNumero)}</td>
+                </tr>
+              `).join("") : `<tr><td colspan="7" style="color:var(--mu);">Nenhuma despesa com pagamento registrado ainda no Kanban ou Campos Livres.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // Tabs
+    document.getElementById("tabsBar").addEventListener("click", e => {
+      const btn = e.target.closest(".tab");
+      if (!btn) return;
+      activeTab = btn.dataset.tab;
+      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t === btn));
+      document.querySelectorAll(".tab-content").forEach(c => { c.hidden = (c.id !== "tab-" + activeTab); });
+    });
+
+    // Modal Extra
+    window.abrirModalExtra = function(id) {
+      const btnDel = document.getElementById("btnDelExtra");
+      if (id) {
+        const ex = dbData.extras.find(x => x.id === id);
+        if (!ex) return;
+        document.getElementById("modalExtraTitle").textContent = "Editar Lançamento";
+        document.getElementById("exId").value = ex.id;
+        document.getElementById("exTipo").value = ex.tipo || "receita";
+        document.getElementById("exStatus").value = ex.status || "realizado";
+        document.getElementById("exDesc").value = ex.desc || "";
+        document.getElementById("exCat").value = ex.cat || "Outros";
+        document.getElementById("exValor").value = ex.valor || "";
+        document.getElementById("exData").value = ex.data || new Date().toISOString().slice(0, 10);
+        document.getElementById("exForma").value = ex.forma || "PIX";
+        document.getElementById("exOrigem").value = ex.origem || "";
+        document.getElementById("exNf").value = ex.nf || "";
+        document.getElementById("exObs").value = ex.obs || "";
+        btnDel.hidden = false;
+      } else {
+        document.getElementById("modalExtraTitle").textContent = "Novo Lançamento Financeiro / Parceria";
+        document.getElementById("formExtra").reset();
+        document.getElementById("exId").value = "";
+        document.getElementById("exData").value = new Date().toISOString().slice(0, 10);
+        btnDel.hidden = true;
+      }
+      document.getElementById("modalExtra").hidden = false;
+    };
+
+    document.getElementById("btnNovoExtra").onclick = () => abrirModalExtra(null);
+    document.getElementById("btnCancelExtra").onclick = () => { document.getElementById("modalExtra").hidden = true; };
+
+    document.getElementById("formExtra").addEventListener("submit", async e => {
+      e.preventDefault();
+      const idExist = document.getElementById("exId").value;
+      const obj = {
+        id: idExist || ("EX_" + Date.now().toString(36)),
+        tipo: document.getElementById("exTipo").value,
+        status: document.getElementById("exStatus").value,
+        desc: document.getElementById("exDesc").value.trim(),
+        cat: document.getElementById("exCat").value,
+        valor: document.getElementById("exValor").value.trim(),
+        data: document.getElementById("exData").value,
+        forma: document.getElementById("exForma").value,
+        origem: document.getElementById("exOrigem").value.trim(),
+        nf: document.getElementById("exNf").value.trim(),
+        obs: document.getElementById("exObs").value.trim(),
+        updatedBy: operador,
+        updatedAt: new Date().toISOString()
+      };
+      if (idExist) {
+        const idx = dbData.extras.findIndex(x => x.id === idExist);
+        if (idx >= 0) dbData.extras[idx] = obj;
+      } else {
+        dbData.extras.push(obj);
+      }
+      localStorage.setItem(LOCAL_EXTRAS_KEY, JSON.stringify(dbData.extras));
+      document.getElementById("modalExtra").hidden = true;
+      renderAll();
+      if (sb && navigator.onLine) {
+        const { error } = await sb.from("retiro_financeiro_extras").upsert({ id: obj.id, dados: obj, updated_at: obj.updatedAt }, { onConflict: "id" });
+        if (error) {
+          document.getElementById("avisoSql").hidden = false;
+          document.getElementById("avisoSql").innerHTML = `<strong>Atenção (1º uso):</strong> execute o script <code>SQL_SUPABASE_HUB_FINANCEIRO.sql</code> no Supabase para gravar lançamentos extras na nuvem.`;
+        }
+      }
+    });
+
+    document.getElementById("btnDelExtra").onclick = async () => {
+      const id = document.getElementById("exId").value;
+      if (!id || !confirm("Excluir este lançamento?")) return;
+      dbData.extras = dbData.extras.filter(x => x.id !== id);
+      localStorage.setItem(LOCAL_EXTRAS_KEY, JSON.stringify(dbData.extras));
+      document.getElementById("modalExtra").hidden = true;
+      renderAll();
+      if (sb && navigator.onLine) {
+        await sb.from("retiro_financeiro_extras").delete().eq("id", id);
+      }
+    };
+
+    // Exportar CSV e Imprimir
+    document.getElementById("btnPrint").onclick = () => window.print();
+    document.getElementById("btnCsv").onclick = () => {
+      const m = processarConsolidado();
+      const rows = [
+        ["Grupo", "Descricao", "Valor"],
+        ["Receita Realizada", "Inscricoes (Pago)", m.insPago],
+        ["Receita Realizada", "Cantina (Pago)", m.cantinaPago],
+        ["Receita Realizada", "Extras / Ofertas / Orcamento", m.extraRecReal],
+        ["Receita Realizada", "Parcerias de Ministerios", m.extraParcReal],
+        ["Despesa Realizada", "Kanban Fornecedores (Pago)", m.kanbanPago],
+        ["Despesa Realizada", "Despesas Avulsas", m.extraDespReal],
+        ["Despesa Realizada", "Adiantamento Sitio", m.acertoCfg.adi || 0],
+        ["Projecao Futura", "Inscricoes a Receber (Parcelas)", m.insAReceber],
+        ["Projecao Futura", "Cantina a Receber", m.cantinaAReceber],
+        ["Projecao Futura", "Saldo a Pagar Sitio (apos 6 cortesias)", m.sitioSaldoAPagar],
+        ["Resultado", "Saldo Atual em Caixa", m.saldoCaixa],
+        ["Resultado", "Saldo Projetado Final", m.saldoProjetado]
+      ];
+      const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = "balancete-consolidado-retiro-2027.csv";
+      a.click();
+    };
+
+    async function carregarTudo() {
+      if (!sb || !navigator.onLine) {
+        setBadge("● Offline (cache local)", "#b45309");
+        return;
+      }
+      setBadge("Sincronizando...", "#0284c7");
+      try {
+        const [rFam, rPag, rCfg, rKan, rExt] = await Promise.all([
+          sb.from("familias").select("id, dados"),
+          sb.from("pagamentos").select("id, dados"),
+          sb.from("config").select("id, dados"),
+          sb.from("nucom_kanban").select("id, dados"),
+          sb.from("retiro_financeiro_extras").select("id, dados")
+        ]);
+
+        if (!rFam.error && rFam.data) dbData.familias = rFam.data.map(r => ({ id: r.id, dados: r.dados || {} }));
+        if (!rPag.error && rPag.data) dbData.pagamentos = rPag.data.map(r => ({ id: r.id, ...(r.dados || {}) }));
+        if (!rCfg.error && rCfg.data) {
+          dbData.configMap = {};
+          rCfg.data.forEach(r => { dbData.configMap[r.id] = r.dados || {}; });
+        }
+        if (!rKan.error && rKan.data) {
+          dbData.kanban = rKan.data.filter(r => r.id !== "__BOARD_CONFIG__").map(r => r.dados || {});
+        }
+        if (rExt.error) {
+          document.getElementById("avisoSql").hidden = false;
+          document.getElementById("avisoSql").innerHTML = `<strong>1º uso no Supabase:</strong> rode o script <code>SQL_SUPABASE_HUB_FINANCEIRO.sql</code> no SQL Editor para liberar a tabela <code>retiro_financeiro_extras</code>.`;
+        } else {
+          document.getElementById("avisoSql").hidden = true;
+          dbData.extras = (rExt.data || []).map(r => r.dados || {});
+          localStorage.setItem(LOCAL_EXTRAS_KEY, JSON.stringify(dbData.extras));
+        }
+
+        setBadge("● Online (consolidado)", "#15803d");
+        renderAll();
+      } catch (e) {
+        console.error(e);
+        setBadge("● Erro de conexão", "#b91c1c");
+      }
+    }
+
+    function iniciarSupabase() {
+      if (typeof window.supabase === "undefined") return;
+      sb = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
+      carregarTudo();
+    }
+
+    document.getElementById("btnReload").onclick = () => carregarTudo();
+
+    function aplicarOp() {
+      document.getElementById("opLabel").textContent = operador ? `Operador: ${operador}` : "";
+    }
+    if (sessionStorage.getItem(AUTH_KEY) === "1" && operador) {
+      document.getElementById("telaLogin").hidden = true;
+      aplicarOp();
+      iniciarSupabase();
+    }
+    document.getElementById("formLogin").addEventListener("submit", e => {
+      e.preventDefault();
+      const nome = document.getElementById("loginNome").value.trim();
+      const pin = document.getElementById("loginPin").value.trim();
+      if (!nome) return alert("Informe seu nome.");
+      if (pin !== SUPABASE_CONFIG.pin) return alert("PIN incorreto (use 2027).");
+      operador = nome;
+      sessionStorage.setItem(OP_KEY, nome);
+      sessionStorage.setItem(AUTH_KEY, "1");
+      document.getElementById("telaLogin").hidden = true;
+      aplicarOp();
+      iniciarSupabase();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
