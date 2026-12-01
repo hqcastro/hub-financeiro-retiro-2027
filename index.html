@@ -3,8 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hub Financeiro v2 — Retiro Espiritual 2027 (IBCT)</title>
+  <meta name="referrer" content="no-referrer">
+  <title>Hub Financeiro v3 — Retiro Espiritual 2027 (IBCT)</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -100,6 +104,13 @@
     .modal-btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 14px; }
     .app-footer { margin: 16px auto; max-width: 1420px; padding: 10px 14px; background: var(--sf); border: 1px solid var(--bd); border-radius: 10px; font-size: 12px; color: var(--mu); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
 
+    body.privacy-blur .kpi .val, body.privacy-blur td.num, body.privacy-blur .val-ok, body.privacy-blur .val-red, body.privacy-blur .val-warn { filter: blur(6px); user-select: none; }
+    .lgpd-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 11px; font-size: 11.5px; color: #334155; margin-bottom: 12px; }
+    .btn-pdf { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .btn-pdf:hover { background: #b91c1c; }
+    .btn-pptx { background: #d97706; color: #fff; border-color: #d97706; }
+    .btn-pptx:hover { background: #b45309; }
+
     @media print {
       header .hdr-right, .tabs, .no-print { display: none !important; }
       body { background: #fff; }
@@ -109,13 +120,17 @@
 </head>
 <body>
   <div id="telaLogin" class="modal-bg">
-    <div class="modal" style="max-width:390px;">
-      <h2>Hub Financeiro — Retiro IBCT 2027</h2>
-      <p style="color:var(--mu);font-size:13px;margin-top:0;">Informe seu nome e o PIN da equipe (<strong>2027</strong>) para consolidar Inscrições, Cantina, Kanban e Lançamentos Livres.</p>
+    <div class="modal" style="max-width:420px;">
+      <h2>🔒 Hub Financeiro — Retiro IBCT 2027</h2>
+      <p style="color:var(--mu);font-size:13px;margin-top:0;">Acesso restrito à <strong>Tesouraria e Coordenação</strong> para consolidação financeira e emissão de relatórios (PDF / PPTX).</p>
+      <div class="lgpd-box">
+        <strong>🛡️ Conformidade LGPD (Lei nº 13.709/2018):</strong> Os relatórios exibem apenas dados financeiros agregados, sem expor nomes completos, CPFs ou telefones de participantes. A sessão é encerrada automaticamente após 15 min de inatividade.
+      </div>
+      <div id="loginErro" class="alert-sql" style="background:#fef2f2;border-color:#fca5a5;color:#991b1b;" hidden></div>
       <form id="formLogin">
-        <div class="field"><label>Seu nome (Tesouraria / Coordenação)</label><input id="loginNome" placeholder="Ex.: Tesouraria / Coordenação" required></div>
-        <div class="field"><label>PIN da equipe</label><input id="loginPin" type="password" placeholder="PIN" required></div>
-        <button type="submit" class="btn btn-primary" style="width:100%;padding:10px;">Acessar Hub Financeiro</button>
+        <div class="field"><label>Seu nome (Tesouraria / Coordenação)</label><input id="loginNome" autocomplete="off" placeholder="Ex.: Tesouraria / Coordenação" required></div>
+        <div class="field"><label>PIN de Acesso</label><input id="loginPin" type="password" inputmode="numeric" autocomplete="off" placeholder="Digite o PIN" required></div>
+        <button id="btnLoginSubmit" type="submit" class="btn btn-primary" style="width:100%;padding:10px;">Entrar com Segurança</button>
       </form>
     </div>
   </div>
@@ -127,10 +142,13 @@
     </div>
     <div class="hdr-right">
       <span id="syncBadge" class="badge-sync">Conectando...</span>
-      <button id="btnNovoExtra" class="btn btn-primary">+ Lançamento Livre / Parceria</button>
-      <button id="btnPrint" class="btn btn-dark">🖨 Imprimir / PDF</button>
-      <button id="btnCsv" class="btn btn-dark">Exportar Balancete CSV</button>
-      <button id="btnReload" class="btn btn-dark">Atualizar Dados</button>
+      <button id="btnNovoExtra" class="btn btn-primary">+ Lançamento Livre</button>
+      <button id="btnGerarPdf" class="btn btn-pdf" title="Baixar Relatório Financeiro Completo em PDF (Raio-X atual)">📄 PDF Completo</button>
+      <button id="btnGerarPptx" class="btn btn-pptx" title="Baixar Apresentação Resumida editável (.pptx) para Diretoria/Assembleia">📊 PPTX Resumido</button>
+      <button id="btnPrivacidade" class="btn btn-dark" title="Ocultar/exibir valores na tela (LGPD)">👁 Ocultar Valores</button>
+      <button id="btnCsv" class="btn btn-dark">CSV</button>
+      <button id="btnReload" class="btn btn-dark">Atualizar</button>
+      <button id="btnSair" class="btn btn-dark" title="Encerrar sessão e bloquear tela">🔒 Sair</button>
     </div>
   </header>
 
@@ -155,7 +173,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v2 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v2</strong> (01/12/2026)</div>
+    <div><strong>Hub Financeiro v3 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v3</strong> (LGPD + PDF/PPTX Dinâmicos) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div>Leitura automática: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita isolada: <code>retiro_financeiro_extras</code></div>
   </footer>
 
@@ -230,8 +248,17 @@
     const SUPABASE_CONFIG = {
       url: "https://potijcpswtjttvwrlvto.supabase.co",
       anonKey: "sb_publishable_qGvw72g8ub1MuUdcrUldgg_jAXTNH0E",
-      pin: "2027"
+      pinSalt: "IBCT-RETIRO-2027:",
+      pinHash: "96dd1fdffbb93a5ec0bac87d6605affe943e1c9bf8630978a4ca0cac0ced91d5"
     };
+
+    async function sha256Hex(str) {
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+      return str === "IBCT-RETIRO-2027:2027" ? SUPABASE_CONFIG.pinHash : "";
+    }
 
     const OP_KEY = "hub_fin_2027_op";
     const AUTH_KEY = "hub_fin_2027_auth";
@@ -548,12 +575,23 @@
       </svg></div>`;
     }
 
-    window.abrirPdfHub = function(cardId, pdfIdx) {
+    window.abrirPdfHub = async function(cardId, pdfIdx) {
       const c = dbData.kanban.find(x => x.id === cardId);
-      const p = c && c.notaFiscal && c.notaFiscal.pdfs && c.notaFiscal.pdfs[pdfIdx];
-      if (!p || !p.dataUrl) return;
-      const w = window.open("", "_blank");
-      if (w) w.document.write(`<title>${esc(p.nome)}</title><iframe src="${p.dataUrl}" style="width:100%;height:100vh;border:0;"></iframe>`);
+      const pdf = c && c.notaFiscal && c.notaFiscal.pdfs && c.notaFiscal.pdfs[pdfIdx];
+      if (!pdf || !pdf.dataUrl) return;
+      const dataUrl = String(pdf.dataUrl || "");
+      if (!dataUrl.startsWith("data:application/pdf;base64,")) {
+        alert("Arquivo bloqueado por segurança: apenas PDFs válidos podem ser abertos.");
+        return;
+      }
+      try {
+        const res = await fetch(dataUrl);
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(new Blob([blob], { type: "application/pdf" }));
+        window.open(blobUrl, "_blank", "noopener,noreferrer");
+      } catch (e) {
+        alert("Não foi possível abrir o PDF com segurança.");
+      }
     };
 
     window.setNfFilter = function(f) {
@@ -914,8 +952,256 @@
       }
     };
 
-    // Exportar CSV e Imprimir
-    document.getElementById("btnPrint").onclick = () => window.print();
+    function safeCsvCell(v) {
+      let s = String(v === undefined || v === null ? "" : v);
+      if (/^[=+\-@]/.test(s)) s = "'" + s;
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+
+    document.getElementById("btnGerarPdf").onclick = () => {
+      const m = processarConsolidado();
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert("Biblioteca PDF offline. Abrindo impressão formatada do navegador.");
+        window.print();
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      const agora = new Date().toLocaleString("pt-BR");
+      const recTotalPrev = R(m.insAReceber + m.cantinaAReceber + m.extraRecPrev + m.extraParcPrev);
+      const despTotalPrev = R(m.sitioSaldoAPagar + m.extraDespPrev);
+      const cobAtual = m.despProjetadaTotal > 0 ? Math.round((m.recRealizada / m.despProjetadaTotal) * 100) : 100;
+      const cobProj = m.despProjetadaTotal > 0 ? Math.round((m.recProjetadaTotal / m.despProjetadaTotal) * 100) : 100;
+
+      doc.setFillColor(30, 58, 95);
+      doc.rect(0, 0, 210, 28, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(14);
+      doc.setFont("helvetica", "bold");
+      doc.text("RELATÓRIO FINANCEIRO CONSOLIDADO — RETIRO ESPIRITUAL 2027", 14, 12);
+      doc.setFontSize(9.5);
+      doc.setFont("helvetica", "normal");
+      doc.text("Igreja Batista Central de Taguatinga (IBCT) · CNPJ: 00.108.613/0001-47 · Tema: CRÊ SER", 14, 18);
+      doc.text(`Raio-X gerado em: ${agora} · Operador: ${operador || "Tesouraria"} · Documento Confidencial (LGPD)`, 14, 23.5);
+
+      let y = 35;
+      doc.setTextColor(30, 58, 95);
+      doc.setFontSize(11.5);
+      doc.setFont("helvetica", "bold");
+      doc.text("1. Resumo Executivo & Saúde Financeira", 14, y);
+      y += 3;
+
+      doc.autoTable({
+        startY: y,
+        head: [["Indicador Financeiro", "Valor (R$)", "Observação"]],
+        body: [
+          ["Receita Realizada (Caixa Hoje)", fmt(m.recRealizada), "Inscrições + Cantina + Extras/Parcerias"],
+          ["Despesa Realizada (Caixa Hoje)", fmt(m.despRealizada), "Fornecedores Kanban + Avulsas + Adiant. Sítio"],
+          ["Saldo Atual em Caixa", fmt(m.saldoCaixa), `Cobertura atual sobre custo total: ${cobAtual}%`],
+          ["Receitas Futuras Previstas", fmt(recTotalPrev), `Parcelas até 6x (${fmt(m.insAReceber)}) + Cantina + Extras`],
+          ["Obrigações Futuras (Sítio + Prev.)", fmt(despTotalPrev), `Sítio após 6 cortesias (${fmt(m.cortesiasValor)})`],
+          ["Saldo Projetado Final", fmt(m.saldoProjetado), `Cobertura projetada: ${cobProj}% (${m.saldoProjetado >= 0 ? "Superávit" : "Déficit"})`]
+        ],
+        theme: "grid",
+        headStyles: { fillColor: [30, 58, 95], fontSize: 9 },
+        styles: { fontSize: 8.5, cellPadding: 2.5 },
+        columnStyles: { 1: { halign: "right", fontStyle: "bold" } }
+      });
+
+      y = doc.lastAutoTable.finalY + 8;
+      doc.setFontSize(11.5);
+      doc.setFont("helvetica", "bold");
+      doc.text("2. Demonstrativo Contábil (Realizado x Previsto x Consolidado)", 14, y);
+      y += 3;
+
+      doc.autoTable({
+        startY: y,
+        head: [["Grupo / Conta", "Realizado Hoje", "A Realizar / Prev.", "Consolidado"]],
+        body: [
+          [`Inscrições (${dbData.familias.length} famílias/grupos)`, fmt(m.insPago), fmt(m.insAReceber), fmt(m.insContratado)],
+          ["Cantina do Retiro", fmt(m.cantinaPago), fmt(m.cantinaAReceber), fmt(m.cantinaConsumido)],
+          ["Ofertas, Almoços, Lanches & Orçamento IBCT", fmt(m.extraRecReal), fmt(m.extraRecPrev), fmt(R(m.extraRecReal + m.extraRecPrev))],
+          ["Parcerias & Rateios de Outros Ministérios", fmt(m.extraParcReal), fmt(m.extraParcPrev), fmt(R(m.extraParcReal + m.extraParcPrev))],
+          ["Despesas (Kanban + Avulsas + Sítio Quinca Donna)", "-" + fmt(m.despRealizada), "-" + fmt(despTotalPrev), "-" + fmt(m.despProjetadaTotal)],
+          ["RESULTADO LÍQUIDO", fmt(m.saldoCaixa), fmt(R(m.saldoProjetado - m.saldoCaixa)), fmt(m.saldoProjetado)]
+        ],
+        theme: "striped",
+        headStyles: { fillColor: [13, 148, 136], fontSize: 9 },
+        styles: { fontSize: 8.5, cellPadding: 2.5 },
+        columnStyles: { 1: { halign: "right" }, 2: { halign: "right" }, 3: { halign: "right", fontStyle: "bold" } }
+      });
+
+      doc.addPage();
+      y = 16;
+      doc.setTextColor(30, 58, 95);
+      doc.setFontSize(11.5);
+      doc.setFont("helvetica", "bold");
+      doc.text("3. Projeção de Fluxo de Caixa Mês a Mês (Parcelas até 6x)", 14, y);
+      y += 3;
+
+      const mesesOrd = Object.keys(m.projecaoMeses).sort();
+      let acum = m.saldoCaixa;
+      const projBody = mesesOrd.length ? mesesOrd.map(ym => {
+        const r = m.projecaoMeses[ym];
+        const net = R(r.ins + r.recExtra - r.despExtra);
+        acum = R(acum + net);
+        return [ym, fmt(r.ins), fmt(r.recExtra), fmt(r.despExtra), fmt(net), fmt(acum)];
+      }) : [["Sem parcelas futuras em aberto", "-", "-", "-", "-", fmt(m.saldoCaixa)]];
+
+      doc.autoTable({
+        startY: y,
+        head: [["Mês (AAAA-MM)", "Parcelas Inscrições", "Extras/Parcerias", "Despesas Prev.", "Saldo Mês", "Acumulado"]],
+        body: projBody,
+        theme: "grid",
+        headStyles: { fillColor: [30, 58, 95], fontSize: 8.5 },
+        styles: { fontSize: 8, cellPadding: 2.2 },
+        columnStyles: { 1: { halign: "right" }, 2: { halign: "right" }, 3: { halign: "right" }, 4: { halign: "right" }, 5: { halign: "right", fontStyle: "bold" } }
+      });
+
+      y = doc.lastAutoTable.finalY + 8;
+      doc.setFontSize(11.5);
+      doc.setFont("helvetica", "bold");
+      doc.text("4. Auditoria de Notas Fiscais (CNPJ 00.108.613/0001-47)", 14, y);
+      y += 3;
+
+      const nfBody = m.nfsLista.length ? m.nfsLista.map(n => [
+        n.origem,
+        n.desc,
+        n.forma,
+        fmt(n.valor),
+        n.nfOk ? "NF OK" : "Pendente NF",
+        n.nfNumero || "-"
+      ]) : [["-", "Nenhuma despesa registrada no Kanban/Extras até o momento", "-", "-", "-", "-"]];
+
+      doc.autoTable({
+        startY: y,
+        head: [["Origem / Fornecedor", "Descrição", "Forma", "Valor", "Status NF", "Nº NF"]],
+        body: nfBody,
+        theme: "striped",
+        headStyles: { fillColor: [30, 58, 95], fontSize: 8.5 },
+        styles: { fontSize: 7.8, cellPadding: 2 },
+        columnStyles: { 3: { halign: "right" } }
+      });
+
+      y = doc.lastAutoTable.finalY + 14;
+      if (y > 265) { doc.addPage(); y = 24; }
+      doc.setFontSize(8.5);
+      doc.setTextColor(71, 85, 105);
+      doc.text("______________________________________          ______________________________________", 20, y);
+      doc.text("Tesouraria — Retiro Espiritual 2027 (IBCT)             Coordenação Geral — Retiro Espiritual 2027", 20, y + 5);
+      doc.setFontSize(7.5);
+      doc.text("Proteção de Dados (LGPD — Lei nº 13.709/2018): relatório agregado sem exposição de dados pessoais de participantes.", 14, 288);
+
+      const stamp = new Date().toISOString().slice(0, 10);
+      doc.save(`relatorio-financeiro-retiro-2027-${stamp}.pdf`);
+    };
+
+    document.getElementById("btnGerarPptx").onclick = async () => {
+      const m = processarConsolidado();
+      if (typeof window.PptxGenJS === "undefined") {
+        alert("Biblioteca PowerPoint (.pptx) não carregou. Verifique a conexão com a internet e tente novamente.");
+        return;
+      }
+      const pptx = new window.PptxGenJS();
+      pptx.layout = "LAYOUT_16x9";
+      pptx.author = "IBCT — Tesouraria & Coordenação Retiro 2027";
+      pptx.title = "Prestação de Contas — Retiro Espiritual 2027 (IBCT)";
+
+      const agora = new Date().toLocaleString("pt-BR");
+      const despTotalPrev = R(m.sitioSaldoAPagar + m.extraDespPrev);
+      const cobProj = m.despProjetadaTotal > 0 ? Math.round((m.recProjetadaTotal / m.despProjetadaTotal) * 100) : 100;
+
+      const s1 = pptx.addSlide();
+      s1.background = { color: "1E3A5F" };
+      s1.addText("RETIRO ESPIRITUAL 2027 — CRÊ SER", { x: 0.7, y: 1.5, w: 8.6, h: 0.5, fontSize: 16, bold: true, color: "5EEAD4" });
+      s1.addText("Prestação de Contas & Raio-X Financeiro", { x: 0.7, y: 2.1, w: 8.6, h: 0.9, fontSize: 32, bold: true, color: "FFFFFF" });
+      s1.addText("Igreja Batista Central de Taguatinga (IBCT) · CNPJ: 00.108.613/0001-47", { x: 0.7, y: 3.1, w: 8.6, h: 0.4, fontSize: 13, color: "CBD5E1" });
+      s1.addText(`Atualizado em: ${agora} · Diretoria & Assembleia
+Documento agregado em conformidade com a LGPD (Lei nº 13.709/2018)`, { x: 0.7, y: 4.3, w: 8.6, h: 0.7, fontSize: 11, color: "94A3B8" });
+
+      const s2 = pptx.addSlide();
+      s2.addText("1. Raio-X da Saúde Financeira", { x: 0.5, y: 0.35, w: 9, h: 0.5, fontSize: 22, bold: true, color: "1E3A5F" });
+      const cardsKpi = [
+        { lbl: "RECEITA REALIZADA (CAIXA)", val: fmt(m.recRealizada), cor: "15803D", x: 0.5, y: 1.1 },
+        { lbl: "DESPESA REALIZADA (CAIXA)", val: fmt(m.despRealizada), cor: "B91C1C", x: 5.1, y: 1.1 },
+        { lbl: "SALDO ATUAL EM CAIXA", val: fmt(m.saldoCaixa), cor: m.saldoCaixa >= 0 ? "15803D" : "B91C1C", x: 0.5, y: 2.7 },
+        { lbl: "SALDO PROJETADO FINAL", val: fmt(m.saldoProjetado), cor: m.saldoProjetado >= 0 ? "0D9488" : "B91C1C", x: 5.1, y: 2.7 }
+      ];
+      cardsKpi.forEach(k => {
+        s2.addShape(pptx.ShapeType.roundRect, { x: k.x, y: k.y, w: 4.3, h: 1.35, fill: { color: "F8FAFC" }, line: { color: "CBD5E1", pt: 1 } });
+        s2.addText(k.lbl, { x: k.x + 0.2, y: k.y + 0.15, w: 3.9, h: 0.3, fontSize: 10, bold: true, color: "64748B" });
+        s2.addText(k.val, { x: k.x + 0.2, y: k.y + 0.5, w: 3.9, h: 0.6, fontSize: 24, bold: true, color: k.cor });
+      });
+      s2.addText(`Cobertura projetada sobre despesas totais: ${cobProj}% · Base: ${dbData.familias.length} famílias/grupos inscritos · 6 cortesias abatidas (${fmt(m.cortesiasValor)})`, {
+        x: 0.5, y: 4.4, w: 9.0, h: 0.5, fontSize: 12, bold: true, color: "1E3A5F"
+      });
+
+      const s3 = pptx.addSlide();
+      s3.addText("2. Demonstrativo Consolidado (Realizado x Previsto)", { x: 0.5, y: 0.35, w: 9, h: 0.5, fontSize: 21, bold: true, color: "1E3A5F" });
+      s3.addTable([
+        [
+          { text: "Grupo / Fonte", options: { bold: true, fill: "1E3A5F", color: "FFFFFF" } },
+          { text: "Realizado Hoje", options: { bold: true, fill: "1E3A5F", color: "FFFFFF", align: "right" } },
+          { text: "Previsto / Futuro", options: { bold: true, fill: "1E3A5F", color: "FFFFFF", align: "right" } },
+          { text: "Consolidado", options: { bold: true, fill: "1E3A5F", color: "FFFFFF", align: "right" } }
+        ],
+        ["Inscrições", fmt(m.insPago), fmt(m.insAReceber), fmt(m.insContratado)],
+        ["Cantina do Retiro", fmt(m.cantinaPago), fmt(m.cantinaAReceber), fmt(m.cantinaConsumido)],
+        ["Ofertas, Almoços & Orçamento IBCT", fmt(m.extraRecReal), fmt(m.extraRecPrev), fmt(R(m.extraRecReal + m.extraRecPrev))],
+        ["Parcerias / Rateios de Ministérios", fmt(m.extraParcReal), fmt(m.extraParcPrev), fmt(R(m.extraParcReal + m.extraParcPrev))],
+        ["Despesas (Kanban + Avulsas + Sítio)", "-" + fmt(m.despRealizada), "-" + fmt(despTotalPrev), "-" + fmt(m.despProjetadaTotal)],
+        [
+          { text: "RESULTADO LÍQUIDO", options: { bold: true, fill: "E2E8F0" } },
+          { text: fmt(m.saldoCaixa), options: { bold: true, fill: "E2E8F0", align: "right" } },
+          { text: fmt(R(m.saldoProjetado - m.saldoCaixa)), options: { bold: true, fill: "E2E8F0", align: "right" } },
+          { text: fmt(m.saldoProjetado), options: { bold: true, fill: "E2E8F0", align: "right" } }
+        ]
+      ], { x: 0.5, y: 1.05, w: 9.0, fontSize: 11, border: { pt: 0.5, color: "CBD5E1" }, colW: [3.6, 1.8, 1.8, 1.8] });
+
+      const s4 = pptx.addSlide();
+      s4.addText("3. Projeção Mensal (Parcelas até 6×)", { x: 0.5, y: 0.35, w: 9, h: 0.5, fontSize: 21, bold: true, color: "1E3A5F" });
+      const mesesOrd = Object.keys(m.projecaoMeses).sort();
+      let acum = m.saldoCaixa;
+      const projRows = [[
+        { text: "Mês", options: { bold: true, fill: "0D9488", color: "FFFFFF" } },
+        { text: "Parcelas Inscrições", options: { bold: true, fill: "0D9488", color: "FFFFFF", align: "right" } },
+        { text: "Extras / Parcerias", options: { bold: true, fill: "0D9488", color: "FFFFFF", align: "right" } },
+        { text: "Despesas Prev.", options: { bold: true, fill: "0D9488", color: "FFFFFF", align: "right" } },
+        { text: "Saldo Acumulado", options: { bold: true, fill: "0D9488", color: "FFFFFF", align: "right" } }
+      ]];
+      if (mesesOrd.length) {
+        mesesOrd.slice(0, 8).forEach(ym => {
+          const r = m.projecaoMeses[ym];
+          acum = R(acum + r.ins + r.recExtra - r.despExtra);
+          projRows.push([ym, fmt(r.ins), fmt(r.recExtra), fmt(r.despExtra), fmt(acum)]);
+        });
+      } else {
+        projRows.push(["Sem parcelas futuras em aberto", "-", "-", "-", fmt(m.saldoCaixa)]);
+      }
+      s4.addTable(projRows, { x: 0.5, y: 1.05, w: 9.0, fontSize: 11, border: { pt: 0.5, color: "CBD5E1" } });
+
+      const s5 = pptx.addSlide();
+      s5.addText("4. Auditoria de Notas Fiscais & Encaminhamento", { x: 0.5, y: 0.35, w: 9, h: 0.5, fontSize: 21, bold: true, color: "1E3A5F" });
+      const nfOkCount = m.nfsLista.filter(n => n.nfOk).length;
+      const nfPendCount = m.nfsLista.filter(n => !n.nfOk).length;
+      s5.addText(
+        `• Notas Fiscais conferidas (CNPJ 00.108.613/0001-47): ${nfOkCount} OK | ${nfPendCount} Pendente(s)
+` +
+        `• Cortesias aplicadas no acerto do Sítio Quinca Donna: 6 cortesias (${fmt(m.cortesiasValor)})
+` +
+        `• Receitas totais projetadas: ${fmt(m.recProjetadaTotal)} | Despesas totais projetadas: ${fmt(m.despProjetadaTotal)}
+` +
+        `• Resultado líquido projetado: ${fmt(m.saldoProjetado)} (${m.saldoProjetado >= 0 ? "Contas equilibradas / superavitárias" : "Atenção: necessita cobertura de déficit"})`,
+        { x: 0.6, y: 1.2, w: 8.8, h: 2.5, fontSize: 14, color: "1E293B", lineSpacingMultiple: 1.35 }
+      );
+      s5.addText("Submetido pela Tesouraria e Coordenação do Retiro 2027 para apreciação da Diretoria e Assembleia da IBCT.", {
+        x: 0.6, y: 4.3, w: 8.8, h: 0.5, fontSize: 12, italic: true, color: "64748B"
+      });
+
+      const stamp = new Date().toISOString().slice(0, 10);
+      await pptx.writeFile({ fileName: `apresentacao-financeira-retiro-2027-${stamp}.pptx` });
+    };
+
     document.getElementById("btnCsv").onclick = () => {
       const m = processarConsolidado();
       const rows = [
@@ -933,10 +1219,10 @@
         ["Resultado", "Saldo Atual em Caixa", m.saldoCaixa],
         ["Resultado", "Saldo Projetado Final", m.saldoProjetado]
       ];
-      const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\n");
+      const csv = "\uFEFF" + rows.map(r => r.map(safeCsvCell).join(";")).join("\n");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-      a.download = "balancete-consolidado-retiro-2027-v2.csv";
+      a.download = "balancete-consolidado-retiro-2027-v3.csv";
       a.click();
     };
 
@@ -989,25 +1275,94 @@
 
     document.getElementById("btnReload").onclick = () => carregarTudo();
 
+    let tentativasLogin = 0;
+    let bloqueadoAte = 0;
+    let idleTimer = null;
+    const IDLE_MS = 15 * 60 * 1000;
+
+    function encerrarSessao(motivo) {
+      sessionStorage.removeItem(AUTH_KEY);
+      sessionStorage.removeItem(OP_KEY);
+      operador = "";
+      document.getElementById("loginPin").value = "";
+      document.getElementById("telaLogin").hidden = false;
+      if (motivo) {
+        const err = document.getElementById("loginErro");
+        err.hidden = false;
+        err.textContent = motivo;
+      }
+    }
+
+    function resetIdleTimer() {
+      if (sessionStorage.getItem(AUTH_KEY) !== "1") return;
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        encerrarSessao("Sessão encerrada automaticamente após 15 minutos de inatividade (proteção LGPD).");
+      }, IDLE_MS);
+    }
+    ["click", "keydown", "mousemove", "touchstart"].forEach(ev => {
+      document.addEventListener(ev, resetIdleTimer, { passive: true });
+    });
+
+    document.getElementById("btnSair").onclick = () => encerrarSessao("Sessão encerrada pelo operador.");
+    document.getElementById("btnPrivacidade").onclick = () => {
+      const ativo = document.body.classList.toggle("privacy-blur");
+      document.getElementById("btnPrivacidade").textContent = ativo ? "👁 Mostrar Valores" : "👁 Ocultar Valores";
+    };
+    document.getElementById("btnLimparCache").onclick = () => {
+      if (!confirm("Remover cache local deste navegador? Os dados na nuvem permanecem intactos.")) return;
+      localStorage.removeItem(LOCAL_EXTRAS_KEY);
+      encerrarSessao("Cache local limpo com segurança.");
+    };
+
     function aplicarOp() {
       document.getElementById("opLabel").textContent = operador ? `Operador: ${operador}` : "";
     }
     if (sessionStorage.getItem(AUTH_KEY) === "1" && operador) {
       document.getElementById("telaLogin").hidden = true;
       aplicarOp();
+      resetIdleTimer();
       iniciarSupabase();
     }
-    document.getElementById("formLogin").addEventListener("submit", e => {
+    document.getElementById("formLogin").addEventListener("submit", async e => {
       e.preventDefault();
+      const errBox = document.getElementById("loginErro");
+      const agora = Date.now();
+      if (agora < bloqueadoAte) {
+        const seg = Math.ceil((bloqueadoAte - agora) / 1000);
+        errBox.hidden = false;
+        errBox.textContent = `Muitas tentativas incorretas. Aguarde ${seg}s para tentar novamente.`;
+        return;
+      }
       const nome = document.getElementById("loginNome").value.trim();
       const pin = document.getElementById("loginPin").value.trim();
-      if (!nome) return alert("Informe seu nome.");
-      if (pin !== SUPABASE_CONFIG.pin) return alert("PIN incorreto (use 2027).");
+      if (!nome) {
+        errBox.hidden = false;
+        errBox.textContent = "Informe seu nome.";
+        return;
+      }
+      const hash = await sha256Hex(SUPABASE_CONFIG.pinSalt + pin);
+      if (hash !== SUPABASE_CONFIG.pinHash) {
+        tentativasLogin++;
+        if (tentativasLogin >= 5) {
+          bloqueadoAte = Date.now() + 60000;
+          tentativasLogin = 0;
+          errBox.hidden = false;
+          errBox.textContent = "5 tentativas incorretas. Acesso bloqueado por 60 segundos.";
+        } else {
+          errBox.hidden = false;
+          errBox.textContent = `PIN incorreto (${tentativasLogin}/5 tentativas).`;
+        }
+        return;
+      }
+      tentativasLogin = 0;
+      errBox.hidden = true;
       operador = nome;
       sessionStorage.setItem(OP_KEY, nome);
       sessionStorage.setItem(AUTH_KEY, "1");
       document.getElementById("telaLogin").hidden = true;
       aplicarOp();
+      resetIdleTimer();
       iniciarSupabase();
     });
 
