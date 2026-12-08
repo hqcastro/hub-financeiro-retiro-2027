@@ -282,7 +282,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v11 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v11</strong> (Conciliador PIX + Busca Global + Histórico Semanal + Camiseta R$ 35) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v12 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v12</strong> (07/12/2026 · <code>hub-financeiro-retiro-2027-v12-2026-12-07</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div>Leitura automática: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita isolada: <code>retiro_financeiro_extras</code></div>
   </footer>
 
@@ -2588,6 +2588,7 @@ Documento agregado em conformidade com a LGPD (Lei nº 13.709/2018)`, { x: 0.7, 
         if (!rCfg.error && rCfg.data) {
           dbData.configMap = {};
           rCfg.data.forEach(r => { dbData.configMap[r.id] = r.dados || {}; });
+          if (dbData.configMap["eco_cache_epoch"] && dbData.configMap["eco_cache_epoch"].epoch) { await verificarEcoCacheEpochHub(dbData.configMap["eco_cache_epoch"].epoch); }
         }
         if (!rKan.error && rKan.data) {
           dbData.kanban = rKan.data.filter(r => r.id !== "__BOARD_CONFIG__").map(r => r.dados || {});
@@ -2709,6 +2710,23 @@ Documento agregado em conformidade com a LGPD (Lei nº 13.709/2018)`, { x: 0.7, 
     });
 
     renderAll();
+
+    async function verificarEcoCacheEpochHub(serverEpoch) {
+      if (!serverEpoch) return;
+      try {
+        const prev = localStorage.getItem("r27_eco_cache_epoch");
+        if (!prev) { localStorage.setItem("r27_eco_cache_epoch", String(serverEpoch)); return; }
+        if (Number(prev) < Number(serverEpoch)) {
+          localStorage.clear();
+          sessionStorage.clear();
+          localStorage.setItem("r27_eco_cache_epoch", String(serverEpoch));
+          if ("caches" in window) {
+            try { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch (_) {}
+          }
+          location.reload();
+        }
+      } catch (_) {}
+    }
   </script>
 </body>
 </html>
