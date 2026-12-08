@@ -282,7 +282,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v10 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v10</strong> (Logo IBCT + DRE Detalhada + Conciliador PIX PagSeguro Entradas/Saídas) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v11 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v11</strong> (Conciliador PIX + Busca Global + Histórico Semanal + Camiseta R$ 35) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div>Leitura automática: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita isolada: <code>retiro_financeiro_extras</code></div>
   </footer>
 
@@ -1319,7 +1319,7 @@
       });
 
       const camCfg = dbData.configMap["camisetas"] || {};
-      const precoCam = Number(camCfg.preco || 32);
+      const precoCam = Number(camCfg.preco || 35);
       const camisetasPend = [];
       dbData.familias.forEach(f => {
         ((f.dados && f.dados.membros) || []).forEach((m, idx) => {
@@ -1356,13 +1356,39 @@
       return (h >>> 0).toString(36).toUpperCase();
     }
 
+    function coletarPagamentosManuais() {
+      const ins = dbData.pagamentos.map(p => ({
+        fam: p.fam || "",
+        data: p.data || "",
+        total: R((Number(p.valor) || 0) + (Number(p.centId) || 0)),
+        e2e: p.e2e || ""
+      }));
+      return { ins };
+    }
+
+    function checarAvisoManual(targetKey, dataIso, val, manData) {
+      if (!targetKey || !targetKey.startsWith("INS:")) return "";
+      const famId = targetKey.slice(4);
+      const tCur = new Date(dataIso + "T12:00:00").getTime();
+      const match = manData.ins.find(p => {
+        if (p.fam !== famId) return false;
+        if (Math.abs(p.total - val) > 1.01) return false;
+        if (!p.data || isNaN(tCur)) return true;
+        const tP = new Date(p.data + "T12:00:00").getTime();
+        return isNaN(tP) || Math.abs(tCur - tP) <= 3 * 86400000;
+      });
+      return match ? `Já existe pagamento manual parecido em ${match.data || "data próxima"} (${fmt(match.total)})` : "";
+    }
+
     function classificarExtrato() {
       const existingE2E = coletarE2EsExistentes();
+      const manData = coletarPagamentosManuais();
       const opts = montarOpcoesDestino();
       const map = concState.colMap;
       const items = [];
       let ignoredDebits = 0;
       const fpCounts = {};
+      const valoresTipicosIns = [565, 282.5, 188.33, 145, 72.5];
 
       concState.rawRows.forEach((row, idx) => {
         const rawVal = map.valor >= 0 ? row[map.valor] : "";
@@ -1388,6 +1414,7 @@
 
         const cents = Math.round((val - Math.floor(val)) * 100);
         const txtAll = normConc(pagador + " " + desc);
+        const pagNorm = normConc(pagador);
         const isDup = existingE2E.has(e2eKey);
 
         let modulo = "extra"; // ins | can | cam | extra
@@ -1395,11 +1422,48 @@
         let targetKey = "EXT:Ofertas de Irmãos";
         let abate = 0;
         let motivo = "Fora do padrão de centavos (,99 / ,98 / ,97)";
+        let semCentavosMatch = false;
 
         if (cents === 99) modulo = "ins";
         else if (cents === 98) modulo = "can";
         else if (cents === 97) modulo = "cam";
         else if (txtAll.includes("ret27") || txtAll.includes("retiro")) modulo = "ins";
+
+        // Pesca inteligente para irmãos descuidados (sem centavos e sem RET27)
+        if (modulo === "extra") {
+          const famNome = (pagNorm || txtAll) ? opts.inscricoes.filter(i => {
+            if (i.saldo <= 0.01) return false;
+            const rn = normConc(i.resp);
+            if (!rn || rn.length < 4) return false;
+            return (pagNorm && (rn === pagNorm || rn.includes(pagNorm) || pagNorm.includes(rn))) || txtAll.includes(rn);
+          }) : [];
+          const canNome = pagNorm ? opts.cantinaContas.filter(c => {
+            const cn = normConc(c.nome);
+            return cn && cn.length >= 4 && (cn === pagNorm || cn.includes(pagNorm) || pagNorm.includes(cn));
+          }) : [];
+          const camMatch = opts.camisetasPend.find(c => {
+            const cn = normConc(c.nome + " " + c.resp);
+            return pagNorm && pagNorm.length >= 4 && cn.includes(pagNorm) && Math.abs(val - opts.precoCam) <= 1.05;
+          });
+          const famValUnico = opts.inscricoes.filter(i => i.saldo > 0.01 && (
+            Math.abs(val - i.proxVal) <= 0.05 || Math.abs(val - i.saldo) <= 0.05
+          ));
+          const ehValorTipico = valoresTipicosIns.some(v => Math.abs(val - v) <= 0.05);
+
+          if (famNome.length >= 1) {
+            modulo = "ins";
+            semCentavosMatch = true;
+          } else if (canNome.length === 1) {
+            modulo = "can";
+            semCentavosMatch = true;
+          } else if (camMatch || Math.abs(val - opts.precoCam) <= 0.01) {
+            modulo = "cam";
+            semCentavosMatch = true;
+          } else if (famValUnico.length === 1 || ehValorTipico) {
+            modulo = "ins";
+            semCentavosMatch = true;
+          }
+        }
 
         if (modulo === "ins") {
           const mRet = (pagador + " " + desc).match(/RET27\s+([A-Za-z0-9_-]+)/i) || (pagador + " " + desc).match(/\b((?:FAM|IND)[A-Za-z0-9_-]*)\b/i);
@@ -1408,7 +1472,6 @@
             const code = normConc(mRet[1]);
             matchFam = opts.inscricoes.find(i => normConc(i.id) === code);
           }
-          const pagNorm = normConc(pagador);
           const nomeMatches = (pagNorm || txtAll) ? opts.inscricoes.filter(i => {
             const rn = normConc(i.resp);
             if (!rn || rn.length < 4) return false;
@@ -1416,6 +1479,9 @@
           }) : [];
 
           if (!matchFam && nomeMatches.length === 1) matchFam = nomeMatches[0];
+          else if (!matchFam && nomeMatches.length > 1) {
+            matchFam = nomeMatches.find(i => i.saldo > 0.01 && (Math.abs(Math.floor(val) - Math.floor(i.proxVal)) <= 1 || Math.abs(val - i.saldo) <= 1)) || nomeMatches[0];
+          }
 
           const valMatches = opts.inscricoes.filter(i => i.saldo > 0.01 && (
             Math.abs(Math.floor(val) - Math.floor(i.proxVal)) <= 1 ||
@@ -1424,28 +1490,40 @@
           ));
 
           if (matchFam) {
-            const baseRef = Math.abs(Math.floor(val) - Math.floor(matchFam.proxVal)) <= 1 ? matchFam.proxVal : (matchFam.saldo > 0 ? Math.min(matchFam.saldo, R(val - 0.99)) : R(val - 0.99));
-            abate = Math.max(0, R(val - baseRef));
-            if (abate > 0.99) abate = 0.99;
+            if (cents === 99) {
+              const baseRef = Math.abs(Math.floor(val) - Math.floor(matchFam.proxVal)) <= 1 ? matchFam.proxVal : (matchFam.saldo > 0 ? Math.min(matchFam.saldo, R(val - 0.99)) : R(val - 0.99));
+              abate = Math.max(0, R(val - baseRef));
+              if (abate > 0.99) abate = 0.99;
+            } else {
+              abate = 0;
+            }
             targetKey = `INS:${matchFam.id}`;
-            status = isDup ? "dup" : (mRet || nomeMatches.length === 1 ? "exata" : "revisar");
-            motivo = mRet ? `Código ${matchFam.id} + final ,99` : `Pagador compatível (${matchFam.resp})`;
+            if (semCentavosMatch) {
+              status = isDup ? "dup" : "revisar";
+              motivo = `Sem centavos ,99 — nome compatível com ${matchFam.resp} (confirmar)`;
+            } else {
+              status = isDup ? "dup" : (mRet || nomeMatches.length === 1 ? "exata" : "revisar");
+              motivo = mRet ? `Código ${matchFam.id}${cents === 99 ? " + final ,99" : ""}` : `Pagador compatível (${matchFam.resp})`;
+            }
           } else if (valMatches.length === 1) {
             const f0 = valMatches[0];
-            abate = Math.max(0, Math.min(0.99, R(val - f0.proxVal)));
+            abate = cents === 99 ? Math.max(0, Math.min(0.99, R(val - f0.proxVal))) : 0;
             targetKey = `INS:${f0.id}`;
             status = isDup ? "dup" : "revisar";
-            motivo = `Valor compatível com parcela de ${f0.resp} (confirmar pagador)`;
+            motivo = semCentavosMatch
+              ? `Sem centavos ,99 — valor compatível com ${f0.resp} (confirmar)`
+              : `Valor compatível com parcela de ${f0.resp} (confirmar pagador)`;
           } else {
             abate = cents === 99 ? 0.99 : 0;
             targetKey = opts.inscricoes[0] ? `INS:${opts.inscricoes[0].id}` : "EXT:Outros";
             status = isDup ? "dup" : "revisar";
-            motivo = "Final ,99 sem código RET27 ou nome único — selecione a inscrição";
+            motivo = semCentavosMatch
+              ? "Sem centavos ,99 — valor típico do Retiro (selecione a inscrição)"
+              : "Final ,99 sem código RET27 ou nome único — selecione a inscrição";
           }
         } else if (modulo === "can") {
           const mCan = (pagador + " " + desc).match(/RET27CAN([A-Za-z0-9_-]+)/i);
           let matchCan = mCan ? opts.cantinaContas.find(c => normConc(c.id) === normConc(mCan[1])) : null;
-          const pagNorm = normConc(pagador);
           if (!matchCan && pagNorm) {
             const cm = opts.cantinaContas.filter(c => {
               const cn = normConc(c.nome);
@@ -1453,36 +1531,43 @@
             });
             if (cm.length === 1) matchCan = cm[0];
           }
-          abate = 0.98;
+          abate = cents === 98 ? 0.98 : 0;
           if (matchCan) {
             targetKey = `CAN:${matchCan.id}`;
-            status = isDup ? "dup" : "exata";
-            motivo = `Cantina (${matchCan.nome}) + final ,98`;
+            status = isDup ? "dup" : (semCentavosMatch ? "revisar" : "exata");
+            motivo = semCentavosMatch
+              ? `Sem centavos ,98 — nome compatível com Cantina (${matchCan.nome})`
+              : `Cantina (${matchCan.nome}) + final ,98`;
           } else {
             targetKey = opts.cantinaContas[0] ? `CAN:${opts.cantinaContas[0].id}` : "EXT:Outros";
             status = isDup ? "dup" : "revisar";
             motivo = "Final ,98 (Cantina) — selecione a conta";
           }
         } else if (modulo === "cam") {
-          const pagNorm = normConc(pagador);
           const matchCam = opts.camisetasPend.find(c => {
             const cn = normConc(c.nome + " " + c.resp);
             return pagNorm && cn.includes(pagNorm);
           });
-          abate = 0.97;
+          abate = cents === 97 ? 0.97 : 0;
           if (matchCam) {
             targetKey = `CAM:${matchCam.famId}:${matchCam.idx}`;
-            status = isDup ? "dup" : "exata";
-            motivo = `Camiseta (${matchCam.nome}) + final ,97`;
+            status = isDup ? "dup" : (semCentavosMatch ? "revisar" : "exata");
+            motivo = semCentavosMatch
+              ? `Sem centavos ,97 — valor R$ ${opts.precoCam} e nome (${matchCam.nome})`
+              : `Camiseta (${matchCam.nome}) + final ,97`;
           } else if (opts.camisetasPend.length === 1) {
             const c0 = opts.camisetasPend[0];
             targetKey = `CAM:${c0.famId}:${c0.idx}`;
             status = isDup ? "dup" : "revisar";
-            motivo = "Final ,97 (Camiseta) — confirmar pedido";
+            motivo = semCentavosMatch
+              ? `Valor R$ ${opts.precoCam} — possível camiseta (${c0.nome})`
+              : "Final ,97 (Camiseta) — confirmar pedido";
           } else {
             targetKey = opts.camisetasPend[0] ? `CAM:${opts.camisetasPend[0].famId}:${opts.camisetasPend[0].idx}` : "EXT:Outros";
             status = isDup ? "dup" : "revisar";
-            motivo = "Final ,97 (Camiseta) — selecione o participante";
+            motivo = semCentavosMatch
+              ? `Valor R$ ${opts.precoCam} — possível camiseta (selecione o participante)`
+              : "Final ,97 (Camiseta) — selecione o participante";
           }
         } else {
           status = isDup ? "dup" : "fora";
@@ -1490,9 +1575,10 @@
           motivo = "Sem centavos de identificação — possível oferta/dízimo fora do Retiro";
         }
 
+        const avisoManual = !isDup ? checarAvisoManual(targetKey, dataIso, val, manData) : "";
         items.push({
           uid: `CITEM_${idx}`,
-          checked: status === "exata" && !isDup,
+          checked: status === "exata" && !isDup && !avisoManual,
           status,
           modulo,
           dataIso,
@@ -1502,7 +1588,8 @@
           val,
           abate,
           targetKey,
-          motivo
+          motivo,
+          avisoManual
         });
       });
 
@@ -1518,8 +1605,9 @@
       const csvExemplo = [
         "Data;Tipo;Valor;Pagador;Descricao;Codigo_Transacao",
         `07/12/2026;PIX Recebido;282,99;${resp0};RET27 ${id0} P1/2;E2E0001TESTE99`,
-        "07/12/2026;PIX Recebido;32,97;Maria Souza;Camiseta Retiro;E2E0002TESTE97",
+        "07/12/2026;PIX Recebido;35,97;Maria Souza;Camiseta Retiro;E2E0002TESTE97",
         "07/12/2026;PIX Recebido;25,98;Lucas Oliveira;Cantina Retiro;E2E0003TESTE98",
+        "07/12/2026;PIX Recebido;565,00;Irmao Descuidado;PIX sem centavos;E2E0006SEMCENT",
         "07/12/2026;PIX Recebido;100,00;Doador Anonimo;Oferta de domingo;E2E0004OFERTA",
         "07/12/2026;PIX Enviado;-50,00;Fornecedor X;Pagamento frete;E2E0005DEBITO"
       ].join("\n");
@@ -1622,7 +1710,9 @@
       else if (val.startsWith("CAN:")) it.modulo = "can";
       else if (val.startsWith("CAM:")) it.modulo = "cam";
       else it.modulo = "extra";
-      if (it.status !== "dup") it.checked = true;
+      const manData = coletarPagamentosManuais();
+      it.avisoManual = it.status !== "dup" ? checarAvisoManual(val, it.dataIso, it.val, manData) : "";
+      if (it.status !== "dup") it.checked = !it.avisoManual;
       renderConciliador();
     };
 
@@ -1739,6 +1829,26 @@
           if (error) throw error;
         }
 
+        const datasOrdenadas = selecionados.map(x => x.dataIso).filter(Boolean).sort();
+        const logId = "hub-conc-log-" + Date.now();
+        const logDados = {
+          id: logId,
+          ts: Date.now(),
+          dataHora: new Date().toLocaleString("pt-BR"),
+          operador: operador || "Tesouraria",
+          arquivo: concState.fileName || "extrato.csv",
+          periodoIni: datasOrdenadas[0] || "",
+          periodoFim: datasOrdenadas[datasOrdenadas.length - 1] || "",
+          qtdIns: resumo.ins.length,
+          qtdCan: resumo.can.length,
+          qtdCam: resumo.cam.length,
+          qtdExt: resumo.ext.length,
+          totalQtd: selecionados.length,
+          totalVal: R(selecionados.reduce((a, x) => a + x.val, 0))
+        };
+        const { error: logErr } = await sb.from("config").upsert({ id: logId, dados: logDados, updated_at: new Date().toISOString() });
+        if (logErr) console.warn("Aviso ao salvar histórico de importação:", logErr);
+
         alert(`Conciliação concluída! ${selecionados.length} lançamento(s) gravado(s) no Supabase.`);
         await carregarTudo();
         classificarExtrato();
@@ -1749,27 +1859,26 @@
       }
     };
 
-    function renderConciliador() {
-      const container = document.getElementById("tab-conciliador");
-      if (!container) return;
-
-      const opts = montarOpcoesDestino();
-      const totEntradas = R(concState.items.reduce((a, x) => a + x.val, 0));
-      const qtdExata = concState.items.filter(x => x.status === "exata").length;
-      const qtdRevisar = concState.items.filter(x => x.status === "revisar").length;
-      const qtdDup = concState.items.filter(x => x.status === "dup").length;
-      const qtdFora = concState.items.filter(x => x.status === "fora").length;
-      const qtdMarcados = concState.items.filter(x => x.checked && x.status !== "dup").length;
-
-      const filtrados = concState.items.filter(it => {
+    function getConcFiltrados() {
+      const q = normConc(concState.search);
+      return concState.items.filter(it => {
+        if (q) {
+          const dtBR = it.dataIso ? it.dataIso.split("-").reverse().join("/") : "";
+          const valStr = it.val.toFixed(2).replace(".", ",") + " " + it.val.toFixed(2);
+          const hay = normConc(it.pagador + " " + it.desc + " " + it.e2e + " " + it.dataIso + " " + dtBR + " " + valStr);
+          return hay.includes(q);
+        }
         if (concState.filter === "retiro" && it.status === "fora") return false;
         else if (concState.filter !== "todos" && concState.filter !== "retiro" && it.status !== concState.filter) return false;
-        if (concState.search) {
-          const q = normConc(concState.search);
-          if (!normConc(it.pagador + " " + it.desc + " " + it.e2e).includes(q)) return false;
-        }
         return true;
       });
+    }
+
+    function renderConcTabelaAndFooter(opts) {
+      if (!opts) opts = montarOpcoesDestino();
+      const filtrados = getConcFiltrados();
+      const qtdMarcados = concState.items.filter(x => x.checked && x.status !== "dup").length;
+      const temBuscaGlobal = normConc(concState.search).length > 0;
 
       const buildSelect = (it) => {
         const optIns = opts.inscricoes.map(i => `<option value="INS:${esc(i.id)}" ${it.targetKey==="INS:"+i.id?"selected":""}>Inscrição: ${esc(i.resp)} (${esc(i.id)} · saldo ${fmt(i.saldo)})</option>`).join("");
@@ -1783,7 +1892,7 @@
         return `<select style="max-width:260px;font-size:12px;padding:4px;" ${it.status==="dup"?"disabled":""} onchange="setConcTarget('${it.uid}', this.value)">
           <optgroup label="Inscrições (,99)">${optIns}</optgroup>
           <optgroup label="Cantina PWA (,98)">${optCan}</optgroup>
-          <optgroup label="Camisetas (,97)">${optCam}</optgroup>
+          <optgroup label="Camisetas (,97 · R$ ${opts.precoCam})">${optCam}</optgroup>
           <optgroup label="Extras / Fora do Retiro">${optExt}</optgroup>
         </select>`;
       };
@@ -1802,6 +1911,84 @@
         return '<span class="conc-mod cm-ext">Extra / Oferta</span>';
       };
 
+      return `
+        ${temBuscaGlobal ? `<div style="font-size:12px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;padding:6px 10px;border-radius:8px;margin-bottom:8px;">🔍 <strong>Busca global ativa:</strong> exibindo ${filtrados.length} resultado(s) de <strong>toda a planilha</strong> (incluindo ⚪ Fora do Retiro).</div>` : ""}
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:32px;">✓</th>
+                <th>Status</th>
+                <th>Data / E2E</th>
+                <th>Pagador &amp; Descrição</th>
+                <th>Valor</th>
+                <th>Módulo &amp; Destino</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filtrados.length ? filtrados.map(it => `
+                <tr>
+                  <td><input type="checkbox" ${it.checked?"checked":""} ${it.status==="dup"?"disabled":""} onchange="toggleConcItem('${it.uid}', this.checked)"></td>
+                  <td>
+                    ${badgeStatus(it.status)}
+                    <div style="font-size:11px;color:var(--mu);margin-top:3px;">${esc(it.motivo)}</div>
+                    ${it.avisoManual ? `<div style="font-size:11px;color:#b45309;font-weight:700;margin-top:3px;background:#fef3c7;padding:3px 6px;border-radius:6px;">⚠️ ${esc(it.avisoManual)}</div>` : ""}
+                  </td>
+                  <td><strong>${esc(it.dataIso)}</strong><div style="font-size:11px;color:var(--mu);word-break:break-all;">${esc(it.e2e)}</div></td>
+                  <td><strong>${esc(it.pagador)}</strong><div style="font-size:11.5px;color:var(--mu);">${esc(it.desc)}</div></td>
+                  <td><strong>${fmt(it.val)}</strong>${it.abate > 0 ? `<div style="font-size:11px;color:var(--ok);">Base ${fmt(R(it.val - it.abate))} + ${fmt(it.abate)} ID</div>` : ""}</td>
+                  <td><div style="margin-bottom:4px;">${badgeMod(it.modulo)}</div>${buildSelect(it)}</td>
+                </tr>
+              `).join("") : '<tr><td colspan="6" style="color:var(--mu);">Nenhum lançamento encontrado neste filtro/busca.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px;">
+          <button type="button" class="btn-xs" style="background:#0284c7;color:#fff;padding:8px 14px;font-size:13px;" onclick="executarConciliacao(true)">🧪 Simular Baixa (${qtdMarcados} marcada(s) — Teste Seguro)</button>
+          <button type="button" class="btn-xs" style="background:#15803d;color:#fff;padding:8px 14px;font-size:13px;" onclick="executarConciliacao(false)">✅ Gravar Baixas no Supabase (${qtdMarcados})</button>
+        </div>
+
+        ${concState.simResult ? `
+          <div class="conc-sim-box">
+            <strong>🧪 Resultado da Simulação (nenhum dado foi alterado no Supabase):</strong>
+            <ul style="margin:6px 0 0 18px;font-size:12.5px;">
+              <li><strong>Inscrições (<code>pagamentos</code>):</strong> ${concState.simResult.ins.length} baixa(s) — ${fmt(concState.simResult.ins.reduce((a,x)=>a+x.val,0))}</li>
+              <li><strong>Cantina PWA (<code>config / cnt-mov-</code>):</strong> ${concState.simResult.can.length} recarga(s)/pagamento(s) — ${fmt(concState.simResult.can.reduce((a,x)=>a+x.val,0))}</li>
+              <li><strong>Camisetas (<code>familias</code>):</strong> ${concState.simResult.cam.length} pedido(s) marcado(s) como Pago — ${fmt(concState.simResult.cam.reduce((a,x)=>a+x.val,0))}</li>
+              <li><strong>Extras / Ofertas (<code>retiro_financeiro_extras</code>):</strong> ${concState.simResult.ext.length} lançamento(s) — ${fmt(concState.simResult.ext.reduce((a,x)=>a+x.val,0))}</li>
+            </ul>
+          </div>
+        ` : ""}
+      `;
+    }
+
+    window.onConcSearchInput = function(val) {
+      concState.search = val;
+      const wrap = document.getElementById("concTableWrap");
+      if (wrap) {
+        wrap.innerHTML = renderConcTabelaAndFooter();
+      } else {
+        renderConciliador();
+      }
+    };
+
+    function renderConciliador() {
+      const container = document.getElementById("tab-conciliador");
+      if (!container) return;
+
+      const opts = montarOpcoesDestino();
+      const totEntradas = R(concState.items.reduce((a, x) => a + x.val, 0));
+      const qtdExata = concState.items.filter(x => x.status === "exata").length;
+      const qtdRevisar = concState.items.filter(x => x.status === "revisar").length;
+      const qtdDup = concState.items.filter(x => x.status === "dup").length;
+      const qtdFora = concState.items.filter(x => x.status === "fora").length;
+
+      const logs = Object.entries(dbData.configMap)
+        .filter(([k, v]) => k.startsWith("hub-conc-log-") && v)
+        .map(([, v]) => v)
+        .sort((a, b) => (b.ts || 0) - (a.ts || 0));
+
       const colOptHtml = (selVal) => `<option value="-1">(não usar)</option>` + concState.headers.map((h, i) => `<option value="${i}" ${selVal===i?"selected":""}>${esc(h)}</option>`).join("");
 
       container.innerHTML = `
@@ -1814,7 +2001,7 @@
             <div>
               <strong>Importar extrato do PagSeguro / Banco (.CSV ou .OFX)</strong>
               <div style="font-size:12px;color:var(--mu);margin-top:3px;">
-                Classificação automática por centavos finais (<code>,99</code> Inscrições · <code>,98</code> Cantina · <code>,97</code> Camisetas), código <code>RET27</code> e trava por <code>E2E</code>.
+                Classificação automática por centavos (<code>,99</code> Inscrições · <code>,98</code> Cantina · <code>,97</code> Camisetas R$ ${opts.precoCam}), código <code>RET27</code>, pesca de irmãos sem centavos e trava por <code>E2E</code>.
               </div>
               ${concState.fileName ? `<div style="font-size:12px;margin-top:4px;">📄 Arquivo carregado: <strong>${esc(concState.fileName)}</strong> (${concState.format}) · ${concState.ignoredDebits} saída(s)/taxa(s) ignorada(s)</div>` : ""}
             </div>
@@ -1827,7 +2014,8 @@
             </div>
           </div>
 
-          ${concState.errorMsg ? `<div style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:10px 12px;border-radius:8px;font-size:13px;margin-bottom:12px;">⚠️ ${esc(concState.errorMsg)}</div>` : ""}
+          ${concState.errorMsg ? `<div style="margin-bottom:12px;padding:10px 12px;border-radius:8px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:12.5px;font-weight:600;">⚠️ ${esc(concState.errorMsg)}</div>` : ""}
+
           ${concState.headers.length ? `
             <details style="margin-bottom:12px;">
               <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--ac);">⚙ Conferir / Ajustar Colunas da Planilha (${concState.headers.length} colunas detectadas)</summary>
@@ -1858,53 +2046,46 @@
                 <button type="button" class="btn-xs" style="${concState.filter==="dup"?"background:#1d4ed8;color:#fff;":""}" onclick="setConcFilter('dup')">🔵 Já Conciliadas (${qtdDup})</button>
                 <button type="button" class="btn-xs" style="${concState.filter==="fora"?"background:#475569;color:#fff;":""}" onclick="setConcFilter('fora')">⚪ Fora (${qtdFora})</button>
               </div>
-              <input type="search" placeholder="Buscar pagador, descrição ou E2E..." value="${esc(concState.search)}" oninput="concState.search=this.value;renderConciliador();" style="padding:5px 10px;border-radius:8px;border:1px solid var(--bd);font-size:12.5px;min-width:220px;">
+              <input id="concSearchInput" type="search" placeholder="🔍 Busca global: nome, valor (ex: 565), data..." value="${esc(concState.search)}" oninput="onConcSearchInput(this.value)" style="padding:6px 10px;border-radius:8px;border:1px solid var(--bd);font-size:12.5px;min-width:260px;">
             </div>
 
+            <div id="concTableWrap">${renderConcTabelaAndFooter(opts)}</div>
+          ` : '<div style="padding:18px;text-align:center;color:var(--mu);font-size:13px;">Selecione a planilha <strong>.CSV</strong> ou <strong>.OFX</strong> do PagSeguro acima — ou clique em <strong>Carregar Extrato de Exemplo</strong> para testar.</div>'}
+        </div>
+
+        <div class="panel" style="margin-top:14px;">
+          <h2>
+            <span>📅 Histórico de Importações Semanais</span>
+            <span style="font-size:12px;font-weight:500;color:var(--mu);">${logs.length} lote(s) gravado(s) no Supabase</span>
+          </h2>
+          ${logs.length ? `
             <div style="overflow-x:auto;">
               <table>
                 <thead>
                   <tr>
-                    <th style="width:32px;">✓</th>
-                    <th>Status</th>
-                    <th>Data / E2E</th>
-                    <th>Pagador &amp; Descrição</th>
-                    <th>Valor</th>
-                    <th>Módulo &amp; Destino</th>
+                    <th>Data da Importação</th>
+                    <th>Operador</th>
+                    <th>Arquivo</th>
+                    <th>Período das Baixas</th>
+                    <th>Resumo</th>
+                    <th>Total Conciliado</th>
                   </tr>
                 </thead>
                 <tbody>
-                  ${filtrados.length ? filtrados.map(it => `
+                  ${logs.slice(0, 15).map(l => `
                     <tr>
-                      <td><input type="checkbox" ${it.checked?"checked":""} ${it.status==="dup"?"disabled":""} onchange="toggleConcItem('${it.uid}', this.checked)"></td>
-                      <td>${badgeStatus(it.status)}<div style="font-size:11px;color:var(--mu);margin-top:3px;">${esc(it.motivo)}</div></td>
-                      <td><strong>${esc(it.dataIso)}</strong><div style="font-size:11px;color:var(--mu);word-break:break-all;">${esc(it.e2e)}</div></td>
-                      <td><strong>${esc(it.pagador)}</strong><div style="font-size:11.5px;color:var(--mu);">${esc(it.desc)}</div></td>
-                      <td><strong>${fmt(it.val)}</strong>${it.abate > 0 ? `<div style="font-size:11px;color:var(--ok);">Base ${fmt(R(it.val - it.abate))} + ${fmt(it.abate)} ID</div>` : ""}</td>
-                      <td><div style="margin-bottom:4px;">${badgeMod(it.modulo)}</div>${buildSelect(it)}</td>
+                      <td><strong>${esc(l.dataHora || "—")}</strong></td>
+                      <td>${esc(l.operador || "Tesouraria")}</td>
+                      <td style="font-size:12px;">${esc(l.arquivo || "—")}</td>
+                      <td style="font-size:12px;">${l.periodoIni ? `${esc(l.periodoIni)} a ${esc(l.periodoFim || l.periodoIni)}` : "—"}</td>
+                      <td style="font-size:12px;">${l.totalQtd || 0} baixa(s) (Ins: ${l.qtdIns||0} · Can: ${l.qtdCan||0} · Cam: ${l.qtdCam||0} · Ext: ${l.qtdExt||0})</td>
+                      <td><strong>${fmt(l.totalVal || 0)}</strong></td>
                     </tr>
-                  `).join("") : '<tr><td colspan="6" style="color:var(--mu);">Nenhum lançamento neste filtro.</td></tr>'}
+                  `).join("")}
                 </tbody>
               </table>
             </div>
-
-            <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px;">
-              <button type="button" class="btn-xs" style="background:#0284c7;color:#fff;padding:8px 14px;font-size:13px;" onclick="executarConciliacao(true)">🧪 Simular Baixa (${qtdMarcados} marcada(s) — Teste Seguro)</button>
-              <button type="button" class="btn-xs" style="background:#15803d;color:#fff;padding:8px 14px;font-size:13px;" onclick="executarConciliacao(false)">✅ Gravar Baixas no Supabase (${qtdMarcados})</button>
-            </div>
-
-            ${concState.simResult ? `
-              <div class="conc-sim-box">
-                <strong>🧪 Resultado da Simulação (nenhum dado foi alterado no Supabase):</strong>
-                <ul style="margin:6px 0 0 18px;font-size:12.5px;">
-                  <li><strong>Inscrições (<code>pagamentos</code>):</strong> ${concState.simResult.ins.length} baixa(s) — ${fmt(concState.simResult.ins.reduce((a,x)=>a+x.val,0))}</li>
-                  <li><strong>Cantina PWA (<code>config / cnt-mov-</code>):</strong> ${concState.simResult.can.length} recarga(s)/pagamento(s) — ${fmt(concState.simResult.can.reduce((a,x)=>a+x.val,0))}</li>
-                  <li><strong>Camisetas (<code>familias</code>):</strong> ${concState.simResult.cam.length} pedido(s) marcado(s) como Pago — ${fmt(concState.simResult.cam.reduce((a,x)=>a+x.val,0))}</li>
-                  <li><strong>Extras / Ofertas (<code>retiro_financeiro_extras</code>):</strong> ${concState.simResult.ext.length} lançamento(s) — ${fmt(concState.simResult.ext.reduce((a,x)=>a+x.val,0))}</li>
-                </ul>
-              </div>
-            ` : ""}
-          ` : '<div style="padding:18px;text-align:center;color:var(--mu);font-size:13px;">Selecione a planilha do PagSeguro (<code>.csv</code> ou <code>.ofx</code>) acima ou clique em <strong>🧪 Carregar Extrato de Exemplo</strong> para testar.</div>'}
+          ` : '<div style="font-size:12.5px;color:var(--mu);">Nenhuma importação gravada ainda. Assim que a Tesouraria clicar em <strong>Gravar Baixas no Supabase</strong>, o histórico semanal aparecerá aqui automaticamente.</div>'}
         </div>
       `;
     }
