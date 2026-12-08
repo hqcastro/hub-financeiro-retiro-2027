@@ -133,6 +133,89 @@
       body { background: #fff; }
       .panel, .kpi { box-shadow: none; break-inside: avoid; }
     }
+  
+    /* === Conciliador PIX (v8) === */
+    .conc-drop {
+      border: 2px dashed var(--bd);
+      border-radius: 12px;
+      padding: 16px;
+      background: var(--sf2);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .conc-kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .conc-kpi {
+      background: var(--sf2);
+      border: 1px solid var(--bd);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .conc-kpi .lbl { font-size: 11px; color: var(--mu); font-weight: 700; text-transform: uppercase; }
+    .conc-kpi .val { font-size: 18px; font-weight: 800; margin-top: 2px; }
+    .conc-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .cb-exata { background: #dcfce7; color: #166534; }
+    .cb-revisar { background: #fef9c3; color: #854d0e; }
+    .cb-dup { background: #dbeafe; color: #1e40af; }
+    .cb-fora { background: #f1f5f9; color: #475569; }
+    .conc-mod {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .cm-ins { background: #e0f2fe; color: #0369a1; }
+    .cm-can { background: #fce7f3; color: #9d174d; }
+    .cm-cam { background: #ede9fe; color: #5b21b6; }
+    .cm-ext { background: #f1f5f9; color: #475569; }
+    .conc-map-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 8px;
+      padding: 10px;
+      background: var(--sf2);
+      border: 1px solid var(--bd);
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+    .conc-map-grid label { font-size: 11.5px; color: var(--mu); display: flex; flex-direction: column; gap: 3px; }
+    .conc-map-grid select { padding: 5px 8px; font-size: 12px; border-radius: 6px; border: 1px solid var(--bd); background: var(--sf); color: var(--tx); }
+    .conc-sim-box {
+      border: 2px solid #0284c7;
+      background: #f0f9ff;
+      color: #0c4a6e;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 12px;
+    }
+    @media (prefers-color-scheme: dark) {
+      .cb-exata { background: #14532d; color: #bbf7d0; }
+      .cb-revisar { background: #713f12; color: #fef08a; }
+      .cb-dup { background: #1e3a8a; color: #bfdbfe; }
+      .cb-fora { background: #334155; color: #cbd5e1; }
+      .cm-ins { background: #0c4a6e; color: #bae6fd; }
+      .cm-can { background: #831843; color: #fbcfe8; }
+      .cm-cam { background: #4c1d95; color: #ddd6fe; }
+      .cm-ext { background: #334155; color: #cbd5e1; }
+      .conc-sim-box { background: #0c4a6e; color: #e0f2fe; border-color: #38bdf8; }
+    }
+
   </style>
 </head>
 <body>
@@ -167,6 +250,7 @@
       <button id="btnNovoExtra" class="btn btn-primary">+ Lançamento Livre</button>
       <button id="btnGerarPdf" class="btn btn-pdf" title="Baixar Relatório Financeiro Completo em PDF (Raio-X atual)">📄 PDF Completo</button>
       <button id="btnGerarPptx" class="btn btn-pptx" title="Baixar Apresentação Resumida editável (.pptx) para Diretoria/Assembleia">📊 PPTX Resumido</button>
+      <button id="btnGmailTes" class="btn btn-dark" title="Enviar Raio-X Financeiro por Gmail para Tesouraria IBCT (ibcttesouraria@gmail.com)">✉ Gmail Tesouraria</button>
       <button id="btnPrivacidade" class="btn btn-dark" title="Ocultar/exibir valores na tela (LGPD)">👁 Ocultar Valores</button>
       <button id="btnCsv" class="btn btn-dark">CSV</button>
       <button id="btnReload" class="btn btn-dark">Atualizar</button>
@@ -186,6 +270,7 @@
       <button type="button" class="tab" data-tab="projecao">📅 Projeção Mensal (Parcelas até 6×)</button>
       <button type="button" class="tab" data-tab="extras">📝 Lançamentos Livres &amp; Parcerias</button>
       <button type="button" class="tab" data-tab="nfs">🧾 Auditoria de Notas Fiscais</button>
+      <button type="button" class="tab" data-tab="conciliador">🔄 Conciliador PIX</button>
     </div>
 
     <div id="tab-dash" class="tab-content"></div>
@@ -193,10 +278,11 @@
     <div id="tab-projecao" class="tab-content" hidden></div>
     <div id="tab-extras" class="tab-content" hidden></div>
     <div id="tab-nfs" class="tab-content" hidden></div>
+    <div id="tab-conciliador" class="tab-content" hidden></div>
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v6 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v6</strong> (Logo IBCT + DRE Detalhada + Modo Teste) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v9 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v9</strong> (Logo IBCT + DRE Detalhada + Conciliador PIX PagSeguro Entradas/Saídas) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div>Leitura automática: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita isolada: <code>retiro_financeiro_extras</code></div>
   </footer>
 
@@ -1011,6 +1097,761 @@
           </table>
         </div>
       `;
+      renderConciliador();
+    }
+
+
+    // === Conciliador PIX em Lote (v8) ===
+    let concState = {
+      fileName: "",
+      format: "",
+      headers: [],
+      rawRows: [],
+      colMap: { data: -1, valor: -1, pagador: -1, desc: -1, e2e: -1, tipo: -1 },
+      items: [],
+      ignoredDebits: 0,
+      filter: "todos",
+      search: "",
+      simResult: null
+    };
+
+    function normConc(s) {
+      return String(s || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function parseDataISO(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return new Date().toISOString().slice(0, 10);
+      const mBR = s.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+      if (mBR) return `${mBR[3]}-${mBR[2]}-${mBR[1]}`;
+      const mISO = s.match(/(\d{4})-(\d{2})-(\d{2})/);
+      if (mISO) return `${mISO[1]}-${mISO[2]}-${mISO[3]}`;
+      const mOFX = s.match(/^(\d{4})(\d{2})(\d{2})/);
+      if (mOFX) return `${mOFX[1]}-${mOFX[2]}-${mOFX[3]}`;
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function parseValorExtrato(raw) {
+      if (typeof raw === "number") return isNaN(raw) ? 0 : raw;
+      let s = String(raw || "").replace(/R\$\s?/gi, "").replace(/\s+/g, "").trim();
+      if (!s) return 0;
+      const neg = s.startsWith("-") || (s.startsWith("(") && s.endsWith(")"));
+      s = s.replace(/[()+-]/g, "");
+      if (s.includes(",") && s.includes(".")) {
+        if (s.lastIndexOf(",") > s.lastIndexOf(".")) {
+          s = s.replace(/\./g, "").replace(",", ".");
+        } else {
+          s = s.replace(/,/g, "");
+        }
+      } else if (s.includes(",")) {
+        s = s.replace(",", ".");
+      }
+      const v = parseFloat(s) || 0;
+      return neg ? -Math.abs(v) : v;
+    }
+
+    function splitCsvLine(line, sep) {
+      const out = [];
+      let cur = "", inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+          else inQ = !inQ;
+        } else if (ch === sep && !inQ) {
+          out.push(cur.trim());
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      out.push(cur.trim());
+      return out;
+    }
+
+    function parseCsvText(text) {
+      const lines = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n").filter(l => l.trim().length > 0);
+      if (!lines.length) return { headers: [], rows: [] };
+
+      let headerIdx = 0;
+      let bestSep = ";";
+      let bestScore = -1;
+      const headerKeys = ["data", "entradas", "entrada", "saidas", "saida", "valor", "descri", "tipo", "nome", "pagador", "cliente", "transa", "e2e", "codigo", "saldo", "status"];
+
+      for (let i = 0; i < Math.min(25, lines.length); i++) {
+        const l = lines[i];
+        for (const sep of [";", ",", "\t"]) {
+          const cols = splitCsvLine(l, sep);
+          if (cols.length < 2) continue;
+          const normCols = cols.map(normConc).join(" | ");
+          let score = cols.length * 0.5;
+          headerKeys.forEach(k => { if (normCols.includes(k)) score += 3; });
+          if (score > bestScore) {
+            bestScore = score;
+            headerIdx = i;
+            bestSep = sep;
+          }
+        }
+      }
+
+      const headers = splitCsvLine(lines[headerIdx], bestSep).map((h, idx) => h || `Coluna ${idx + 1}`);
+      const rows = [];
+      for (let i = headerIdx + 1; i < lines.length; i++) {
+        const cols = splitCsvLine(lines[i], bestSep);
+        if (cols.length >= 2 && cols.some(c => c !== "")) {
+          rows.push(cols);
+        }
+      }
+      return { headers, rows };
+    }
+
+    function parseOfxText(text) {
+      const blocks = text.split(/<STMTTRN>/i).slice(1);
+      const headers = ["Data", "Tipo", "Valor", "Pagador", "Descrição", "ID/E2E"];
+      const rows = [];
+      const getTag = (blk, tag) => {
+        const m = blk.match(new RegExp(`<${tag}>([^<\\r\\n]+)`, "i"));
+        return m ? m[1].trim() : "";
+      };
+      blocks.forEach(b => {
+        const end = b.split(/<\/STMTTRN>/i)[0];
+        const dt = getTag(end, "DTPOSTED");
+        const tp = getTag(end, "TRNTYPE");
+        const val = getTag(end, "TRNAMT");
+        const nm = getTag(end, "NAME");
+        const memo = getTag(end, "MEMO");
+        const fitid = getTag(end, "FITID");
+        rows.push([dt, tp, val, nm || memo, memo || nm, fitid]);
+      });
+      return { headers, rows };
+    }
+
+    function autoDetectColMap(headers) {
+      const nh = headers.map(normConc);
+      const findIdx = (patterns, exclude = []) => {
+        for (const p of patterns) {
+          const idx = nh.findIndex((h, i) => h.includes(p) && !exclude.some(ex => h.includes(ex)));
+          if (idx >= 0) return idx;
+        }
+        return -1;
+      };
+      return {
+        data: findIdx(["data da transacao", "data transacao", "data", "dtposted", "vencimento"]),
+        valor: findIdx(["entradas", "entrada", "valor liquido", "valor bruto", "valor", "credito", "trnamt", "quantia"], ["taxa", "tarifa", "desconto", "saldo", "saida"]),
+        pagador: findIdx(["pagador", "comprador", "nome", "cliente", "favorecido", "origem", "remetente"]),
+        desc: findIdx(["descri", "mensagem", "memo", "observa", "historico", "detalhe", "referencia"]),
+        e2e: findIdx(["e2e", "endtoend", "codigo da transacao", "id da transacao", "fitid", "identificador", "nsu", "codigo"]),
+        tipo: findIdx(["tipo", "operacao", "trntype", "natureza", "status", "movimento"])
+      };
+    }
+
+    function coletarE2EsExistentes() {
+      const set = new Set();
+      dbData.pagamentos.forEach(p => {
+        if (p.e2e) set.add(String(p.e2e).trim().toUpperCase());
+        if (p.cod) set.add(String(p.cod).trim().toUpperCase());
+      });
+      Object.entries(dbData.configMap).forEach(([k, v]) => {
+        if (k.startsWith("cnt-mov-") && v && v.e2e) {
+          set.add(String(v.e2e).trim().toUpperCase());
+        }
+      });
+      dbData.extras.forEach(ex => {
+        if (ex && ex.e2e) set.add(String(ex.e2e).trim().toUpperCase());
+      });
+      return set;
+    }
+
+    function montarOpcoesDestino() {
+      const pagsPorFam = {};
+      dbData.pagamentos.forEach(p => {
+        if (!p.fam) return;
+        pagsPorFam[p.fam] = pagsPorFam[p.fam] || [];
+        pagsPorFam[p.fam].push(p);
+      });
+
+      const inscricoes = dbData.familias.map(f => {
+        const c = calcFamilia(f.dados, pagsPorFam[f.id] || []);
+        const prox = c.cron.find(k => k.sd > 0.01);
+        return {
+          id: f.id,
+          resp: (f.dados && f.dados.resp) || f.id,
+          saldo: c.saldo,
+          proxVal: prox ? prox.sd : 0,
+          proxK: prox ? prox.k : 1,
+          totalK: c.cron.length
+        };
+      });
+
+      const cantinaContas = [];
+      Object.entries(dbData.configMap).forEach(([k, v]) => {
+        if (k.startsWith("cnt-acc-") && v && v.id) {
+          let cons = 0, pago = 0;
+          Object.entries(dbData.configMap).forEach(([mk, mv]) => {
+            if (mk.startsWith("cnt-mov-") && mv && mv.contaId === v.id) {
+              if (mv.tipo === "consumo") cons = R(cons + Number(mv.valor || 0));
+              if (mv.tipo === "pagamento") pago = R(pago + Number(mv.valor || 0));
+            }
+          });
+          cantinaContas.push({
+            id: v.id,
+            nome: v.nome || v.id,
+            modo: v.modo || "fiado",
+            saldo: R(pago - cons),
+            deve: Math.max(0, R(cons - pago))
+          });
+        }
+      });
+
+      const camCfg = dbData.configMap["camisetas"] || {};
+      const precoCam = Number(camCfg.preco || 32);
+      const camisetasPend = [];
+      dbData.familias.forEach(f => {
+        ((f.dados && f.dados.membros) || []).forEach((m, idx) => {
+          if (m && m.cam === "S" && m.cpg !== "P" && m.cpg !== "C") {
+            camisetasPend.push({
+              famId: f.id,
+              idx,
+              nome: m.nome || "Participante",
+              resp: (f.dados && f.dados.resp) || f.id,
+              preco: precoCam
+            });
+          }
+        });
+      });
+
+      return { inscricoes, cantinaContas, camisetasPend, precoCam };
+    }
+
+    function extrairPagadorDeDesc(desc) {
+      let s = String(desc || "").trim();
+      if (!s) return "";
+      s = s.replace(/^(?:transfer[eê]ncia\s+)?pix\s+(?:recebid[oa]|enviad[oa]|de)\s*[-:|]?\s*/i, "");
+      s = s.replace(/^(?:pagamento|recebimento|ted|doc)\s*[-:|]?\s*/i, "");
+      s = s.replace(/\s*[-|]?\s*RET27.*$/i, "").trim();
+      return s.slice(0, 60);
+    }
+
+    function hashFp(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(36).toUpperCase();
+    }
+
+    function classificarExtrato() {
+      const existingE2E = coletarE2EsExistentes();
+      const opts = montarOpcoesDestino();
+      const map = concState.colMap;
+      const items = [];
+      let ignoredDebits = 0;
+      const fpCounts = {};
+
+      concState.rawRows.forEach((row, idx) => {
+        const rawVal = map.valor >= 0 ? row[map.valor] : "";
+        const val = parseValorExtrato(rawVal);
+        const tipoTxt = map.tipo >= 0 ? normConc(row[map.tipo]) : "";
+        if (val <= 0 || tipoTxt.includes("debito") || tipoTxt.includes("saida") || tipoTxt.includes("enviado") || tipoTxt.includes("tarifa") || tipoTxt.includes("taxa")) {
+          const hasAnyVal = row.some(c => parseValorExtrato(c) !== 0);
+          if (val !== 0 || hasAnyVal) ignoredDebits++;
+          return;
+        }
+
+        const dataIso = parseDataISO(map.data >= 0 ? row[map.data] : "");
+        const desc = (map.desc >= 0 ? row[map.desc] : "") || "";
+        const pagadorCol = (map.pagador >= 0 ? row[map.pagador] : "") || "";
+        const pagador = pagadorCol || extrairPagadorDeDesc(desc);
+        let e2eRaw = map.e2e >= 0 ? String(row[map.e2e] || "").trim() : "";
+        if (!e2eRaw) {
+          const baseFp = `${dataIso}|${val.toFixed(2)}|${normConc(desc)}`;
+          fpCounts[baseFp] = (fpCounts[baseFp] || 0) + 1;
+          e2eRaw = `PG-${dataIso.replace(/-/g, "")}-${Math.round(val * 100)}-${hashFp(baseFp)}-${fpCounts[baseFp]}`;
+        }
+        const e2eKey = String(e2eRaw).trim().toUpperCase();
+
+        const cents = Math.round((val - Math.floor(val)) * 100);
+        const txtAll = normConc(pagador + " " + desc);
+        const isDup = existingE2E.has(e2eKey);
+
+        let modulo = "extra"; // ins | can | cam | extra
+        let status = "fora";  // exata | revisar | dup | fora
+        let targetKey = "EXT:Ofertas de Irmãos";
+        let abate = 0;
+        let motivo = "Fora do padrão de centavos (,99 / ,98 / ,97)";
+
+        if (cents === 99) modulo = "ins";
+        else if (cents === 98) modulo = "can";
+        else if (cents === 97) modulo = "cam";
+        else if (txtAll.includes("ret27") || txtAll.includes("retiro")) modulo = "ins";
+
+        if (modulo === "ins") {
+          const mRet = (pagador + " " + desc).match(/RET27\s+([A-Za-z0-9_-]+)/i) || (pagador + " " + desc).match(/\b((?:FAM|IND)[A-Za-z0-9_-]*)\b/i);
+          let matchFam = null;
+          if (mRet) {
+            const code = normConc(mRet[1]);
+            matchFam = opts.inscricoes.find(i => normConc(i.id) === code);
+          }
+          const pagNorm = normConc(pagador);
+          const nomeMatches = (pagNorm || txtAll) ? opts.inscricoes.filter(i => {
+            const rn = normConc(i.resp);
+            if (!rn || rn.length < 4) return false;
+            return (pagNorm && (rn === pagNorm || rn.includes(pagNorm) || pagNorm.includes(rn))) || txtAll.includes(rn);
+          }) : [];
+
+          if (!matchFam && nomeMatches.length === 1) matchFam = nomeMatches[0];
+
+          const valMatches = opts.inscricoes.filter(i => i.saldo > 0.01 && (
+            Math.abs(Math.floor(val) - Math.floor(i.proxVal)) <= 1 ||
+            Math.abs(R(val - 0.99) - i.proxVal) <= 0.99 ||
+            Math.abs(R(val - 0.99) - i.saldo) <= 0.99
+          ));
+
+          if (matchFam) {
+            const baseRef = Math.abs(Math.floor(val) - Math.floor(matchFam.proxVal)) <= 1 ? matchFam.proxVal : (matchFam.saldo > 0 ? Math.min(matchFam.saldo, R(val - 0.99)) : R(val - 0.99));
+            abate = Math.max(0, R(val - baseRef));
+            if (abate > 0.99) abate = 0.99;
+            targetKey = `INS:${matchFam.id}`;
+            status = isDup ? "dup" : (mRet || nomeMatches.length === 1 ? "exata" : "revisar");
+            motivo = mRet ? `Código ${matchFam.id} + final ,99` : `Pagador compatível (${matchFam.resp})`;
+          } else if (valMatches.length === 1) {
+            const f0 = valMatches[0];
+            abate = Math.max(0, Math.min(0.99, R(val - f0.proxVal)));
+            targetKey = `INS:${f0.id}`;
+            status = isDup ? "dup" : "revisar";
+            motivo = `Valor compatível com parcela de ${f0.resp} (confirmar pagador)`;
+          } else {
+            abate = cents === 99 ? 0.99 : 0;
+            targetKey = opts.inscricoes[0] ? `INS:${opts.inscricoes[0].id}` : "EXT:Outros";
+            status = isDup ? "dup" : "revisar";
+            motivo = "Final ,99 sem código RET27 ou nome único — selecione a inscrição";
+          }
+        } else if (modulo === "can") {
+          const mCan = (pagador + " " + desc).match(/RET27CAN([A-Za-z0-9_-]+)/i);
+          let matchCan = mCan ? opts.cantinaContas.find(c => normConc(c.id) === normConc(mCan[1])) : null;
+          const pagNorm = normConc(pagador);
+          if (!matchCan && pagNorm) {
+            const cm = opts.cantinaContas.filter(c => {
+              const cn = normConc(c.nome);
+              return cn && (cn === pagNorm || cn.includes(pagNorm) || pagNorm.includes(cn));
+            });
+            if (cm.length === 1) matchCan = cm[0];
+          }
+          abate = 0.98;
+          if (matchCan) {
+            targetKey = `CAN:${matchCan.id}`;
+            status = isDup ? "dup" : "exata";
+            motivo = `Cantina (${matchCan.nome}) + final ,98`;
+          } else {
+            targetKey = opts.cantinaContas[0] ? `CAN:${opts.cantinaContas[0].id}` : "EXT:Outros";
+            status = isDup ? "dup" : "revisar";
+            motivo = "Final ,98 (Cantina) — selecione a conta";
+          }
+        } else if (modulo === "cam") {
+          const pagNorm = normConc(pagador);
+          const matchCam = opts.camisetasPend.find(c => {
+            const cn = normConc(c.nome + " " + c.resp);
+            return pagNorm && cn.includes(pagNorm);
+          });
+          abate = 0.97;
+          if (matchCam) {
+            targetKey = `CAM:${matchCam.famId}:${matchCam.idx}`;
+            status = isDup ? "dup" : "exata";
+            motivo = `Camiseta (${matchCam.nome}) + final ,97`;
+          } else if (opts.camisetasPend.length === 1) {
+            const c0 = opts.camisetasPend[0];
+            targetKey = `CAM:${c0.famId}:${c0.idx}`;
+            status = isDup ? "dup" : "revisar";
+            motivo = "Final ,97 (Camiseta) — confirmar pedido";
+          } else {
+            targetKey = opts.camisetasPend[0] ? `CAM:${opts.camisetasPend[0].famId}:${opts.camisetasPend[0].idx}` : "EXT:Outros";
+            status = isDup ? "dup" : "revisar";
+            motivo = "Final ,97 (Camiseta) — selecione o participante";
+          }
+        } else {
+          status = isDup ? "dup" : "fora";
+          targetKey = "EXT:Ofertas de Irmãos";
+          motivo = "Sem centavos de identificação — possível oferta/dízimo fora do Retiro";
+        }
+
+        items.push({
+          uid: `CITEM_${idx}`,
+          checked: status === "exata" && !isDup,
+          status,
+          modulo,
+          dataIso,
+          pagador: pagador || "Não informado",
+          desc: desc || "PIX Recebido",
+          e2e: e2eRaw,
+          val,
+          abate,
+          targetKey,
+          motivo
+        });
+      });
+
+      concState.items = items;
+      concState.ignoredDebits = ignoredDebits;
+      concState.simResult = null;
+    }
+
+    window.carregarExemploExtrato = function() {
+      const f0 = dbData.familias[0];
+      const resp0 = (f0 && f0.dados && f0.dados.resp) ? f0.dados.resp : "Carlos Oliveira";
+      const id0 = f0 ? f0.id : "FAM01";
+      const csvExemplo = [
+        "Data;Tipo;Valor;Pagador;Descricao;Codigo_Transacao",
+        `07/12/2026;PIX Recebido;282,99;${resp0};RET27 ${id0} P1/2;E2E0001TESTE99`,
+        "07/12/2026;PIX Recebido;32,97;Maria Souza;Camiseta Retiro;E2E0002TESTE97",
+        "07/12/2026;PIX Recebido;25,98;Lucas Oliveira;Cantina Retiro;E2E0003TESTE98",
+        "07/12/2026;PIX Recebido;100,00;Doador Anonimo;Oferta de domingo;E2E0004OFERTA",
+        "07/12/2026;PIX Enviado;-50,00;Fornecedor X;Pagamento frete;E2E0005DEBITO"
+      ].join("\n");
+      const parsed = parseCsvText(csvExemplo);
+      concState.fileName = "extrato_exemplo_pagseguro.csv";
+      concState.format = "CSV";
+      concState.headers = parsed.headers;
+      concState.rawRows = parsed.rows;
+      concState.colMap = autoDetectColMap(parsed.headers);
+      classificarExtrato();
+      renderConciliador();
+    };
+
+    window.onConcFileChange = async function(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const buf = await file.arrayBuffer();
+      let text = new TextDecoder("utf-8").decode(buf);
+      if (text.includes("\uFFFD")) {
+        text = new TextDecoder("iso-8859-1").decode(buf);
+      }
+      concState.fileName = file.name;
+      if (file.name.toLowerCase().endsWith(".ofx") || text.toUpperCase().includes("<OFX>")) {
+        const parsed = parseOfxText(text);
+        concState.format = "OFX";
+        concState.headers = parsed.headers;
+        concState.rawRows = parsed.rows;
+      } else {
+        const parsed = parseCsvText(text);
+        concState.format = "CSV";
+        concState.headers = parsed.headers;
+        concState.rawRows = parsed.rows;
+      }
+      concState.colMap = autoDetectColMap(concState.headers);
+      classificarExtrato();
+      renderConciliador();
+    };
+
+    window.setConcColMap = function(field, val) {
+      concState.colMap[field] = parseInt(val, 10);
+      classificarExtrato();
+      renderConciliador();
+    };
+
+    window.setConcFilter = function(f) {
+      concState.filter = f;
+      renderConciliador();
+    };
+
+    window.toggleConcItem = function(uid, checked) {
+      const it = concState.items.find(x => x.uid === uid);
+      if (it && it.status !== "dup") it.checked = !!checked;
+      renderConciliador();
+    };
+
+    window.setConcTarget = function(uid, val) {
+      const it = concState.items.find(x => x.uid === uid);
+      if (!it) return;
+      it.targetKey = val;
+      if (val.startsWith("INS:")) it.modulo = "ins";
+      else if (val.startsWith("CAN:")) it.modulo = "can";
+      else if (val.startsWith("CAM:")) it.modulo = "cam";
+      else it.modulo = "extra";
+      if (it.status !== "dup") it.checked = true;
+      renderConciliador();
+    };
+
+    window.executarConciliacao = async function(simular) {
+      const selecionados = concState.items.filter(x => x.checked && x.status !== "dup");
+      if (!selecionados.length) return alert("Marque pelo menos uma entrada nova para conciliar.");
+
+      const resumo = { ins: [], can: [], cam: [], ext: [] };
+      selecionados.forEach(it => {
+        if (it.targetKey.startsWith("INS:")) resumo.ins.push(it);
+        else if (it.targetKey.startsWith("CAN:")) resumo.can.push(it);
+        else if (it.targetKey.startsWith("CAM:")) resumo.cam.push(it);
+        else resumo.ext.push(it);
+      });
+
+      if (simular) {
+        concState.simResult = resumo;
+        renderConciliador();
+        return;
+      }
+
+      if (!sb || !navigator.onLine) {
+        return alert("Conecte-se à internet para gravar as baixas no Supabase.");
+      }
+
+      const msgConf =
+        `Confirmar gravação no Supabase?\n` +
+        `• Inscrições (pagamentos): ${resumo.ins.length}\n` +
+        `• Cantina PWA (cnt-mov-): ${resumo.can.length}\n` +
+        `• Camisetas (Pago): ${resumo.cam.length}\n` +
+        `• Extras / Ofertas: ${resumo.ext.length}\n\n` +
+        `Os registros incluirão o E2E para evitar duplicidade futura.`;
+      if (!confirm(msgConf)) return;
+
+      try {
+        for (const it of resumo.ins) {
+          const famId = it.targetKey.slice(4);
+          const pid = "PAG_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+          const baseVal = Math.max(0.01, R(it.val - it.abate));
+          const dados = {
+            fam: famId,
+            data: it.dataIso,
+            forma: "PIX à Vista",
+            valor: baseVal,
+            ...(it.abate > 0 ? { centId: it.abate } : {}),
+            ref: it.desc.slice(0, 80),
+            pagador: it.pagador,
+            e2e: it.e2e,
+            por: operador || "Tesouraria",
+            comp: "Sim",
+            ts: Date.now()
+          };
+          const { error } = await sb.from("pagamentos").upsert({ id: pid, dados, updated_at: new Date().toISOString() });
+          if (error) throw error;
+        }
+
+        for (const it of resumo.can) {
+          const contaId = it.targetKey.slice(4);
+          const acc = dbData.configMap["cnt-acc-" + contaId] || {};
+          const mid = "M_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+          const baseVal = Math.max(0.01, R(it.val - it.abate));
+          const dados = {
+            id: mid,
+            contaId,
+            tipo: "pagamento",
+            referencia: acc.nome || contaId,
+            descricao: "Pagamento / Recarga (PIX Conciliado)",
+            valor: baseVal,
+            centId: it.abate,
+            e2e: it.e2e,
+            dataHora: new Date().toLocaleString("pt-BR"),
+            operador: operador || "Tesouraria",
+            ts: Date.now()
+          };
+          const { error } = await sb.from("config").upsert({ id: "cnt-mov-" + mid, dados, updated_at: new Date().toISOString() });
+          if (error) throw error;
+        }
+
+        for (const it of resumo.cam) {
+          const [, famId, idxStr] = it.targetKey.split(":");
+          const famObj = dbData.familias.find(f => f.id === famId);
+          if (famObj && famObj.dados && Array.isArray(famObj.dados.membros)) {
+            const m = famObj.dados.membros[parseInt(idxStr, 10)];
+            if (m) {
+              m.cpg = "P";
+              m.cpgE2e = it.e2e;
+              const { error } = await sb.from("familias").upsert({ id: famObj.id, dados: famObj.dados, updated_at: new Date().toISOString() });
+              if (error) throw error;
+            }
+          }
+        }
+
+        for (const it of resumo.ext) {
+          const cat = it.targetKey.slice(4) || "Ofertas de Irmãos";
+          const eid = "EXT_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+          const dados = {
+            id: eid,
+            tipo: "receita",
+            status: "realizado",
+            desc: `${it.desc} (${it.pagador})`,
+            cat,
+            valor: it.val,
+            data: it.dataIso,
+            forma: "PIX",
+            origem: it.pagador,
+            nf: "",
+            obs: `Conciliado via Extrato PIX (E2E: ${it.e2e})`,
+            e2e: it.e2e,
+            teste: false,
+            ts: Date.now(),
+            operador: operador || "Tesouraria"
+          };
+          const { error } = await sb.from("retiro_financeiro_extras").upsert({ id: eid, dados, updated_at: new Date().toISOString() });
+          if (error) throw error;
+        }
+
+        alert(`Conciliação concluída! ${selecionados.length} lançamento(s) gravado(s) no Supabase.`);
+        await carregarTudo();
+        classificarExtrato();
+        renderConciliador();
+      } catch (err) {
+        console.error(err);
+        alert("Erro ao gravar conciliação: " + (err.message || err));
+      }
+    };
+
+    function renderConciliador() {
+      const container = document.getElementById("tab-conciliador");
+      if (!container) return;
+
+      const opts = montarOpcoesDestino();
+      const totEntradas = R(concState.items.reduce((a, x) => a + x.val, 0));
+      const qtdExata = concState.items.filter(x => x.status === "exata").length;
+      const qtdRevisar = concState.items.filter(x => x.status === "revisar").length;
+      const qtdDup = concState.items.filter(x => x.status === "dup").length;
+      const qtdFora = concState.items.filter(x => x.status === "fora").length;
+      const qtdMarcados = concState.items.filter(x => x.checked && x.status !== "dup").length;
+
+      const filtrados = concState.items.filter(it => {
+        if (concState.filter === "retiro" && it.status === "fora") return false;
+        else if (concState.filter !== "todos" && concState.filter !== "retiro" && it.status !== concState.filter) return false;
+        if (concState.search) {
+          const q = normConc(concState.search);
+          if (!normConc(it.pagador + " " + it.desc + " " + it.e2e).includes(q)) return false;
+        }
+        return true;
+      });
+
+      const buildSelect = (it) => {
+        const optIns = opts.inscricoes.map(i => `<option value="INS:${esc(i.id)}" ${it.targetKey==="INS:"+i.id?"selected":""}>Inscrição: ${esc(i.resp)} (${esc(i.id)} · saldo ${fmt(i.saldo)})</option>`).join("");
+        const optCan = opts.cantinaContas.map(c => `<option value="CAN:${esc(c.id)}" ${it.targetKey==="CAN:"+c.id?"selected":""}>Cantina: ${esc(c.nome)} (deve ${fmt(c.deve)})</option>`).join("");
+        const optCam = opts.camisetasPend.map(c => `<option value="CAM:${esc(c.famId)}:${c.idx}" ${it.targetKey===`CAM:${c.famId}:${c.idx}`?"selected":""}>Camiseta: ${esc(c.nome)} (${esc(c.resp)})</option>`).join("");
+        const optExt = `
+          <option value="EXT:Ofertas de Irmãos" ${it.targetKey==="EXT:Ofertas de Irmãos"?"selected":""}>Extra: Ofertas de Irmãos</option>
+          <option value="EXT:Almoços & Lanches" ${it.targetKey==="EXT:Almoços & Lanches"?"selected":""}>Extra: Almoços &amp; Lanches</option>
+          <option value="EXT:Outros" ${it.targetKey==="EXT:Outros"?"selected":""}>Extra: Outros</option>
+        `;
+        return `<select style="max-width:260px;font-size:12px;padding:4px;" ${it.status==="dup"?"disabled":""} onchange="setConcTarget('${it.uid}', this.value)">
+          <optgroup label="Inscrições (,99)">${optIns}</optgroup>
+          <optgroup label="Cantina PWA (,98)">${optCan}</optgroup>
+          <optgroup label="Camisetas (,97)">${optCam}</optgroup>
+          <optgroup label="Extras / Fora do Retiro">${optExt}</optgroup>
+        </select>`;
+      };
+
+      const badgeStatus = st => {
+        if (st === "exata") return '<span class="conc-badge cb-exata">🟢 Exata</span>';
+        if (st === "revisar") return '<span class="conc-badge cb-revisar">🟡 Revisar</span>';
+        if (st === "dup") return '<span class="conc-badge cb-dup">🔵 Já Conciliada</span>';
+        return '<span class="conc-badge cb-fora">⚪ Fora do Retiro</span>';
+      };
+
+      const badgeMod = m => {
+        if (m === "ins") return '<span class="conc-mod cm-ins">Inscrições</span>';
+        if (m === "can") return '<span class="conc-mod cm-can">Cantina</span>';
+        if (m === "cam") return '<span class="conc-mod cm-cam">Camiseta</span>';
+        return '<span class="conc-mod cm-ext">Extra / Oferta</span>';
+      };
+
+      const colOptHtml = (selVal) => `<option value="-1">(não usar)</option>` + concState.headers.map((h, i) => `<option value="${i}" ${selVal===i?"selected":""}>${esc(h)}</option>`).join("");
+
+      container.innerHTML = `
+        <div class="panel">
+          <h2>
+            <span>🔄 Conciliador de Extrato PIX em Lote (PagSeguro)</span>
+            <span style="font-size:12px;font-weight:500;color:var(--mu);">Opcional — a checagem manual continua 100% mantida</span>
+          </h2>
+          <div class="conc-drop">
+            <div>
+              <strong>Importar extrato do PagSeguro / Banco (.CSV ou .OFX)</strong>
+              <div style="font-size:12px;color:var(--mu);margin-top:3px;">
+                Classificação automática por centavos finais (<code>,99</code> Inscrições · <code>,98</code> Cantina · <code>,97</code> Camisetas), código <code>RET27</code> e trava por <code>E2E</code>.
+              </div>
+              ${concState.fileName ? `<div style="font-size:12px;margin-top:4px;">📄 Arquivo carregado: <strong>${esc(concState.fileName)}</strong> (${concState.format}) · ${concState.ignoredDebits} saída(s)/taxa(s) ignorada(s)</div>` : ""}
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <label class="btn" style="cursor:pointer;background:var(--ac);color:#fff;padding:7px 12px;border-radius:8px;font-size:12.5px;font-weight:700;">
+                📂 Escolher Planilha (.CSV / .OFX)
+                <input type="file" accept=".csv,.txt,.ofx,.tsv" style="display:none;" onchange="onConcFileChange(this)">
+              </label>
+              <button type="button" class="btn-xs" onclick="carregarExemploExtrato()">🧪 Carregar Extrato de Exemplo</button>
+            </div>
+          </div>
+
+          ${concState.headers.length ? `
+            <details style="margin-bottom:12px;">
+              <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--ac);">⚙ Conferir / Ajustar Colunas da Planilha (${concState.headers.length} colunas detectadas)</summary>
+              <div class="conc-map-grid" style="margin-top:8px;">
+                <label>Data <select onchange="setConcColMap('data', this.value)">${colOptHtml(concState.colMap.data)}</select></label>
+                <label>Valor <select onchange="setConcColMap('valor', this.value)">${colOptHtml(concState.colMap.valor)}</select></label>
+                <label>Pagador <select onchange="setConcColMap('pagador', this.value)">${colOptHtml(concState.colMap.pagador)}</select></label>
+                <label>Descrição / Mensagem <select onchange="setConcColMap('desc', this.value)">${colOptHtml(concState.colMap.desc)}</select></label>
+                <label>ID / Código E2E <select onchange="setConcColMap('e2e', this.value)">${colOptHtml(concState.colMap.e2e)}</select></label>
+                <label>Tipo (Crédito/Débito) <select onchange="setConcColMap('tipo', this.value)">${colOptHtml(concState.colMap.tipo)}</select></label>
+              </div>
+            </details>
+
+            <div class="conc-kpis">
+              <div class="conc-kpi"><div class="lbl">Entradas PIX</div><div class="val">${concState.items.length} <span style="font-size:13px;font-weight:600;color:var(--mu);">(${fmt(totEntradas)})</span></div></div>
+              <div class="conc-kpi"><div class="lbl">🟢 Exatas</div><div class="val val-ok">${qtdExata}</div></div>
+              <div class="conc-kpi"><div class="lbl">🟡 Revisar</div><div class="val" style="color:#b45309;">${qtdRevisar}</div></div>
+              <div class="conc-kpi"><div class="lbl">🔵 Já Conciliadas</div><div class="val" style="color:#1d4ed8;">${qtdDup}</div></div>
+              <div class="conc-kpi"><div class="lbl">⚪ Fora do Retiro</div><div class="val" style="color:var(--mu);">${qtdFora}</div></div>
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px;">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn-xs" style="${concState.filter==="todos"?"background:var(--ac);color:#fff;":""}" onclick="setConcFilter('todos')">Todas (${concState.items.length})</button>
+                <button type="button" class="btn-xs" style="${concState.filter==="retiro"?"background:var(--ac);color:#fff;":""}" onclick="setConcFilter('retiro')">🎯 Apenas Retiro (${concState.items.filter(x=>x.status!=="fora").length})</button>
+                <button type="button" class="btn-xs" style="${concState.filter==="exata"?"background:#15803d;color:#fff;":""}" onclick="setConcFilter('exata')">🟢 Exatas (${qtdExata})</button>
+                <button type="button" class="btn-xs" style="${concState.filter==="revisar"?"background:#b45309;color:#fff;":""}" onclick="setConcFilter('revisar')">🟡 Revisar (${qtdRevisar})</button>
+                <button type="button" class="btn-xs" style="${concState.filter==="dup"?"background:#1d4ed8;color:#fff;":""}" onclick="setConcFilter('dup')">🔵 Já Conciliadas (${qtdDup})</button>
+                <button type="button" class="btn-xs" style="${concState.filter==="fora"?"background:#475569;color:#fff;":""}" onclick="setConcFilter('fora')">⚪ Fora (${qtdFora})</button>
+              </div>
+              <input type="search" placeholder="Buscar pagador, descrição ou E2E..." value="${esc(concState.search)}" oninput="concState.search=this.value;renderConciliador();" style="padding:5px 10px;border-radius:8px;border:1px solid var(--bd);font-size:12.5px;min-width:220px;">
+            </div>
+
+            <div style="overflow-x:auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:32px;">✓</th>
+                    <th>Status</th>
+                    <th>Data / E2E</th>
+                    <th>Pagador &amp; Descrição</th>
+                    <th>Valor</th>
+                    <th>Módulo &amp; Destino</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${filtrados.length ? filtrados.map(it => `
+                    <tr>
+                      <td><input type="checkbox" ${it.checked?"checked":""} ${it.status==="dup"?"disabled":""} onchange="toggleConcItem('${it.uid}', this.checked)"></td>
+                      <td>${badgeStatus(it.status)}<div style="font-size:11px;color:var(--mu);margin-top:3px;">${esc(it.motivo)}</div></td>
+                      <td><strong>${esc(it.dataIso)}</strong><div style="font-size:11px;color:var(--mu);word-break:break-all;">${esc(it.e2e)}</div></td>
+                      <td><strong>${esc(it.pagador)}</strong><div style="font-size:11.5px;color:var(--mu);">${esc(it.desc)}</div></td>
+                      <td><strong>${fmt(it.val)}</strong>${it.abate > 0 ? `<div style="font-size:11px;color:var(--ok);">Base ${fmt(R(it.val - it.abate))} + ${fmt(it.abate)} ID</div>` : ""}</td>
+                      <td><div style="margin-bottom:4px;">${badgeMod(it.modulo)}</div>${buildSelect(it)}</td>
+                    </tr>
+                  `).join("") : '<tr><td colspan="6" style="color:var(--mu);">Nenhum lançamento neste filtro.</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px;">
+              <button type="button" class="btn-xs" style="background:#0284c7;color:#fff;padding:8px 14px;font-size:13px;" onclick="executarConciliacao(true)">🧪 Simular Baixa (${qtdMarcados} marcada(s) — Teste Seguro)</button>
+              <button type="button" class="btn-xs" style="background:#15803d;color:#fff;padding:8px 14px;font-size:13px;" onclick="executarConciliacao(false)">✅ Gravar Baixas no Supabase (${qtdMarcados})</button>
+            </div>
+
+            ${concState.simResult ? `
+              <div class="conc-sim-box">
+                <strong>🧪 Resultado da Simulação (nenhum dado foi alterado no Supabase):</strong>
+                <ul style="margin:6px 0 0 18px;font-size:12.5px;">
+                  <li><strong>Inscrições (<code>pagamentos</code>):</strong> ${concState.simResult.ins.length} baixa(s) — ${fmt(concState.simResult.ins.reduce((a,x)=>a+x.val,0))}</li>
+                  <li><strong>Cantina PWA (<code>config / cnt-mov-</code>):</strong> ${concState.simResult.can.length} recarga(s)/pagamento(s) — ${fmt(concState.simResult.can.reduce((a,x)=>a+x.val,0))}</li>
+                  <li><strong>Camisetas (<code>familias</code>):</strong> ${concState.simResult.cam.length} pedido(s) marcado(s) como Pago — ${fmt(concState.simResult.cam.reduce((a,x)=>a+x.val,0))}</li>
+                  <li><strong>Extras / Ofertas (<code>retiro_financeiro_extras</code>):</strong> ${concState.simResult.ext.length} lançamento(s) — ${fmt(concState.simResult.ext.reduce((a,x)=>a+x.val,0))}</li>
+                </ul>
+              </div>
+            ` : ""}
+          ` : '<div style="padding:18px;text-align:center;color:var(--mu);font-size:13px;">Selecione a planilha do PagSeguro (<code>.csv</code> ou <code>.ofx</code>) acima ou clique em <strong>🧪 Carregar Extrato de Exemplo</strong> para testar.</div>'}
+        </div>
+      `;
     }
 
     // Tabs
@@ -1020,6 +1861,7 @@
       activeTab = btn.dataset.tab;
       document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t === btn));
       document.querySelectorAll(".tab-content").forEach(c => { c.hidden = (c.id !== "tab-" + activeTab); });
+      if (activeTab === "conciliador") renderConciliador();
     });
 
     // Modal Extra
@@ -1442,8 +2284,52 @@ Documento agregado em conformidade com a LGPD (Lei nº 13.709/2018)`, { x: 0.7, 
       const csv = "\uFEFF" + rows.map(r => r.map(safeCsvCell).join(";")).join("\n");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-      a.download = "balancete-consolidado-retiro-2027-v3.csv";
+      a.download = "balancete-consolidado-retiro-2027-v7.csv";
       a.click();
+    };
+
+    const TES_DEF_EMAIL = "ibcttesouraria@gmail.com";
+    const fmtEmailTes = e => {
+      const s = String(e || "").trim() || TES_DEF_EMAIL;
+      return /^ibcttesouraria@gmail\.com$/i.test(s) ? "Tesouraria IBCT <ibcttesouraria@gmail.com>" : s;
+    };
+
+    document.getElementById("btnGmailTes").onclick = () => {
+      const m = processarConsolidado();
+      const tesEmail = fmtEmailTes((dbData.configMap["tesouraria"] || {}).email);
+      const hoje = new Date().toLocaleDateString("pt-BR");
+      const recTotalPrev = R(m.insAReceber + m.cantinaAReceber + m.extraRecPrev + m.extraParcPrev);
+      const despTotalPrev = R(m.sitioSaldoAPagar + m.kanbanPrev + m.extraDespPrev);
+      const nfOk = m.nfsLista.filter(n => n.nfOk).length;
+      const nfPend = m.nfsLista.filter(n => !n.nfOk).length;
+      const assunto = `Retiro Espiritual 2027 (IBCT) — Raio-X Financeiro Consolidado (${hoje})`;
+      const corpo = [
+        "Paz do Senhor, Tesouraria IBCT!",
+        "",
+        `Segue o resumo financeiro consolidado do Retiro Espiritual 2027 (CRÊ SER) em ${hoje}:`,
+        "",
+        "1. CENÁRIO ATUAL (CAIXA HOJE)",
+        `• Receita Realizada: ${fmt(m.recRealizada)}`,
+        `• Despesa Realizada: ${fmt(m.despRealizada)}`,
+        `• Saldo Atual em Caixa: ${fmt(m.saldoCaixa)}`,
+        "",
+        "2. CENÁRIO FUTURO & CONSOLIDADO FINAL",
+        `• Receitas Futuras Previstas: ${fmt(recTotalPrev)}`,
+        `• Obrigações Futuras (Sítio + Fornecedores + Prev.): ${fmt(despTotalPrev)}`,
+        `• Receita Projetada Total: ${fmt(m.recProjetadaTotal)}`,
+        `• Despesa Projetada Total: ${fmt(m.despProjetadaTotal)}`,
+        `• Saldo Projetado Final: ${fmt(m.saldoProjetado)} (${m.saldoProjetado >= 0 ? "Superávit" : "Déficit"})`,
+        "",
+        "3. AUDITORIA DE NOTAS FISCAIS (CNPJ 00.108.613/0001-47)",
+        `• NFs Conferidas: ${nfOk} | Pendentes: ${nfPend}`,
+        `• Base: ${dbData.familias.length} inscrições (famílias/individuais) · 6 cortesias Sítio abatidas (${fmt(m.cortesiasValor)})`,
+        "",
+        "Dica: caso queira anexar o balancete completo, clique em '📄 PDF Completo' ou '📊 PPTX Resumido' no Hub Financeiro.",
+        "Relatório agregado em conformidade com a LGPD (Lei nº 13.709/2018)."
+      ].join("\n");
+      const gUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(tesEmail)}&su=${encodeURIComponent(assunto)}&body=${encodeURIComponent(corpo)}`;
+      const win = window.open(gUrl, "_blank", "noopener");
+      if (!win) window.location.href = gUrl;
     };
 
     async function carregarTudo() {
