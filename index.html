@@ -282,7 +282,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v9 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v9</strong> (Logo IBCT + DRE Detalhada + Conciliador PIX PagSeguro Entradas/Saídas) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v10 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v10</strong> (Logo IBCT + DRE Detalhada + Conciliador PIX PagSeguro Entradas/Saídas) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div>Leitura automática: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita isolada: <code>retiro_financeiro_extras</code></div>
   </footer>
 
@@ -1112,7 +1112,8 @@
       ignoredDebits: 0,
       filter: "todos",
       search: "",
-      simResult: null
+      simResult: null,
+      errorMsg: ""
     };
 
     function normConc(s) {
@@ -1170,15 +1171,16 @@
     }
 
     function parseCsvText(text) {
-      const lines = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n").filter(l => l.trim().length > 0);
+      const clean = String(text || "").replace(/^\uFEFF/, "").replace(/\u0000/g, "");
+      const lines = clean.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n").filter(l => l.trim().length > 0);
       if (!lines.length) return { headers: [], rows: [] };
 
       let headerIdx = 0;
       let bestSep = ";";
       let bestScore = -1;
-      const headerKeys = ["data", "entradas", "entrada", "saidas", "saida", "valor", "descri", "tipo", "nome", "pagador", "cliente", "transa", "e2e", "codigo", "saldo", "status"];
+      const headerKeys = ["data", "valor", "entrada", "saida", "descri", "tipo", "nome", "pagador", "cliente", "transa", "e2e", "codigo", "saldo", "status"];
 
-      for (let i = 0; i < Math.min(25, lines.length); i++) {
+      for (let i = 0; i < Math.min(60, lines.length); i++) {
         const l = lines[i];
         for (const sep of [";", ",", "\t"]) {
           const cols = splitCsvLine(l, sep);
@@ -1194,10 +1196,23 @@
         }
       }
 
-      const headers = splitCsvLine(lines[headerIdx], bestSep).map((h, idx) => h || `Coluna ${idx + 1}`);
+      // Fallback para texto separado por 2+ espaços se nenhum separador padrão funcionou
+      if (bestScore < 0) {
+        for (let i = 0; i < Math.min(60, lines.length); i++) {
+          const cols = lines[i].trim().split(/\s{2,}/);
+          if (cols.length >= 2) {
+            headerIdx = i;
+            bestSep = "__SPACE2__";
+            break;
+          }
+        }
+      }
+
+      const splitRow = (line) => bestSep === "__SPACE2__" ? line.trim().split(/\s{2,}/).map(s => s.trim()) : splitCsvLine(line, bestSep);
+      const headers = splitRow(lines[headerIdx]).map((h, idx) => h || `Coluna ${idx + 1}`);
       const rows = [];
       for (let i = headerIdx + 1; i < lines.length; i++) {
-        const cols = splitCsvLine(lines[i], bestSep);
+        const cols = splitRow(lines[i]);
         if (cols.length >= 2 && cols.some(c => c !== "")) {
           rows.push(cols);
         }
@@ -1521,26 +1536,65 @@
     window.onConcFileChange = async function(input) {
       const file = input.files && input.files[0];
       if (!file) return;
-      const buf = await file.arrayBuffer();
-      let text = new TextDecoder("utf-8").decode(buf);
-      if (text.includes("\uFFFD")) {
-        text = new TextDecoder("iso-8859-1").decode(buf);
+      concState.errorMsg = "";
+      concState.simResult = null;
+      try {
+        const buf = await file.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        let text = "";
+        if (bytes.length >= 2 && bytes[0] === 0xFF && bytes[1] === 0xFE) {
+          text = new TextDecoder("utf-16le").decode(buf);
+        } else if (bytes.length >= 2 && bytes[0] === 0xFE && bytes[1] === 0xFF) {
+          text = new TextDecoder("utf-16be").decode(buf);
+        } else {
+          let zeroCount = 0;
+          for (let i = 0; i < Math.min(200, bytes.length); i++) {
+            if (bytes[i] === 0) zeroCount++;
+          }
+          if (zeroCount > 10) {
+            text = new TextDecoder("utf-16le").decode(buf);
+          } else {
+            text = new TextDecoder("utf-8").decode(buf);
+            if (text.includes("\uFFFD")) {
+              text = new TextDecoder("iso-8859-1").decode(buf);
+            }
+          }
+        }
+        concState.fileName = file.name;
+        const lowerName = file.name.toLowerCase();
+        if (lowerName.endsWith(".xlsx") || lowerName.endsWith(".xls") && bytes[0] === 0x50 && bytes[1] === 0x4B) {
+          concState.headers = [];
+          concState.rawRows = [];
+          concState.items = [];
+          concState.errorMsg = "Este arquivo parece ser Excel (.xlsx). No Excel ou no PagSeguro, salve/exporte como CSV (.csv) ou OFX (.ofx) para importar aqui.";
+          renderConciliador();
+          return;
+        }
+        if (lowerName.endsWith(".ofx") || text.toUpperCase().includes("<OFX>")) {
+          const parsed = parseOfxText(text);
+          concState.format = "OFX";
+          concState.headers = parsed.headers;
+          concState.rawRows = parsed.rows;
+        } else {
+          const parsed = parseCsvText(text);
+          concState.format = "CSV";
+          concState.headers = parsed.headers;
+          concState.rawRows = parsed.rows;
+        }
+        if (!concState.headers.length || !concState.rawRows.length) {
+          concState.items = [];
+          concState.errorMsg = `Não foi possível identificar linhas válidas em "${file.name}". Verifique se o arquivo é um CSV/OFX com colunas separadas por vírgula, ponto e vírgula ou tabulação.`;
+        } else {
+          concState.colMap = autoDetectColMap(concState.headers);
+          classificarExtrato();
+        }
+      } catch (err) {
+        console.error(err);
+        concState.errorMsg = "Erro ao ler o arquivo: " + (err && err.message ? err.message : String(err));
+      } finally {
+        input.value = "";
+        renderConciliador();
       }
-      concState.fileName = file.name;
-      if (file.name.toLowerCase().endsWith(".ofx") || text.toUpperCase().includes("<OFX>")) {
-        const parsed = parseOfxText(text);
-        concState.format = "OFX";
-        concState.headers = parsed.headers;
-        concState.rawRows = parsed.rows;
-      } else {
-        const parsed = parseCsvText(text);
-        concState.format = "CSV";
-        concState.headers = parsed.headers;
-        concState.rawRows = parsed.rows;
-      }
-      concState.colMap = autoDetectColMap(concState.headers);
-      classificarExtrato();
-      renderConciliador();
     };
 
     window.setConcColMap = function(field, val) {
@@ -1773,6 +1827,7 @@
             </div>
           </div>
 
+          ${concState.errorMsg ? `<div style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:10px 12px;border-radius:8px;font-size:13px;margin-bottom:12px;">⚠️ ${esc(concState.errorMsg)}</div>` : ""}
           ${concState.headers.length ? `
             <details style="margin-bottom:12px;">
               <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--ac);">⚙ Conferir / Ajustar Colunas da Planilha (${concState.headers.length} colunas detectadas)</summary>
