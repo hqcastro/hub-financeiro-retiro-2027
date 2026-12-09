@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v14 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v19 — Retiro Espiritual 2027 (IBCT)</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
@@ -282,8 +282,8 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v14 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v14</strong> (07/12/2026 · <code>hub-financeiro-retiro-2027-v14-2026-12-07</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
-    <div><b>URL:</b> <code>https://hub-financeiro-retiro-2027.vercel.app/</code> · Leitura: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita: <code>retiro_financeiro_extras</code></div>
+    <div><strong>Hub Financeiro v19 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v19</strong> (08/12/2026 · <code>hub-financeiro-retiro-2027-v19-2026-12-08</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><b>URL:</b> <code>https://financeiro-retiro.ibct.org.br/</code> · Leitura: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita: <code>retiro_financeiro_extras</code></div>
   </footer>
 
   <!-- Modal Roteiro Conciliação PIX -->
@@ -299,7 +299,7 @@
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-bottom:12px;font-size:12.5px;line-height:1.45;">
         <div style="background:#f8fafc;border:1px solid var(--bd);border-left:3px solid var(--ac);padding:10px;border-radius:6px;">
           <strong>1. Acessar o Hub Financeiro</strong><br>
-          • Link: <a href="https://hub-financeiro-retiro-2027.vercel.app/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600;word-break:break-all;">https://hub-financeiro-retiro-2027.vercel.app/</a><br>
+          • Link: <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600;word-break:break-all;">https://financeiro-retiro.ibct.org.br/</a><br>
           • Informe <strong>Seu nome</strong> e o <strong>PIN: 2027</strong>.<br>
           • Clique na aba <strong>🔄 Conciliador PIX</strong>.
         </div>
@@ -318,13 +318,13 @@
         <div style="background:#f8fafc;border:1px solid var(--bd);border-left:3px solid var(--ac);padding:10px;border-radius:6px;">
           <strong>4. Simular (Teste) e Gravar</strong><br>
           • Clique em <strong>🧪 Simular Baixa</strong> para conferir na caixa azul sem alterar o banco.<br>
-          • Estando certo, clique em <strong>✅ Gravar Baixas no Supabase</strong>.<br>
+          • Estando certo, clique em <strong>✅ Salvar Banco de Dados</strong>.<br>
           • O lote fica registrado no <strong>Histórico Semanal</strong>.
         </div>
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:10px;">
-        <a href="./roteiro_conciliacao_pix_hub_tesouraria_2027-v4.pdf" target="_blank" rel="noopener" class="btn-xs" style="text-decoration:none;padding:7px 12px;font-size:12.5px;background:#eff6ff;border-color:#93c5fd;color:#1e3a8a;">📄 Abrir PDF na URL</a>
-        <a href="./roteiro_conciliacao_pix_hub_tesouraria_2027-v4.pdf" target="_blank" rel="noopener" download="roteiro_conciliacao_pix_hub_tesouraria_2027-v4.pdf" class="btn-xs" style="text-decoration:none;padding:7px 12px;font-size:12.5px;">⬇ Baixar PDF</a>
+        <a href="./roteiro_conciliacao_pix_hub_tesouraria_2027-v6.pdf" target="_blank" rel="noopener" class="btn-xs" style="text-decoration:none;padding:7px 12px;font-size:12.5px;background:#eff6ff;border-color:#93c5fd;color:#1e3a8a;">📄 Abrir PDF na URL</a>
+        <a href="./roteiro_conciliacao_pix_hub_tesouraria_2027-v6.pdf" target="_blank" rel="noopener" download="roteiro_conciliacao_pix_hub_tesouraria_2027-v6.pdf" class="btn-xs" style="text-decoration:none;padding:7px 12px;font-size:12.5px;">⬇ Baixar PDF</a>
         <button type="button" class="btn btn-primary" style="padding:7px 14px;font-size:12.5px;" onclick="document.getElementById('modalRoteiroPix').hidden=true">Entendido, fechar</button>
       </div>
     </div>
@@ -1413,6 +1413,7 @@
     function checarAvisoManual(targetKey, dataIso, val, manData) {
       if (!targetKey || !targetKey.startsWith("INS:")) return "";
       const famId = targetKey.slice(4);
+      if (!famId) return "";
       const tCur = new Date(dataIso + "T12:00:00").getTime();
       const match = manData.ins.find(p => {
         if (p.fam !== famId) return false;
@@ -1559,7 +1560,7 @@
               : `Valor compatível com parcela de ${f0.resp} (confirmar pagador)`;
           } else {
             abate = cents === 99 ? 0.99 : 0;
-            targetKey = opts.inscricoes[0] ? `INS:${opts.inscricoes[0].id}` : "EXT:Outros";
+            targetKey = "INS:";
             status = isDup ? "dup" : "revisar";
             motivo = semCentavosMatch
               ? "Sem centavos ,99 — valor típico do Retiro (selecione a inscrição)"
@@ -1583,9 +1584,11 @@
               ? `Sem centavos ,98 — nome compatível com Cantina (${matchCan.nome})`
               : `Cantina (${matchCan.nome}) + final ,98`;
           } else {
-            targetKey = opts.cantinaContas[0] ? `CAN:${opts.cantinaContas[0].id}` : "EXT:Outros";
+            targetKey = "CAN:";
             status = isDup ? "dup" : "revisar";
-            motivo = "Final ,98 (Cantina) — selecione a conta";
+            motivo = opts.cantinaContas.length
+              ? "Final ,98 (Cantina) — selecione a conta correta"
+              : "Final ,98 (Cantina) — nenhuma conta aberta na Cantina PWA";
           }
         } else if (modulo === "cam") {
           const matchCam = opts.camisetasPend.find(c => {
@@ -1607,7 +1610,7 @@
               ? `Valor R$ ${opts.precoCam} — possível camiseta (${c0.nome})`
               : "Final ,97 (Camiseta) — confirmar pedido";
           } else {
-            targetKey = opts.camisetasPend[0] ? `CAM:${opts.camisetasPend[0].famId}:${opts.camisetasPend[0].idx}` : "EXT:Outros";
+            targetKey = "CAM:";
             status = isDup ? "dup" : "revisar";
             motivo = semCentavosMatch
               ? `Valor R$ ${opts.precoCam} — possível camiseta (selecione o participante)`
@@ -1756,13 +1759,18 @@
       else it.modulo = "extra";
       const manData = coletarPagamentosManuais();
       it.avisoManual = it.status !== "dup" ? checarAvisoManual(val, it.dataIso, it.val, manData) : "";
-      if (it.status !== "dup") it.checked = !it.avisoManual;
+      if (it.status !== "dup") it.checked = !it.avisoManual && val !== "CAN:" && val !== "INS:" && val !== "CAM:";
       renderConciliador();
     };
 
     window.executarConciliacao = async function(simular) {
       const selecionados = concState.items.filter(x => x.checked && x.status !== "dup");
       if (!selecionados.length) return alert("Marque pelo menos uma entrada nova para conciliar.");
+
+      const semDestino = selecionados.filter(it => it.targetKey === "CAN:" || it.targetKey === "INS:" || it.targetKey === "CAM:");
+      if (semDestino.length) {
+        return alert(`Há ${semDestino.length} lançamento(s) marcado(s) sem destino definido ("— Selecione... —"). Selecione a inscrição, conta da Cantina ou participante em "Módulo & Destino", ou desmarque o item antes de continuar.`);
+      }
 
       const resumo = { ins: [], can: [], cam: [], ext: [] };
       selecionados.forEach(it => {
@@ -1779,11 +1787,11 @@
       }
 
       if (!sb || !navigator.onLine) {
-        return alert("Conecte-se à internet para gravar as baixas no Supabase.");
+        return alert("Conecte-se à internet para salvar no Banco de Dados.");
       }
 
       const msgConf =
-        `Confirmar gravação no Supabase?\n` +
+        `Confirmar gravação no Banco de Dados?\n` +
         `• Inscrições (pagamentos): ${resumo.ins.length}\n` +
         `• Cantina PWA (cnt-mov-): ${resumo.can.length}\n` +
         `• Camisetas (Pago): ${resumo.cam.length}\n` +
@@ -1893,7 +1901,7 @@
         const { error: logErr } = await sb.from("config").upsert({ id: logId, dados: logDados, updated_at: new Date().toISOString() });
         if (logErr) console.warn("Aviso ao salvar histórico de importação:", logErr);
 
-        alert(`Conciliação concluída! ${selecionados.length} lançamento(s) gravado(s) no Supabase.`);
+        alert(`Conciliação concluída! ${selecionados.length} lançamento(s) salvo(s) no Banco de Dados.`);
         await carregarTudo();
         classificarExtrato();
         renderConciliador();
@@ -1925,9 +1933,9 @@
       const temBuscaGlobal = normConc(concState.search).length > 0;
 
       const buildSelect = (it) => {
-        const optIns = opts.inscricoes.map(i => `<option value="INS:${esc(i.id)}" ${it.targetKey==="INS:"+i.id?"selected":""}>Inscrição: ${esc(i.resp)} (${esc(i.id)} · saldo ${fmt(i.saldo)})</option>`).join("");
-        const optCan = opts.cantinaContas.map(c => `<option value="CAN:${esc(c.id)}" ${it.targetKey==="CAN:"+c.id?"selected":""}>Cantina: ${esc(c.nome)} (deve ${fmt(c.deve)})</option>`).join("");
-        const optCam = opts.camisetasPend.map(c => `<option value="CAM:${esc(c.famId)}:${c.idx}" ${it.targetKey===`CAM:${c.famId}:${c.idx}`?"selected":""}>Camiseta: ${esc(c.nome)} (${esc(c.resp)})</option>`).join("");
+        const optIns = `<option value="INS:" ${it.targetKey==="INS:"?"selected":""}>— Selecione a inscrição —</option>` + opts.inscricoes.map(i => `<option value="INS:${esc(i.id)}" ${it.targetKey==="INS:"+i.id?"selected":""}>Inscrição: ${esc(i.resp)} (${esc(i.id)} · saldo ${fmt(i.saldo)})</option>`).join("");
+        const optCan = `<option value="CAN:" ${it.targetKey==="CAN:"?"selected":""}>— Selecione a conta da Cantina —</option>` + opts.cantinaContas.map(c => `<option value="CAN:${esc(c.id)}" ${it.targetKey==="CAN:"+c.id?"selected":""}>Cantina: ${esc(c.nome)} (deve ${fmt(c.deve)})</option>`).join("");
+        const optCam = `<option value="CAM:" ${it.targetKey==="CAM:"?"selected":""}>— Selecione o participante —</option>` + opts.camisetasPend.map(c => `<option value="CAM:${esc(c.famId)}:${c.idx}" ${it.targetKey===`CAM:${c.famId}:${c.idx}`?"selected":""}>Camiseta: ${esc(c.nome)} (${esc(c.resp)})</option>`).join("");
         const optExt = `
           <option value="EXT:Ofertas de Irmãos" ${it.targetKey==="EXT:Ofertas de Irmãos"?"selected":""}>Extra: Ofertas de Irmãos</option>
           <option value="EXT:Almoços & Lanches" ${it.targetKey==="EXT:Almoços & Lanches"?"selected":""}>Extra: Almoços &amp; Lanches</option>
@@ -1990,12 +1998,12 @@
 
         <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px;">
           <button type="button" class="btn-xs" style="background:#0284c7;color:#fff;padding:8px 14px;font-size:13px;" onclick="executarConciliacao(true)">🧪 Simular Baixa (${qtdMarcados} marcada(s) — Teste Seguro)</button>
-          <button type="button" class="btn-xs" style="background:#15803d;color:#fff;padding:8px 14px;font-size:13px;" onclick="executarConciliacao(false)">✅ Gravar Baixas no Supabase (${qtdMarcados})</button>
+          <button type="button" class="btn-xs" style="background:#15803d;color:#fff;padding:8px 14px;font-size:13px;" onclick="executarConciliacao(false)">✅ Salvar Banco de Dados (${qtdMarcados})</button>
         </div>
 
         ${concState.simResult ? `
           <div class="conc-sim-box">
-            <strong>🧪 Resultado da Simulação (nenhum dado foi alterado no Supabase):</strong>
+            <strong>🧪 Resultado da Simulação (nenhum dado foi alterado no Banco de Dados):</strong>
             <ul style="margin:6px 0 0 18px;font-size:12.5px;">
               <li><strong>Inscrições (<code>pagamentos</code>):</strong> ${concState.simResult.ins.length} baixa(s) — ${fmt(concState.simResult.ins.reduce((a,x)=>a+x.val,0))}</li>
               <li><strong>Cantina PWA (<code>config / cnt-mov-</code>):</strong> ${concState.simResult.can.length} recarga(s)/pagamento(s) — ${fmt(concState.simResult.can.reduce((a,x)=>a+x.val,0))}</li>
@@ -2103,7 +2111,7 @@
         <div class="panel" style="margin-top:14px;">
           <h2>
             <span>📅 Histórico de Importações Semanais</span>
-            <span style="font-size:12px;font-weight:500;color:var(--mu);">${logs.length} lote(s) gravado(s) no Supabase</span>
+            <span style="font-size:12px;font-weight:500;color:var(--mu);">${logs.length} lote(s) salvo(s) no Banco de Dados</span>
           </h2>
           ${logs.length ? `
             <div style="overflow-x:auto;">
@@ -2132,7 +2140,7 @@
                 </tbody>
               </table>
             </div>
-          ` : '<div style="font-size:12.5px;color:var(--mu);">Nenhuma importação gravada ainda. Assim que a Tesouraria clicar em <strong>Gravar Baixas no Supabase</strong>, o histórico semanal aparecerá aqui automaticamente.</div>'}
+          ` : '<div style="font-size:12.5px;color:var(--mu);">Nenhuma importação gravada ainda. Assim que a Tesouraria clicar em <strong>Salvar Banco de Dados</strong>, o histórico semanal aparecerá aqui automaticamente.</div>'}
         </div>
       `;
     }
