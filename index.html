@@ -4,12 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v24 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v25 — Retiro Espiritual 2027 (IBCT)</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -322,7 +321,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v24 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v24</strong> (08/12/2026 · <code>hub-financeiro-retiro-2027-v24-2026-12-08</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v25 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v25</strong> (08/12/2026 · <code>hub-financeiro-retiro-2027-v25-2026-12-08</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <code>https://financeiro-retiro.ibct.org.br/</code> · Leitura: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita: <code>retiro_financeiro_extras</code></div>
   </footer>
 
@@ -723,16 +722,25 @@
         });
       });
 
-      // 2. Cantina (config prefixo cnt-mov-)
+      // 2. Cantina (config prefixo cnt-mov-, incluindo centId e cálculo conta a conta)
       let cantinaConsumido = 0, cantinaPago = 0;
+      const cantinaContasSaldo = {};
       Object.entries(dbData.configMap).forEach(([id, dados]) => {
         if (id.startsWith("cnt-mov-") && dados) {
           const v = Number(dados.valor || 0);
-          if (dados.tipo === "pagamento") cantinaPago = R(cantinaPago + v);
-          else if (dados.tipo === "consumo") cantinaConsumido = R(cantinaConsumido + v);
+          const cid = dados.contaId || "__sem_conta__";
+          cantinaContasSaldo[cid] = cantinaContasSaldo[cid] || { cons: 0, pago: 0 };
+          if (dados.tipo === "pagamento") {
+            const vTot = R(v + Number(dados.centId || 0));
+            cantinaPago = R(cantinaPago + vTot);
+            cantinaContasSaldo[cid].pago = R(cantinaContasSaldo[cid].pago + vTot);
+          } else if (dados.tipo === "consumo") {
+            cantinaConsumido = R(cantinaConsumido + v);
+            cantinaContasSaldo[cid].cons = R(cantinaContasSaldo[cid].cons + v);
+          }
         }
       });
-      const cantinaAReceber = Math.max(0, R(cantinaConsumido - cantinaPago));
+      const cantinaAReceber = Object.values(cantinaContasSaldo).reduce((acc, s) => R(acc + Math.max(0, R(s.cons - s.pago))), 0);
 
       // 3. Sítio / Acerto (config/acerto_final ou config/acerto)
       const acertoFinal = dbData.configMap["acerto_final"];
@@ -790,8 +798,12 @@
 
       // 5. Campos Livres & Parcerias (separados por linha/tipo de conta)
       let extraRecReal = 0, extraRecPrev = 0, extraParcReal = 0, extraParcPrev = 0, extraDespReal = 0, extraDespPrev = 0;
+      const camResumo = calcCamisetasResumo();
+      const camPagasVal = camResumo.pagasVal;
+      const camPendVal = camResumo.pendVal;
       const dreReceitasCat = {
         "Inscrições (Recebido)": insPago,
+        "Camisetas (Recebido)": camPagasVal,
         "Cantina (Recebido)": cantinaPago
       };
       const dreDespesasCat = {
@@ -863,6 +875,7 @@
       // Montar linhas detalhadas por conta (Receitas e Despesas)
       const receitasDetalhe = [
         { conta: `Inscrições (${dbData.familias.length} famílias/grupos · até 6×)`, fonte: "Sistema Inscrições", realizado: insPago, previsto: insAReceber, total: insContratado },
+        { conta: `Camisetas (${camResumo.pagasQtd} pagas · ${camResumo.pendQtd} pend.)`, fonte: "Sistema Inscrições", realizado: camPagasVal, previsto: camPendVal, total: R(camPagasVal + camPendVal) },
         { conta: "Cantina do Retiro (Consumo & Recargas)", fonte: "App Cantina", realizado: cantinaPago, previsto: cantinaAReceber, total: cantinaConsumido }
       ];
       Object.entries(extraRecMap).forEach(([nome, v]) => {
@@ -883,16 +896,17 @@
         despesasDetalhe.push({ conta: nome, fonte: "Campo Livre", realizado: v.real, previsto: v.prev, total: R(v.real + v.prev) });
       });
 
-      const recRealizada = R(insPago + cantinaPago + extraRecReal + extraParcReal);
+      const recRealizada = R(insPago + camPagasVal + cantinaPago + extraRecReal + extraParcReal);
       const despRealizada = R(kanbanPago + extraDespReal + sitioAdi);
       const saldoCaixa = R(recRealizada - despRealizada);
 
-      const recProjetadaTotal = R(recRealizada + insAReceber + cantinaAReceber + extraRecPrev + extraParcPrev);
+      const recProjetadaTotal = R(recRealizada + insAReceber + camPendVal + cantinaAReceber + extraRecPrev + extraParcPrev);
       const despProjetadaTotal = R(despRealizada + sitioSaldoAPagar + kanbanPrev + extraDespPrev);
       const saldoProjetado = R(recProjetadaTotal - despProjetadaTotal);
 
       return {
         insContratado, insPago, insAReceber,
+        camPagasVal, camPendVal,
         cantinaConsumido, cantinaPago, cantinaAReceber,
         sitioTotal, sitioAbatimentos, sitioSaldoAPagar, cortesiasValor, acertoCfg,
         kanbanPago, kanbanPrev, extraRecReal, extraRecPrev, extraParcReal, extraParcPrev, extraDespReal, extraDespPrev,
@@ -1023,7 +1037,7 @@
         <div class="kpi">
           <div class="lbl">Receita Realizada (Caixa)</div>
           <div class="val val-ok">${fmt(m.recRealizada)}</div>
-          <div class="sub">Inscrições: ${fmt(m.insPago)} · Cantina: ${fmt(m.cantinaPago)} · Extras/Parcerias: ${fmt(R(m.extraRecReal + m.extraParcReal))}</div>
+          <div class="sub">Inscrições: ${fmt(m.insPago)} · Camisetas: ${fmt(m.camPagasVal)} · Cantina: ${fmt(m.cantinaPago)} · Extras: ${fmt(R(m.extraRecReal + m.extraParcReal))}</div>
         </div>
         <div class="kpi">
           <div class="lbl">Despesa Realizada (Caixa)</div>
@@ -2069,6 +2083,10 @@
             if (m) {
               m.cpg = "P";
               m.cpgE2e = it.e2e;
+              m.cpgForma = "PIX";
+              m.cpgData = it.dataIso || "";
+              m.cpgValor = it.val;
+              if (it.abate > 0) m.cpgCentId = it.abate;
               const { error } = await sb.from("familias").upsert({ id: famObj.id, dados: famObj.dados, updated_at: new Date().toISOString() });
               if (error) throw error;
             }
@@ -2376,7 +2394,8 @@
           if (m && m.cam === "S" && !m.excluido) {
             totalQtd++;
             const st = m.cpg === "P" ? "P" : (m.cpg === "C" ? "C" : "Pend");
-            if (st === "P") { pagasQtd++; pagasVal = R(pagasVal + preco); }
+            const valUnit = (st === "P" && Number(m.cpgValor) > 0) ? Number(m.cpgValor) : preco;
+            if (st === "P") { pagasQtd++; pagasVal = R(pagasVal + valUnit); }
             else if (st === "C") { cortesiaQtd++; }
             else { pendQtd++; pendVal = R(pendVal + preco); }
             lista.push({
@@ -2389,7 +2408,7 @@
               status: st,
               forma: m.cpgForma || (m.cpgE2e ? "PIX" : (d.camForma || "PIX")),
               data: m.cpgData || "",
-              valor: preco
+              valor: st === "C" ? 0 : valUnit
             });
           }
         });
@@ -2498,9 +2517,9 @@
             <div class="sub">Total contratado em inscrições: ${fmt(m.insContratado)}</div>
           </div>
           <div class="kpi">
-            <div class="lbl">Camisetas &amp; Cantina</div>
+            <div class="lbl">Camisetas &amp; Cantina (Recebido)</div>
             <div class="val val-pr">${fmt(R(cam.pagasVal + m.cantinaPago))}</div>
-            <div class="sub">${cam.pagasQtd}/${cam.totalQtd} camisetas pagas · Cantina a receber: ${fmt(m.cantinaAReceber)}</div>
+            <div class="sub">Camisetas: ${fmt(cam.pagasVal)} (${cam.pagasQtd}/${Math.max(0, cam.totalQtd - cam.cortesiaQtd)} pagas${cam.cortesiaQtd ? `, ${cam.cortesiaQtd} cort.` : ""}) · Cantina: ${fmt(m.cantinaPago)} (${fmt(m.cantinaAReceber)} a receber)</div>
           </div>
           <div class="kpi">
             <div class="lbl">Saídas / Despesas Pagas</div>
@@ -2960,15 +2979,145 @@
       }
     };
 
-    function carregarXlsxFallback() {
-      return new Promise((resolve) => {
-        if (typeof window.XLSX !== "undefined") return resolve(true);
-        const s = document.createElement("script");
-        s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
-        s.onload = () => resolve(typeof window.XLSX !== "undefined");
-        s.onerror = () => resolve(false);
-        document.head.appendChild(s);
+    // Gerador nativo de Planilha Excel (.xlsx) sem dependências externas
+    const CRC32_TAB = (() => {
+      const t = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        t[i] = c >>> 0;
+      }
+      return t;
+    })();
+    function crc32Bytes(u8) {
+      let c = 0xFFFFFFFF;
+      for (let i = 0; i < u8.length; i++) c = CRC32_TAB[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+    function buildZipStore(entries) {
+      const enc = new TextEncoder();
+      const parts = [];
+      const centrals = [];
+      let offset = 0;
+      for (const e of entries) {
+        const nameB = enc.encode(e.name);
+        const dataB = typeof e.data === "string" ? enc.encode(e.data) : e.data;
+        const crc = crc32Bytes(dataB);
+        const lfh = new Uint8Array(30 + nameB.length);
+        const dvL = new DataView(lfh.buffer);
+        dvL.setUint32(0, 0x04034b50, true);
+        dvL.setUint16(4, 20, true);
+        dvL.setUint16(6, 0x0800, true);
+        dvL.setUint16(8, 0, true);
+        dvL.setUint16(10, 0, true);
+        dvL.setUint16(12, 0x5421, true);
+        dvL.setUint32(14, crc, true);
+        dvL.setUint32(18, dataB.length, true);
+        dvL.setUint32(22, dataB.length, true);
+        dvL.setUint16(26, nameB.length, true);
+        dvL.setUint16(28, 0, true);
+        lfh.set(nameB, 30);
+        parts.push(lfh, dataB);
+
+        const cdh = new Uint8Array(46 + nameB.length);
+        const dvC = new DataView(cdh.buffer);
+        dvC.setUint32(0, 0x02014b50, true);
+        dvC.setUint16(4, 20, true);
+        dvC.setUint16(6, 20, true);
+        dvC.setUint16(8, 0x0800, true);
+        dvC.setUint16(10, 0, true);
+        dvC.setUint16(12, 0, true);
+        dvC.setUint16(14, 0x5421, true);
+        dvC.setUint32(16, crc, true);
+        dvC.setUint32(20, dataB.length, true);
+        dvC.setUint32(24, dataB.length, true);
+        dvC.setUint16(28, nameB.length, true);
+        dvC.setUint16(30, 0, true);
+        dvC.setUint16(32, 0, true);
+        dvC.setUint16(34, 0, true);
+        dvC.setUint16(36, 0, true);
+        dvC.setUint32(38, 0, true);
+        dvC.setUint32(42, offset, true);
+        cdh.set(nameB, 46);
+        centrals.push(cdh);
+        offset += lfh.length + dataB.length;
+      }
+      let cdSize = 0;
+      centrals.forEach(c => { cdSize += c.length; });
+      const eocd = new Uint8Array(22);
+      const dvE = new DataView(eocd.buffer);
+      dvE.setUint32(0, 0x06054b50, true);
+      dvE.setUint16(4, 0, true);
+      dvE.setUint16(6, 0, true);
+      dvE.setUint16(8, entries.length, true);
+      dvE.setUint16(10, entries.length, true);
+      dvE.setUint32(12, cdSize, true);
+      dvE.setUint32(16, offset, true);
+      dvE.setUint16(20, 0, true);
+      return new Blob([...parts, ...centrals, eocd], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
       });
+    }
+    function escXml(s) {
+      return String(s === undefined || s === null ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+    }
+    function colRefXlsx(idx) {
+      let s = "", n = idx + 1;
+      while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); }
+      return s;
+    }
+    function buildSheetXml(aoa, widths) {
+      const colsXml = (widths && widths.length)
+        ? `<cols>${widths.map((w, i) => `<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("")}</cols>`
+        : "";
+      const rowsXml = aoa.map((row, rIdx) => {
+        if (!row || !row.length) return `<row r="${rIdx+1}"/>`;
+        const cells = row.map((val, cIdx) => {
+          if (val === undefined || val === null || val === "") return "";
+          const ref = `${colRefXlsx(cIdx)}${rIdx + 1}`;
+          if (typeof val === "number" && isFinite(val)) {
+            return `<c r="${ref}"><v>${val}</v></c>`;
+          }
+          return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${escXml(val)}</t></is></c>`;
+        }).join("");
+        return `<row r="${rIdx+1}">${cells}</row>`;
+      }).join("");
+      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`
+        + `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">`
+        + colsXml + `<sheetData>${rowsXml}</sheetData></worksheet>`;
+    }
+    function gerarXlsxNativo(sheets) {
+      const ct = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`
+        + `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">`
+        + `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>`
+        + `<Default Extension="xml" ContentType="application/xml"/>`
+        + `<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>`
+        + sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")
+        + `</Types>`;
+      const relsRoot = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`
+        + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`
+        + `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>`
+        + `</Relationships>`;
+      const wbXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`
+        + `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>`
+        + sheets.map((s, i) => `<sheet name="${escXml(s.name.slice(0, 31))}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")
+        + `</sheets></workbook>`;
+      const wbRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`
+        + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`
+        + sheets.map((_, i) => `<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")
+        + `</Relationships>`;
+      const entries = [
+        { name: "[Content_Types].xml", data: ct },
+        { name: "_rels/.rels", data: relsRoot },
+        { name: "xl/workbook.xml", data: wbXml },
+        { name: "xl/_rels/workbook.xml.rels", data: wbRels }
+      ];
+      sheets.forEach((s, i) => {
+        entries.push({ name: `xl/worksheets/sheet${i+1}.xml`, data: buildSheetXml(s.aoa, s.widths) });
+      });
+      return buildZipStore(entries);
     }
 
     function baixarBlobArquivo(blob, nomeArquivo) {
@@ -2985,39 +3134,8 @@
       }, 2500);
     }
 
-    window.exportarExcelSimples = async function() {
+    window.exportarExcelSimples = function() {
       try {
-        if (typeof window.XLSX === "undefined") {
-          const ok = await carregarXlsxFallback();
-          if (!ok) {
-            // Fallback CSV direto via Blob (funciona mesmo offline/CDN bloqueado)
-            const m = processarConsolidado();
-            const cam = calcCamisetasResumo();
-            const canais = calcCanaisCaixa();
-            const totalEntradas = R(m.insPago + cam.pagasVal + m.cantinaPago + m.extraRecReal + m.extraParcReal);
-            const totalSaidas = R(m.despRealizada);
-            const saldoCaixa = R(totalEntradas - totalSaidas);
-            const stamp = new Date().toISOString().slice(0, 10);
-            const csvRows = [
-              ["RETIRO ESPIRITUAL 2027 (IBCT) - CONTROLE DE CAIXA", "Valor (R$)"],
-              ["Inscricoes Recebidas", m.insPago.toFixed(2).replace(".", ",")],
-              ["Camisetas Pagas", cam.pagasVal.toFixed(2).replace(".", ",")],
-              ["Cantina Recebida", m.cantinaPago.toFixed(2).replace(".", ",")],
-              ["Outras Entradas / Ofertas", R(m.extraRecReal + m.extraParcReal).toFixed(2).replace(".", ",")],
-              ["TOTAL DE ENTRADAS", totalEntradas.toFixed(2).replace(".", ",")],
-              ["TOTAL DE SAIDAS", totalSaidas.toFixed(2).replace(".", ",")],
-              ["SALDO LIQUIDO EM CAIXA", saldoCaixa.toFixed(2).replace(".", ",")],
-              ["PIX PagSeguro", canais.pix.toFixed(2).replace(".", ",")],
-              ["Dinheiro em Maos", canais.dinheiro.toFixed(2).replace(".", ",")],
-              ["Cartao Maquininha", canais.cartao.toFixed(2).replace(".", ",")]
-            ];
-            const csvTxt = "\uFEFF" + csvRows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\r\n");
-            baixarBlobArquivo(new Blob([csvTxt], { type: "text/csv;charset=utf-8;" }), `caixa-retiro-2027-${stamp}.csv`);
-            alert("A biblioteca Excel não pôde ser carregada nesta rede; baixei o resumo em CSV compatível com Excel.");
-            return;
-          }
-        }
-
         const m = processarConsolidado();
         const cam = calcCamisetasResumo();
         const canais = calcCanaisCaixa();
@@ -3026,9 +3144,6 @@
         const saldoCaixa = R(totalEntradas - totalSaidas);
         const stamp = new Date().toISOString().slice(0, 10);
 
-        const wb = XLSX.utils.book_new();
-
-        // Aba 1: Resumo do Caixa
         const aoaResumo = [
           ["RETIRO ESPIRITUAL 2027 (IBCT) — CONTROLE DE CAIXA"],
           ["Gerado em", new Date().toLocaleString("pt-BR")],
@@ -3053,11 +3168,7 @@
           [`Camisetas Pendentes (${cam.pendQtd} un.)`, cam.pendVal],
           ["Cantina a Receber", m.cantinaAReceber]
         ];
-        const wsResumo = XLSX.utils.aoa_to_sheet(aoaResumo);
-        wsResumo["!cols"] = [{ wch: 42 }, { wch: 18 }];
-        XLSX.utils.book_append_sheet(wb, wsResumo, "Resumo do Caixa");
 
-        // Aba 2: Inscrições e Saldo
         const pagsPorFam = {};
         dbData.pagamentos.forEach(p => { if (p.fam) { (pagsPorFam[p.fam] = pagsPorFam[p.fam] || []).push(p); } });
         const aoaIns = [["Código", "Responsável", "Telefone", "Padrinho / Madrinha (Doação)", "Tipo", "Participantes", "Forma", "Parcelas", "Total (R$)", "Pago (R$)", "Saldo (R$)", "Situação"]];
@@ -3069,20 +3180,12 @@
           const padTxt = d.padrinhoNome ? (d.padrinhoNome + (d.padrinhoTel ? " (" + d.padrinhoTel + ")" : "")) : (d.padrinhoTel || "");
           aoaIns.push([f.id, d.resp || f.id, d.tel || "", padTxt, qtd === 1 ? "Individual" : "Família", qtd, d.forma || "", c.cron.length, c.tot, c.pago, c.saldo, sit]);
         });
-        const wsIns = XLSX.utils.aoa_to_sheet(aoaIns);
-        wsIns["!cols"] = [{ wch: 11 }, { wch: 28 }, { wch: 16 }, { wch: 28 }, { wch: 12 }, { wch: 13 }, { wch: 16 }, { wch: 10 }, { wch: 13 }, { wch: 13 }, { wch: 13 }, { wch: 12 }];
-        XLSX.utils.book_append_sheet(wb, wsIns, "Inscrições e Saldo");
 
-        // Aba 3: Camisetas
         const aoaCam = [["Inscrição", "Responsável", "Participante", "Tipo", "Tamanho", "Valor (R$)", "Situação", "Forma"]];
         cam.lista.forEach(c => {
           aoaCam.push([c.famId, c.resp, c.nome, c.tipo, c.tam, c.valor, c.status === "P" ? "Pago" : (c.status === "C" ? "Cortesia" : "Pendente"), c.forma]);
         });
-        const wsCam = XLSX.utils.aoa_to_sheet(aoaCam);
-        wsCam["!cols"] = [{ wch: 11 }, { wch: 26 }, { wch: 26 }, { wch: 12 }, { wch: 10 }, { wch: 12 }, { wch: 12 }, { wch: 16 }];
-        XLSX.utils.book_append_sheet(wb, wsCam, "Camisetas");
 
-        // Aba 4: Cantina
         const aoaCan = [["Conta / Nome", "Consumido (R$)", "Pago (R$)", "Deve / Saldo (R$)"]];
         Object.entries(dbData.configMap).forEach(([k, v]) => {
           if (k.startsWith("cnt-acc-") && v && v.id) {
@@ -3090,30 +3193,28 @@
             Object.entries(dbData.configMap).forEach(([mk, mv]) => {
               if (mk.startsWith("cnt-mov-") && mv && mv.contaId === v.id) {
                 if (mv.tipo === "consumo") cons = R(cons + Number(mv.valor || 0));
-                if (mv.tipo === "pagamento") pago = R(pago + Number(mv.valor || 0));
+                if (mv.tipo === "pagamento") pago = R(pago + Number(mv.valor || 0) + Number(mv.centId || 0));
               }
             });
             aoaCan.push([v.nome || v.id, cons, pago, R(cons - pago)]);
           }
         });
-        const wsCan = XLSX.utils.aoa_to_sheet(aoaCan);
-        wsCan["!cols"] = [{ wch: 28 }, { wch: 16 }, { wch: 16 }, { wch: 18 }];
-        XLSX.utils.book_append_sheet(wb, wsCan, "Cantina");
 
-        // Aba 5: Lançamentos
         const aoaLan = [["Data", "Origem", "Inscrição / Descrição", "Forma", "Pagador", "Tipo", "Valor (R$)"]];
         dbData.pagamentos.forEach(p => {
-          aoaLan.push([p.data || "", "Inscrição", `${p.fam || ""} ${p.ref || ""}`.trim(), p.forma || "", p.pagador || "", "Entrada", Number(p.valor || 0)]);
+          aoaLan.push([p.data || "", "Inscrição", `${p.fam || ""} ${p.ref || ""}`.trim(), p.forma || "", p.pagador || "", "Entrada", R(Number(p.valor || 0) + Number(p.centId || 0))]);
         });
         dbData.extras.filter(e => e.status === "realizado").forEach(e => {
           aoaLan.push([e.data || "", e.tipo === "despesa" ? "Despesa" : "Extra/Oferta", e.desc || "", e.forma || "", "", e.tipo === "despesa" ? "Saída" : "Entrada", Number(e.valor || 0)]);
         });
-        const wsLan = XLSX.utils.aoa_to_sheet(aoaLan);
-        wsLan["!cols"] = [{ wch: 12 }, { wch: 14 }, { wch: 36 }, { wch: 18 }, { wch: 24 }, { wch: 10 }, { wch: 14 }];
-        XLSX.utils.book_append_sheet(wb, wsLan, "Lançamentos");
 
-        const wbout = XLSX.write(wb, { bookType: "xlsx", type: "array" });
-        const blob = new Blob([wbout], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+        const blob = gerarXlsxNativo([
+          { name: "Resumo do Caixa", aoa: aoaResumo, widths: [42, 18] },
+          { name: "Inscrições e Saldo", aoa: aoaIns, widths: [11, 28, 16, 28, 12, 13, 16, 10, 13, 13, 13, 12] },
+          { name: "Camisetas", aoa: aoaCam, widths: [11, 26, 26, 12, 10, 12, 12, 16] },
+          { name: "Cantina", aoa: aoaCan, widths: [28, 16, 16, 18] },
+          { name: "Lançamentos", aoa: aoaLan, widths: [12, 14, 36, 18, 24, 10, 14] }
+        ]);
         baixarBlobArquivo(blob, `caixa-retiro-2027-${stamp}.xlsx`);
       } catch (err) {
         console.error("Erro ao gerar Excel:", err);
