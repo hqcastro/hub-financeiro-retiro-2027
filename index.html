@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v19 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v22 — Retiro Espiritual 2027 (IBCT)</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -216,6 +217,28 @@
       .conc-sim-box { background: #0c4a6e; color: #e0f2fe; border-color: #38bdf8; }
     }
 
+
+    /* === MODO TESOURARIA SIMPLES === */
+    .simples-banner { background: #ecfdf5; border: 1px solid #a7f3d0; border-left: 4px solid #10b981; color: #065f46; border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; font-size: 13px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .simples-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .simples-filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .s-pill { border: 1px solid var(--bd); background: var(--sf); color: var(--tx); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .s-pill.active { background: var(--pr); color: #fff; border-color: var(--pr); }
+    .s-row-click { cursor: pointer; }
+    .s-row-click:hover td { background: rgba(13, 148, 136, 0.06); }
+    .btn-excel { background: #16a34a; color: #fff; font-weight: 700; }
+    .btn-excel:hover { background: #15803d; }
+    .btn-modo { background: #0f766e; color: #fff; font-weight: 700; border: 1px solid rgba(255,255,255,0.22); }
+    .simples-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 14px; }
+    .simples-box { background: var(--sf); border: 1px solid var(--bd); border-radius: 12px; padding: 14px 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .simples-box h3 { margin: 0 0 10px; font-size: 15px; color: var(--pr); }
+    .simples-line { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--bd); font-size: 13.5px; }
+    .simples-line:last-child { border-bottom: none; }
+    .simples-total { font-weight: 800; font-size: 15px; padding-top: 10px; border-top: 2px solid var(--bd); margin-top: 4px; }
+    @media (prefers-color-scheme: dark) {
+      .simples-banner { background: #064e3b; border-color: #059669; color: #d1fae5; }
+    }
+
   </style>
 </head>
 <body>
@@ -247,6 +270,8 @@
     </div>
     <div class="hdr-right">
       <span id="syncBadge" class="badge-sync">Conectando...</span>
+      <button id="btnModoHub" type="button" class="btn btn-modo" title="Alternar entre Modo Simples e Modo Completo">⚙️ Modo Completo</button>
+      <button id="btnExcelSimples" type="button" class="btn btn-excel" title="Baixar Planilha Excel (.xlsx) completa do Retiro">📊 Baixar Excel (.xlsx)</button>
       <button id="btnNovoExtra" class="btn btn-primary">+ Lançamento Livre</button>
       <button id="btnGerarPdf" class="btn btn-pdf" title="Baixar Relatório Financeiro Completo em PDF (Raio-X atual)">📄 PDF Completo</button>
       <button id="btnGerarPptx" class="btn btn-pptx" title="Baixar Apresentação Resumida editável (.pptx) para Diretoria/Assembleia">📊 PPTX Resumido</button>
@@ -264,6 +289,12 @@
 
     <div class="kpi-grid" id="kpiGrid"></div>
 
+    <div class="tabs no-print" id="tabsBarSimples" hidden>
+      <button type="button" class="tab active" data-stab="s-pix">📥 1. Baixa do PagSeguro (PIX)</button>
+      <button type="button" class="tab" data-stab="s-lista">📋 2. Lista &amp; Baixa Manual</button>
+      <button type="button" class="tab" data-stab="s-caixa">💰 3. Caixa &amp; Planilha Excel</button>
+    </div>
+
     <div class="tabs no-print" id="tabsBar">
       <button type="button" class="tab active" data-tab="dash">📈 Dashboard Gráfico</button>
       <button type="button" class="tab" data-tab="dre">📊 Resumo &amp; DRE Contábil</button>
@@ -279,12 +310,181 @@
     <div id="tab-extras" class="tab-content" hidden></div>
     <div id="tab-nfs" class="tab-content" hidden></div>
     <div id="tab-conciliador" class="tab-content" hidden></div>
+    <div id="tab-s-lista" class="tab-content" hidden></div>
+    <div id="tab-s-caixa" class="tab-content" hidden></div>
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v19 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v19</strong> (08/12/2026 · <code>hub-financeiro-retiro-2027-v19-2026-12-08</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v22 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v22</strong> (08/12/2026 · <code>hub-financeiro-retiro-2027-v22-2026-12-08</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <code>https://financeiro-retiro.ibct.org.br/</code> · Leitura: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita: <code>retiro_financeiro_extras</code></div>
   </footer>
+
+
+  <!-- Modal Baixa Manual Simples (Inscrição) -->
+  <div id="modalBaixaSimples" class="modal-bg" hidden onclick="if(event.target===this)this.hidden=true">
+    <div class="modal" style="max-width:620px;max-height:90vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+        <h2 style="margin:0;" id="bsTitulo">Dar Baixa em Inscrição</h2>
+        <button type="button" class="btn-xs" onclick="document.getElementById('modalBaixaSimples').hidden=true">✕ Fechar</button>
+      </div>
+      <div id="bsResumo" style="background:#f8fafc;border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px;"></div>
+      <details id="bsPadBox" style="margin-bottom:12px;padding:8px 11px;border-radius:10px;border:1px dashed #0d9488;background:rgba(13,148,136,0.05);font-size:12.5px;">
+        <summary style="cursor:pointer;font-weight:700;color:#0f766e;">🤝 Doação Direcionada / Padrinho ou Madrinha (opcional)</summary>
+        <div class="row2" style="margin-top:8px;">
+          <div class="field">
+            <label>Nome do Padrinho / Madrinha</label>
+            <input type="text" id="bsPadNome" placeholder="Quem está ofertando a inscrição">
+          </div>
+          <div class="field">
+            <label>WhatsApp do Padrinho / Madrinha</label>
+            <input type="text" id="bsPadTel" placeholder="(61) 99999-9999">
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap;">
+          <span style="font-size:11.5px;color:var(--mu);">Quando informado, as cobranças vão para o Padrinho e o Conciliador PIX reconhece o nome dele no extrato.</span>
+          <button type="button" class="btn-xs" style="background:#0d9488;color:#fff;border-color:#0d9488;font-weight:700;" onclick="salvarPadrinhoSimples()">💾 Salvar Padrinho</button>
+        </div>
+      </details>
+      <form id="formBaixaSimples">
+        <input type="hidden" id="bsFamId">
+        <div class="field" id="bsParcWrap" style="margin-bottom:10px;">
+          <label>Qual parcela ou valor está pagando?</label>
+          <select id="bsParc"></select>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>Valor recebido (R$)</label>
+            <input type="number" step="0.01" min="0.01" id="bsVal" required>
+          </div>
+          <div class="field">
+            <label>Data do pagamento</label>
+            <input type="date" id="bsData" required>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>Forma de pagamento</label>
+            <select id="bsForma">
+              <option value="Dinheiro">Dinheiro</option>
+              <option value="Cartão de Crédito">Cartão de Crédito (maquininha)</option>
+              <option value="Cartão de Débito">Cartão de Débito (maquininha)</option>
+              <option value="PIX à Vista">PIX à Vista</option>
+              <option value="PIX Programado">PIX Programado</option>
+              <option value="Transferência">Transferência</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Observação / Pagador (opcional)</label>
+            <input type="text" id="bsObs" placeholder="Ex.: Parcela 1/3 ou nome de quem pagou">
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">
+          <button type="button" class="btn btn-dark" onclick="document.getElementById('modalBaixaSimples').hidden=true">Cancelar</button>
+          <button type="submit" class="btn btn-excel">✅ Confirmar Baixa</button>
+        </div>
+      </form>
+      <div id="bsHistorico" style="margin-top:16px;border-top:1px solid var(--bd);padding-top:12px;"></div>
+    </div>
+  </div>
+
+  <!-- Modal Camisetas Pendentes Simples -->
+  <div id="modalCamisetasSimples" class="modal-bg" hidden onclick="if(event.target===this)this.hidden=true">
+    <div class="modal" style="max-width:700px;max-height:90vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+        <h2 style="margin:0;">👕 Camisetas Pendentes de Pagamento</h2>
+        <button type="button" class="btn-xs" onclick="document.getElementById('modalCamisetasSimples').hidden=true">✕ Fechar</button>
+      </div>
+      <div style="font-size:12.5px;color:var(--mu);margin-bottom:10px;">
+        Quando receber o valor da camiseta em <strong>Dinheiro</strong> ou na <strong>Maquininha</strong>, escolha a forma e clique em <strong>Marcar Paga</strong>.
+      </div>
+      <div id="csConteudo"></div>
+    </div>
+  </div>
+
+  <!-- Modal Saída / Despesa Simples -->
+  <div id="modalDespesaSimples" class="modal-bg" hidden onclick="if(event.target===this)this.hidden=true">
+    <div class="modal" style="max-width:520px;max-height:90vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+        <h2 style="margin:0;">➖ Registrar Saída / Despesa</h2>
+        <button type="button" class="btn-xs" onclick="document.getElementById('modalDespesaSimples').hidden=true">✕ Fechar</button>
+      </div>
+      <form id="formDespesaSimples">
+        <div class="field" style="margin-bottom:10px;">
+          <label>O que foi pago? (Descrição)</label>
+          <input type="text" id="dsDesc" required placeholder="Ex.: Compra de crachás, Água, Pagamento fornecedor...">
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>Valor pago (R$)</label>
+            <input type="number" step="0.01" min="0.01" id="dsVal" required>
+          </div>
+          <div class="field">
+            <label>Data</label>
+            <input type="date" id="dsData" required>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:12px;">
+          <label>Saiu de onde? (Forma)</label>
+          <select id="dsForma">
+            <option value="PIX">PIX (Conta PagSeguro Retiro)</option>
+            <option value="Dinheiro">Dinheiro em Mãos</option>
+            <option value="Cartão">Cartão / Transferência</option>
+          </select>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn btn-dark" onclick="document.getElementById('modalDespesaSimples').hidden=true">Cancelar</button>
+          <button type="submit" class="btn btn-excel">✅ Salvar Saída</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Entrada Avulsa / Oferta Simples -->
+  <div id="modalEntradaSimples" class="modal-bg" hidden onclick="if(event.target===this)this.hidden=true">
+    <div class="modal" style="max-width:520px;max-height:90vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+        <h2 style="margin:0;">➕ Registrar Entrada Avulsa / Oferta</h2>
+        <button type="button" class="btn-xs" onclick="document.getElementById('modalEntradaSimples').hidden=true">✕ Fechar</button>
+      </div>
+      <form id="formEntradaSimples">
+        <div class="field" style="margin-bottom:10px;">
+          <label>O que entrou? (Descrição)</label>
+          <input type="text" id="esDesc" required placeholder="Ex.: Oferta de irmão, Doação avulsa, Almoço...">
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label>Tipo / Origem</label>
+          <select id="esCat">
+            <option value="Ofertas de Irmãos">Ofertas de Irmãos / Doações</option>
+            <option value="Almoços & Lanches">Almoços &amp; Lanches avulsos</option>
+            <option value="Orçamento IBCT">Repasse / Orçamento IBCT</option>
+            <option value="Outros">Outras Entradas</option>
+          </select>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>Valor recebido (R$)</label>
+            <input type="number" step="0.01" min="0.01" id="esVal" required>
+          </div>
+          <div class="field">
+            <label>Data</label>
+            <input type="date" id="esData" required>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:12px;">
+          <label>Entrou onde? (Forma)</label>
+          <select id="esForma">
+            <option value="Dinheiro">Dinheiro em Mãos</option>
+            <option value="PIX">PIX (Conta PagSeguro Retiro)</option>
+            <option value="Cartão">Cartão (Maquininha) / Transferência</option>
+          </select>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn btn-dark" onclick="document.getElementById('modalEntradaSimples').hidden=true">Cancelar</button>
+          <button type="submit" class="btn btn-primary" style="background:var(--ok);border-color:var(--ok);">✅ Salvar Entrada</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Modal Roteiro Conciliação PIX -->
   <div id="modalRoteiroPix" class="modal-bg" hidden onclick="if(event.target===this)this.hidden=true">
@@ -425,6 +625,10 @@
     let sb = null;
     let operador = sessionStorage.getItem(OP_KEY) || "";
     let activeTab = "dash";
+    let hubModo = localStorage.getItem("retiro27_hub_modo") || "simples";
+    let activeSimpleTab = "s-pix";
+    let sListaFiltro = "todas";
+    let sListaQuery = "";
     let nfFilter = "todas";
 
     let dbData = {
@@ -1335,6 +1539,8 @@
         return {
           id: f.id,
           resp: (f.dados && f.dados.resp) || f.id,
+          padrinhoNome: (f.dados && f.dados.padrinhoNome) || "",
+          padrinhoTel: (f.dados && f.dados.padrinhoTel) || "",
           saldo: c.saldo,
           proxVal: prox ? prox.sd : 0,
           proxK: prox ? prox.k : 1,
@@ -1479,8 +1685,10 @@
           const famNome = (pagNorm || txtAll) ? opts.inscricoes.filter(i => {
             if (i.saldo <= 0.01) return false;
             const rn = normConc(i.resp);
-            if (!rn || rn.length < 4) return false;
-            return (pagNorm && (rn === pagNorm || rn.includes(pagNorm) || pagNorm.includes(rn))) || txtAll.includes(rn);
+            const pn = normConc(i.padrinhoNome);
+            const matchR = rn && rn.length >= 4 && ((pagNorm && (rn === pagNorm || rn.includes(pagNorm) || pagNorm.includes(rn))) || txtAll.includes(rn));
+            const matchP = pn && pn.length >= 4 && ((pagNorm && (pn === pagNorm || pn.includes(pagNorm) || pagNorm.includes(pn))) || txtAll.includes(pn));
+            return matchR || matchP;
           }) : [];
           const canNome = pagNorm ? opts.cantinaContas.filter(c => {
             const cn = normConc(c.nome);
@@ -1519,8 +1727,10 @@
           }
           const nomeMatches = (pagNorm || txtAll) ? opts.inscricoes.filter(i => {
             const rn = normConc(i.resp);
-            if (!rn || rn.length < 4) return false;
-            return (pagNorm && (rn === pagNorm || rn.includes(pagNorm) || pagNorm.includes(rn))) || txtAll.includes(rn);
+            const pn = normConc(i.padrinhoNome);
+            const matchR = rn && rn.length >= 4 && ((pagNorm && (rn === pagNorm || rn.includes(pagNorm) || pagNorm.includes(rn))) || txtAll.includes(rn));
+            const matchP = pn && pn.length >= 4 && ((pagNorm && (pn === pagNorm || pn.includes(pagNorm) || pagNorm.includes(pn))) || txtAll.includes(pn));
+            return matchR || matchP;
           }) : [];
 
           if (!matchFam && nomeMatches.length === 1) matchFam = nomeMatches[0];
@@ -1933,7 +2143,7 @@
       const temBuscaGlobal = normConc(concState.search).length > 0;
 
       const buildSelect = (it) => {
-        const optIns = `<option value="INS:" ${it.targetKey==="INS:"?"selected":""}>— Selecione a inscrição —</option>` + opts.inscricoes.map(i => `<option value="INS:${esc(i.id)}" ${it.targetKey==="INS:"+i.id?"selected":""}>Inscrição: ${esc(i.resp)} (${esc(i.id)} · saldo ${fmt(i.saldo)})</option>`).join("");
+        const optIns = `<option value="INS:" ${it.targetKey==="INS:"?"selected":""}>— Selecione a inscrição —</option>` + opts.inscricoes.map(i => `<option value="INS:${esc(i.id)}" ${it.targetKey==="INS:"+i.id?"selected":""}>Inscrição: ${esc(i.resp)}${i.padrinhoNome?" [🤝 "+esc(i.padrinhoNome)+"]":""} (${esc(i.id)} · saldo ${fmt(i.saldo)})</option>`).join("");
         const optCan = `<option value="CAN:" ${it.targetKey==="CAN:"?"selected":""}>— Selecione a conta da Cantina —</option>` + opts.cantinaContas.map(c => `<option value="CAN:${esc(c.id)}" ${it.targetKey==="CAN:"+c.id?"selected":""}>Cantina: ${esc(c.nome)} (deve ${fmt(c.deve)})</option>`).join("");
         const optCam = `<option value="CAM:" ${it.targetKey==="CAM:"?"selected":""}>— Selecione o participante —</option>` + opts.camisetasPend.map(c => `<option value="CAM:${esc(c.famId)}:${c.idx}" ${it.targetKey===`CAM:${c.famId}:${c.idx}`?"selected":""}>Camiseta: ${esc(c.nome)} (${esc(c.resp)})</option>`).join("");
         const optExt = `
@@ -2143,7 +2353,714 @@
           ` : '<div style="font-size:12.5px;color:var(--mu);">Nenhuma importação gravada ainda. Assim que a Tesouraria clicar em <strong>Salvar Banco de Dados</strong>, o histórico semanal aparecerá aqui automaticamente.</div>'}
         </div>
       `;
+      renderModoSimples(m);
     }
+
+
+    function calcCamisetasResumo() {
+      const camCfg = dbData.configMap["camisetas"] || {};
+      const preco = Number(camCfg.preco || 35);
+      const lista = [];
+      let totalQtd = 0, pagasQtd = 0, cortesiaQtd = 0, pendQtd = 0;
+      let pagasVal = 0, pendVal = 0;
+      dbData.familias.forEach(f => {
+        const d = f.dados || {};
+        ((d.membros) || []).forEach((m, idx) => {
+          if (m && m.cam === "S" && !m.excluido) {
+            totalQtd++;
+            const st = m.cpg === "P" ? "P" : (m.cpg === "C" ? "C" : "Pend");
+            if (st === "P") { pagasQtd++; pagasVal = R(pagasVal + preco); }
+            else if (st === "C") { cortesiaQtd++; }
+            else { pendQtd++; pendVal = R(pendVal + preco); }
+            lista.push({
+              famId: f.id,
+              idx,
+              resp: d.resp || f.id,
+              nome: m.nome || "Participante",
+              tipo: m.ctp || "-",
+              tam: m.ctm || "-",
+              status: st,
+              forma: m.cpgForma || (m.cpgE2e ? "PIX" : (d.camForma || "PIX")),
+              data: m.cpgData || "",
+              valor: preco
+            });
+          }
+        });
+      });
+      return { preco, totalQtd, pagasQtd, cortesiaQtd, pendQtd, pagasVal, pendVal, lista };
+    }
+
+    function calcCanaisCaixa() {
+      const canais = { pix: 0, dinheiro: 0, cartao: 0, outros: 0 };
+      const addCanal = (forma, val) => {
+        const f = String(forma || "").toLowerCase();
+        const v = Number(val || 0);
+        if (!v) return;
+        if (f.includes("pix")) canais.pix = R(canais.pix + v);
+        else if (f.includes("dinheiro") || f.includes("espécie") || f.includes("especie")) canais.dinheiro = R(canais.dinheiro + v);
+        else if (f.includes("cartão") || f.includes("cartao") || f.includes("crédito") || f.includes("débito")) canais.cartao = R(canais.cartao + v);
+        else canais.outros = R(canais.outros + v);
+      };
+      // Pagamentos de inscrições
+      dbData.pagamentos.forEach(p => addCanal(p.forma, Number(p.valor || 0) + Number(p.centId || 0)));
+      // Cantina pagamentos
+      Object.entries(dbData.configMap).forEach(([id, dados]) => {
+        if (id.startsWith("cnt-mov-") && dados && dados.tipo === "pagamento") {
+          addCanal(dados.forma || (dados.e2e ? "PIX" : "Dinheiro"), Number(dados.valor || 0) + Number(dados.centId || 0));
+        }
+      });
+      // Camisetas pagas
+      const cam = calcCamisetasResumo();
+      cam.lista.filter(c => c.status === "P").forEach(c => addCanal(c.forma, c.valor));
+      // Extras receitas realizadas
+      dbData.extras.filter(e => e.tipo === "receita" && e.status === "realizado").forEach(e => addCanal(e.forma || "PIX", e.valor));
+      return canais;
+    }
+
+    function aplicarModoHub() {
+      const isSimples = hubModo === "simples";
+      const btnModo = document.getElementById("btnModoHub");
+      if (btnModo) btnModo.textContent = isSimples ? "⚙️ Modo Completo" : "🌿 Modo Simples";
+      const btnExcel = document.getElementById("btnExcelSimples");
+      if (btnExcel) btnExcel.hidden = !isSimples;
+
+      ["btnNovoExtra", "btnGerarPdf", "btnGerarPptx", "btnGmailTes", "btnCsv"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.hidden = isSimples;
+      });
+
+      const tSimp = document.getElementById("tabsBarSimples");
+      const tComp = document.getElementById("tabsBar");
+      if (tSimp) tSimp.hidden = !isSimples;
+      if (tComp) tComp.hidden = isSimples;
+
+      if (isSimples) {
+        document.querySelectorAll("#tabsBarSimples .tab").forEach(t => {
+          t.classList.toggle("active", t.dataset.stab === activeSimpleTab);
+        });
+        document.getElementById("tab-dash").hidden = true;
+        document.getElementById("tab-dre").hidden = true;
+        document.getElementById("tab-projecao").hidden = true;
+        document.getElementById("tab-extras").hidden = true;
+        document.getElementById("tab-nfs").hidden = true;
+        document.getElementById("tab-conciliador").hidden = (activeSimpleTab !== "s-pix");
+        document.getElementById("tab-s-lista").hidden = (activeSimpleTab !== "s-lista");
+        document.getElementById("tab-s-caixa").hidden = (activeSimpleTab !== "s-caixa");
+        if (activeSimpleTab === "s-pix") renderConciliador();
+      } else {
+        document.querySelectorAll("#tabsBar .tab").forEach(t => {
+          t.classList.toggle("active", t.dataset.tab === activeTab);
+        });
+        document.getElementById("tab-s-lista").hidden = true;
+        document.getElementById("tab-s-caixa").hidden = true;
+        ["dash", "dre", "projecao", "extras", "nfs", "conciliador"].forEach(tb => {
+          const el = document.getElementById("tab-" + tb);
+          if (el) el.hidden = (activeTab !== tb);
+        });
+        if (activeTab === "conciliador") renderConciliador();
+      }
+    }
+
+    function renderModoSimples(m) {
+      const cam = calcCamisetasResumo();
+      const canais = calcCanaisCaixa();
+      const totalEntradas = R(m.insPago + cam.pagasVal + m.cantinaPago + m.extraRecReal + m.extraParcReal);
+      const totalSaidas = R(m.despRealizada);
+      const saldoCaixa = R(totalEntradas - totalSaidas);
+
+      // KPIs simplificados
+      if (hubModo === "simples") {
+        document.getElementById("kpiGrid").innerHTML = `
+          <div class="kpi">
+            <div class="lbl">Total Recebido no Evento</div>
+            <div class="val val-ok">${fmt(totalEntradas)}</div>
+            <div class="sub">Inscrições: ${fmt(m.insPago)} · Camisetas: ${fmt(cam.pagasVal)} · Cantina: ${fmt(m.cantinaPago)}</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">Falta Receber (Inscrições)</div>
+            <div class="val val-warn">${fmt(m.insAReceber)}</div>
+            <div class="sub">Total contratado em inscrições: ${fmt(m.insContratado)}</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">Camisetas &amp; Cantina</div>
+            <div class="val val-pr">${fmt(R(cam.pagasVal + m.cantinaPago))}</div>
+            <div class="sub">${cam.pagasQtd}/${cam.totalQtd} camisetas pagas · Cantina a receber: ${fmt(m.cantinaAReceber)}</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">Saídas / Despesas Pagas</div>
+            <div class="val val-red">${fmt(totalSaidas)}</div>
+            <div class="sub">Saldo líquido atual em caixa: <strong>${fmt(saldoCaixa)}</strong></div>
+          </div>
+        `;
+      }
+
+      // TAB S2: Lista & Baixa Manual
+      const pagsPorFam = {};
+      dbData.pagamentos.forEach(p => {
+        if (!p.fam) return;
+        pagsPorFam[p.fam] = pagsPorFam[p.fam] || [];
+        pagsPorFam[p.fam].push(p);
+      });
+      const hojeIso = new Date().toISOString().slice(0, 10);
+      const rowsIns = dbData.familias.map(f => {
+        const d = f.dados || {};
+        const c = calcFamilia(d, pagsPorFam[f.id] || []);
+        const atr = c.cron.filter(k => k.sd > 0.01 && k.d && k.d < hojeIso).reduce((a, k) => R(a + k.sd), 0);
+        const tipo = (d.membros && d.membros.length === 1) ? "Individual" : "Família";
+        const sit = c.saldo <= 0.01 ? "Quitado" : (atr > 0.01 ? "Em atraso" : (c.pago > 0.01 ? "Parcial" : "Pendente"));
+        return { id: f.id, resp: d.resp || f.id, padrinhoNome: d.padrinhoNome || "", padrinhoTel: d.padrinhoTel || "", tipo, tot: c.tot, pago: c.pago, saldo: c.saldo, atr, sit };
+      }).sort((a, b) => a.id.localeCompare(b.id));
+
+      const qNorm = sListaQuery.trim().toLowerCase();
+      const rowsFilt = rowsIns.filter(r => {
+        if (sListaFiltro === "pend" && r.saldo <= 0.01) return false;
+        if (sListaFiltro === "atr" && r.atr <= 0.01) return false;
+        if (sListaFiltro === "quit" && r.saldo > 0.01) return false;
+        if (sListaFiltro === "fam" && r.tipo !== "Família") return false;
+        if (sListaFiltro === "ind" && r.tipo !== "Individual") return false;
+        if (qNorm && !r.id.toLowerCase().includes(qNorm) && !r.resp.toLowerCase().includes(qNorm) && !r.padrinhoNome.toLowerCase().includes(qNorm)) return false;
+        return true;
+      });
+
+      const pill = (k, lbl) => `<button type="button" class="s-pill ${sListaFiltro === k ? "active" : ""}" onclick="setSListaFiltro('${k}')">${lbl}</button>`;
+      const badgeSit = st => {
+        if (st === "Quitado") return '<span class="badge b-ok">Quitado</span>';
+        if (st === "Em atraso") return '<span class="badge b-red">Em atraso</span>';
+        if (st === "Parcial") return '<span class="badge b-warn">Parcial</span>';
+        return '<span class="badge b-mu">Pendente</span>';
+      };
+
+      document.getElementById("tab-s-lista").innerHTML = `
+        <div class="simples-banner">
+          <div><strong>📋 Controle Estilo Planilha:</strong> clique em qualquer família ou no botão <strong>Dar Baixa</strong> para registrar pagamento em Dinheiro, Cartão ou PIX avulso.</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" onclick="abrirCamisetasSimples()">👕 Camisetas Pendentes (${cam.pendQtd})</button>
+            <button type="button" class="btn btn-primary" style="background:var(--ok);border-color:var(--ok);" onclick="abrirEntradaSimples()">➕ Entrada Avulsa / Oferta</button>
+            <button type="button" class="btn btn-dark" onclick="abrirDespesaSimples()">➖ Registrar Saída / Despesa</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="simples-toolbar">
+            <div class="simples-filters">
+              <input type="search" id="sListaSearch" value="${esc(sListaQuery)}" placeholder="Buscar nome ou código (ex.: Ana, FAM-001)..." oninput="setSListaQuery(this.value)" style="padding:7px 11px;border:1px solid var(--bd);border-radius:8px;min-width:250px;font-size:13px;">
+              ${pill("todas", "Todas (" + rowsIns.length + ")")}
+              ${pill("pend", "Com Saldo (" + rowsIns.filter(r => r.saldo > 0.01).length + ")")}
+              ${pill("atr", "Em Atraso (" + rowsIns.filter(r => r.atr > 0.01).length + ")")}
+              ${pill("quit", "Quitadas (" + rowsIns.filter(r => r.saldo <= 0.01).length + ")")}
+              ${pill("fam", "Famílias")}
+              ${pill("ind", "Individuais")}
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Código</th>
+                  <th>Nome / Responsável</th>
+                  <th>Tipo</th>
+                  <th class="num">Total</th>
+                  <th class="num">Pago</th>
+                  <th class="num">Saldo</th>
+                  <th>Situação</th>
+                  <th style="width:130px;">Ação</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsFilt.length ? rowsFilt.map(r => `
+                  <tr class="s-row-click" onclick="abrirBaixaSimples('${esc(r.id)}')">
+                    <td><strong>${esc(r.id)}</strong></td>
+                    <td>${esc(r.resp)}${(r.padrinhoNome || r.padrinhoTel) ? `<div style="font-size:11.5px;color:#0f766e;font-weight:600;">🤝 Padrinho: ${esc(r.padrinhoNome || r.padrinhoTel)}</div>` : ""}</td>
+                    <td>${esc(r.tipo)}</td>
+                    <td class="num">${fmt(r.tot)}</td>
+                    <td class="num" style="color:var(--ok);font-weight:600;">${fmt(r.pago)}</td>
+                    <td class="num" style="color:${r.saldo > 0.01 ? "var(--wn)" : "var(--mu)"};font-weight:700;">${fmt(r.saldo)}</td>
+                    <td>${badgeSit(r.sit)}</td>
+                    <td><button type="button" class="btn-xs" style="background:${r.saldo > 0.01 ? "#0d9488;color:#fff;border-color:#0d9488;font-weight:700;" : ""}" onclick="event.stopPropagation();abrirBaixaSimples('${esc(r.id)}')">${r.saldo > 0.01 ? "💰 Dar Baixa" : "👁 Detalhes"}</button></td>
+                  </tr>
+                `).join("") : `<tr><td colspan="8" style="color:var(--mu);text-align:center;padding:18px;">Nenhuma inscrição encontrada para este filtro.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      // TAB S3: Caixa & Planilha Excel
+      const recManuais = dbData.extras.filter(e => e.tipo === "receita");
+      const despManuais = dbData.extras.filter(e => e.tipo === "despesa");
+      document.getElementById("tab-s-caixa").innerHTML = `
+        <div class="simples-banner" style="margin-bottom:14px;">
+          <div>
+            <strong>📊 Sua Planilha de Conferência (Excel):</strong> baixe toda semana com um clique para guardar na pasta do seu computador e conferir com o extrato do PagSeguro.
+          </div>
+          <button type="button" class="btn btn-excel" onclick="exportarExcelSimples()">📊 Baixar Planilha Excel (.xlsx)</button>
+        </div>
+
+        <div class="simples-grid2">
+          <div class="simples-box">
+            <h3>📥 Fechamento de Caixa — Entradas &amp; Saídas</h3>
+            <div class="simples-line"><span>Inscrições recebidas</span><strong style="color:var(--ok);">${fmt(m.insPago)}</strong></div>
+            <div class="simples-line"><span>Camisetas pagas (${cam.pagasQtd} un. × ${fmt(cam.preco)})</span><strong style="color:var(--ok);">${fmt(cam.pagasVal)}</strong></div>
+            <div class="simples-line"><span>Cantina recebida</span><strong style="color:var(--ok);">${fmt(m.cantinaPago)}</strong></div>
+            <div class="simples-line"><span>Outras entradas / Ofertas / Parcerias</span><strong style="color:var(--ok);">${fmt(R(m.extraRecReal + m.extraParcReal))}</strong></div>
+            <div class="simples-line simples-total"><span>Total de Entradas</span><span style="color:var(--ok);">${fmt(totalEntradas)}</span></div>
+            <div class="simples-line" style="margin-top:8px;"><span>Saídas / Despesas pagas</span><strong style="color:var(--er);">- ${fmt(totalSaidas)}</strong></div>
+            <div class="simples-line simples-total"><span>Saldo Líquido em Caixa</span><span style="color:var(--pr);">${fmt(saldoCaixa)}</span></div>
+          </div>
+
+          <div class="simples-box">
+            <h3>📱 Conferência por Canal (PagSeguro × Dinheiro)</h3>
+            <div class="simples-line"><span>PIX (Conta PagSeguro do Retiro)</span><strong>${fmt(canais.pix)}</strong></div>
+            <div class="simples-line"><span>Dinheiro em Mãos</span><strong>${fmt(canais.dinheiro)}</strong></div>
+            <div class="simples-line"><span>Cartão (Maquininha)</span><strong>${fmt(canais.cartao)}</strong></div>
+            ${canais.outros > 0 ? `<div class="simples-line"><span>Outros / Transferência</span><strong>${fmt(canais.outros)}</strong></div>` : ""}
+            <div class="simples-line simples-total"><span>Total Conferido</span><span>${fmt(R(canais.pix + canais.dinheiro + canais.cartao + canais.outros))}</span></div>
+            <div style="font-size:12px;color:var(--mu);margin-top:8px;">
+              Dica: o valor de <strong>PIX</strong> inclui eventuais centavos de identificação (,99 / ,98 / ,97) para bater exato com o extrato do celular do PagSeguro.
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <h3 style="margin:0;">➕ Entradas Avulsas / Ofertas Registradas (${recManuais.length})</h3>
+            <button type="button" class="btn btn-primary" style="background:var(--ok);border-color:var(--ok);" onclick="abrirEntradaSimples()">+ Nova Entrada Avulsa / Oferta</button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr><th>Data</th><th>Descrição</th><th>Origem</th><th>Forma</th><th class="num">Valor</th><th style="width:90px;"></th></tr>
+              </thead>
+              <tbody>
+                ${recManuais.length ? recManuais.map(e => `
+                  <tr>
+                    <td>${esc(e.data || "-")}</td>
+                    <td>${esc(e.desc || "-")}</td>
+                    <td>${esc(e.categoria || "-")}</td>
+                    <td>${esc(e.forma || "-")}</td>
+                    <td class="num" style="color:var(--ok);font-weight:700;">+ ${fmt(e.valor)}</td>
+                    <td><button type="button" class="btn-xs" style="color:var(--er);" onclick="excluirDespesaSimples('${esc(e.id)}')">Excluir</button></td>
+                  </tr>
+                `).join("") : `<tr><td colspan="6" style="color:var(--mu);text-align:center;padding:14px;">Nenhuma entrada avulsa ou oferta registrada ainda.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <h3 style="margin:0;">➖ Saídas / Despesas Registradas (${despManuais.length})</h3>
+            <button type="button" class="btn btn-dark" onclick="abrirDespesaSimples()">+ Nova Saída / Despesa</button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr><th>Data</th><th>Descrição</th><th>Forma</th><th class="num">Valor</th><th>Situação</th><th style="width:90px;"></th></tr>
+              </thead>
+              <tbody>
+                ${despManuais.length ? despManuais.map(e => `
+                  <tr>
+                    <td>${esc(e.data || "-")}</td>
+                    <td>${esc(e.desc || "-")}</td>
+                    <td>${esc(e.forma || "-")}</td>
+                    <td class="num" style="color:var(--er);font-weight:700;">${fmt(e.valor)}</td>
+                    <td><span class="badge ${e.status === "realizado" ? "b-ok" : "b-warn"}">${e.status === "realizado" ? "Pago" : "Previsto"}</span></td>
+                    <td><button type="button" class="btn-xs" style="color:var(--er);" onclick="excluirDespesaSimples('${esc(e.id)}')">Excluir</button></td>
+                  </tr>
+                `).join("") : `<tr><td colspan="6" style="color:var(--mu);text-align:center;padding:14px;">Nenhuma saída/despesa registrada ainda.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      aplicarModoHub();
+    }
+
+    window.setSListaFiltro = function(f) { sListaFiltro = f; renderModoSimples(processarConsolidado()); };
+    window.setSListaQuery = function(q) {
+      sListaQuery = q;
+      renderModoSimples(processarConsolidado());
+      const inp = document.getElementById("sListaSearch");
+      if (inp) { inp.focus(); inp.setSelectionRange(q.length, q.length); }
+    };
+
+    window.abrirBaixaSimples = function(famId) {
+      const fam = dbData.familias.find(f => f.id === famId);
+      if (!fam) return;
+      const pags = dbData.pagamentos.filter(p => p.fam === famId).sort((a, b) => (b.data || "").localeCompare(a.data || ""));
+      const c = calcFamilia(fam.dados || {}, pags);
+      const abertas = c.cron.filter(k => k.sd > 0.01);
+
+      document.getElementById("bsFamId").value = famId;
+      document.getElementById("bsTitulo").textContent = `${fam.dados?.resp || famId} (${famId})`;
+      const dFam = fam.dados || {};
+      const temPad = !!(dFam.padrinhoNome || dFam.padrinhoTel);
+      document.getElementById("bsResumo").innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;">
+          <span>Total: <strong>${fmt(c.tot)}</strong></span>
+          <span>Já pago: <strong style="color:var(--ok);">${fmt(c.pago)}</strong></span>
+          <span>Saldo restante: <strong style="color:${c.saldo > 0.01 ? "var(--wn)" : "var(--ok)"};">${fmt(c.saldo)}</strong></span>
+        </div>
+        ${temPad ? `<div style="margin-top:6px;padding-top:6px;border-top:1px dashed #cbd5e1;color:#0f766e;font-weight:600;">🤝 Doação Direcionada — Padrinho: ${esc(dFam.padrinhoNome || "-")}${dFam.padrinhoTel ? " · " + esc(dFam.padrinhoTel) : ""}</div>` : ""}
+      `;
+      document.getElementById("bsPadNome").value = dFam.padrinhoNome || "";
+      document.getElementById("bsPadTel").value = dFam.padrinhoTel || "";
+      document.getElementById("bsPadBox").open = temPad;
+
+      const sel = document.getElementById("bsParc");
+      const valInp = document.getElementById("bsVal");
+      const obsInp = document.getElementById("bsObs");
+      if (abertas.length) {
+        sel.innerHTML = abertas.map(k => `<option value="${k.sd.toFixed(2)}" data-ref="Parcela ${k.k}/${c.cron.length}">Parcela ${k.k}/${c.cron.length} (venc. ${k.d ? k.d.split("-").reverse().join("/") : "-"}) — ${fmt(k.sd)}</option>`).join("")
+          + `<option value="${c.saldo.toFixed(2)}" data-ref="Quitação do saldo">Quitar saldo total — ${fmt(c.saldo)}</option>`
+          + `<option value="" data-ref="">Outro valor (digitar)</option>`;
+        valInp.value = abertas[0].sd.toFixed(2);
+        obsInp.value = `Parcela ${abertas[0].k}/${c.cron.length}`;
+      } else {
+        sel.innerHTML = `<option value="" data-ref="">Inscrição quitada (lançar valor extra)</option>`;
+        valInp.value = "";
+        obsInp.value = "";
+      }
+      document.getElementById("bsData").value = new Date().toISOString().slice(0, 10);
+
+      document.getElementById("bsHistorico").innerHTML = `
+        <div style="font-weight:700;font-size:13px;margin-bottom:8px;">Pagamentos já registrados desta inscrição (${pags.length}):</div>
+        ${pags.length ? `<table style="font-size:12.5px;"><thead><tr><th>Data</th><th>Forma</th><th class="num">Valor</th><th>Obs.</th><th></th></tr></thead><tbody>
+          ${pags.map(p => `<tr>
+            <td>${p.data ? p.data.split("-").reverse().join("/") : "-"}</td>
+            <td>${esc(p.forma || "-")}</td>
+            <td class="num"><strong>${fmt(p.valor)}</strong></td>
+            <td>${esc(p.ref || p.pagador || "-")}</td>
+            <td><button type="button" class="btn-xs" style="color:var(--er);" onclick="excluirPagSimples('${esc(p.id)}', '${esc(famId)}')">🗑 Excluir</button></td>
+          </tr>`).join("")}
+        </tbody></table>` : `<div style="font-size:12.5px;color:var(--mu);">Nenhum pagamento registrado ainda para esta inscrição.</div>`}
+      `;
+      document.getElementById("modalBaixaSimples").hidden = false;
+    };
+
+    document.getElementById("bsParc").addEventListener("change", function() {
+      const opt = this.options[this.selectedIndex];
+      const v = this.value;
+      if (v) document.getElementById("bsVal").value = v;
+      else document.getElementById("bsVal").value = "";
+      if (opt && opt.dataset.ref !== undefined) document.getElementById("bsObs").value = opt.dataset.ref;
+    });
+
+    document.getElementById("formBaixaSimples").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      if (!sb || !navigator.onLine) return alert("Conecte-se à internet para salvar no Banco de Dados.");
+      const famId = document.getElementById("bsFamId").value;
+      const val = R(parseFloat(document.getElementById("bsVal").value));
+      const dataIso = document.getElementById("bsData").value;
+      const forma = document.getElementById("bsForma").value;
+      const obs = document.getElementById("bsObs").value.trim();
+      if (!(val > 0) || !dataIso) return alert("Informe um valor maior que zero e a data.");
+
+      try {
+        const pid = "PAG_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+        const dados = {
+          fam: famId,
+          data: dataIso,
+          forma,
+          valor: val,
+          ref: obs || "Baixa manual (Hub Simples)",
+          por: operador || "Tesouraria",
+          comp: "Sim",
+          ts: Date.now()
+        };
+        const { error } = await sb.from("pagamentos").upsert({ id: pid, dados, updated_at: new Date().toISOString() });
+        if (error) throw error;
+        document.getElementById("modalBaixaSimples").hidden = true;
+        await carregarTudo();
+        alert("✅ Pagamento registrado com sucesso!");
+      } catch (err) {
+        alert("Erro ao salvar pagamento: " + (err.message || err));
+      }
+    });
+
+    window.excluirPagSimples = async function(pagId, famId) {
+      if (!sb || !navigator.onLine) return alert("Conecte-se à internet para excluir.");
+      if (!confirm("Excluir este lançamento de pagamento? O saldo da inscrição será recalculado automaticamente.")) return;
+      try {
+        const { error } = await sb.from("pagamentos").delete().eq("id", pagId);
+        if (error) throw error;
+        await carregarTudo();
+        abrirBaixaSimples(famId);
+      } catch (err) {
+        alert("Erro ao excluir pagamento: " + (err.message || err));
+      }
+    };
+
+    window.salvarPadrinhoSimples = async function() {
+      if (!sb || !navigator.onLine) return alert("Conecte-se à internet para salvar.");
+      const famId = document.getElementById("bsFamId").value;
+      const fam = dbData.familias.find(f => f.id === famId);
+      if (!fam) return;
+      const pNome = document.getElementById("bsPadNome").value.trim();
+      const pTel = document.getElementById("bsPadTel").value.trim();
+      const novosDados = { ...(fam.dados || {}), padrinhoNome: pNome, padrinhoTel: pTel };
+      try {
+        const { error } = await sb.from("familias").upsert({ id: famId, dados: novosDados, updated_at: new Date().toISOString() });
+        if (error) throw error;
+        await carregarTudo();
+        window.abrirBaixaSimples(famId);
+      } catch (err) {
+        alert("Erro ao salvar Padrinho/Madrinha: " + (err.message || err));
+      }
+    };
+
+    window.abrirCamisetasSimples = function() {
+      const cam = calcCamisetasResumo();
+      const pend = cam.lista.filter(c => c.status === "Pend");
+      const el = document.getElementById("csConteudo");
+      if (!pend.length) {
+        el.innerHTML = `<div class="simples-banner">Nenhuma camiseta pendente de pagamento no momento! (${cam.pagasQtd} paga(s) de ${cam.totalQtd}).</div>`;
+      } else {
+        el.innerHTML = `<table><thead><tr><th>Participante</th><th>Responsável</th><th>Tam.</th><th class="num">Valor</th><th>Forma</th><th></th></tr></thead><tbody>
+          ${pend.map((c, i) => `<tr>
+            <td><strong>${esc(c.nome)}</strong></td>
+            <td>${esc(c.resp)} (${esc(c.famId)})</td>
+            <td>${esc(c.tipo)} ${esc(c.tam)}</td>
+            <td class="num">${fmt(c.valor)}</td>
+            <td><select id="csFm_${i}" style="font-size:12px;padding:4px;"><option value="Dinheiro">Dinheiro</option><option value="Cartão de Crédito">Cartão</option><option value="PIX à Vista">PIX</option></select></td>
+            <td><button type="button" class="btn-xs" style="background:#16a34a;color:#fff;border-color:#16a34a;font-weight:700;" onclick="marcarCamisetaPagaSimples('${esc(c.famId)}', ${c.idx}, 'csFm_${i}')">✅ Marcar Paga</button></td>
+          </tr>`).join("")}
+        </tbody></table>`;
+      }
+      document.getElementById("modalCamisetasSimples").hidden = false;
+    };
+
+    window.marcarCamisetaPagaSimples = async function(famId, idx, selId) {
+      if (!sb || !navigator.onLine) return alert("Conecte-se à internet para salvar.");
+      const famObj = dbData.familias.find(f => f.id === famId);
+      if (!famObj || !famObj.dados || !Array.isArray(famObj.dados.membros)) return;
+      const m = famObj.dados.membros[idx];
+      if (!m) return;
+      const forma = document.getElementById(selId)?.value || "Dinheiro";
+      m.cpg = "P";
+      m.cpgForma = forma;
+      m.cpgData = new Date().toISOString().slice(0, 10);
+      m.cpgPor = operador || "Tesouraria";
+      try {
+        const { error } = await sb.from("familias").upsert({ id: famObj.id, dados: famObj.dados, updated_at: new Date().toISOString() });
+        if (error) throw error;
+        await carregarTudo();
+        abrirCamisetasSimples();
+      } catch (err) {
+        alert("Erro ao atualizar camiseta: " + (err.message || err));
+      }
+    };
+
+    window.abrirEntradaSimples = function() {
+      document.getElementById("esDesc").value = "";
+      document.getElementById("esVal").value = "";
+      document.getElementById("esData").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("modalEntradaSimples").hidden = false;
+    };
+
+    document.getElementById("formEntradaSimples").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      if (!sb || !navigator.onLine) return alert("Conecte-se à internet para salvar.");
+      const desc = document.getElementById("esDesc").value.trim();
+      const cat = document.getElementById("esCat").value;
+      const val = R(parseFloat(document.getElementById("esVal").value));
+      const dataIso = document.getElementById("esData").value;
+      const forma = document.getElementById("esForma").value;
+      if (!desc || !(val > 0) || !dataIso) return alert("Preencha descrição, valor e data.");
+
+      const eid = "EXT_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+      const dados = {
+        id: eid,
+        tipo: "receita",
+        status: "realizado",
+        desc,
+        categoria: cat || "Ofertas de Irmãos",
+        valor: val,
+        data: dataIso,
+        forma,
+        por: operador || "Tesouraria",
+        ts: Date.now()
+      };
+      try {
+        const { error } = await sb.from("retiro_financeiro_extras").upsert({ id: eid, dados, updated_at: new Date().toISOString() });
+        if (error) throw error;
+        document.getElementById("modalEntradaSimples").hidden = true;
+        await carregarTudo();
+        alert("Entrada avulsa registrada com sucesso!");
+      } catch (err) {
+        alert("Erro ao salvar entrada: " + (err.message || err));
+      }
+    });
+
+    window.abrirDespesaSimples = function() {
+      document.getElementById("dsDesc").value = "";
+      document.getElementById("dsVal").value = "";
+      document.getElementById("dsData").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("modalDespesaSimples").hidden = false;
+    };
+
+    document.getElementById("formDespesaSimples").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      if (!sb || !navigator.onLine) return alert("Conecte-se à internet para salvar.");
+      const desc = document.getElementById("dsDesc").value.trim();
+      const val = R(parseFloat(document.getElementById("dsVal").value));
+      const dataIso = document.getElementById("dsData").value;
+      const forma = document.getElementById("dsForma").value;
+      if (!desc || !(val > 0) || !dataIso) return alert("Preencha descrição, valor e data.");
+
+      const eid = "EXT_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+      const dados = {
+        id: eid,
+        tipo: "despesa",
+        status: "realizado",
+        desc,
+        categoria: "Despesa do Evento",
+        valor: val,
+        data: dataIso,
+        forma,
+        por: operador || "Tesouraria",
+        ts: Date.now()
+      };
+      try {
+        const { error } = await sb.from("retiro_financeiro_extras").upsert({ id: eid, dados, updated_at: new Date().toISOString() });
+        if (error) throw error;
+        document.getElementById("modalDespesaSimples").hidden = true;
+        await carregarTudo();
+        alert("✅ Saída / Despesa registrada!");
+      } catch (err) {
+        alert("Erro ao salvar saída: " + (err.message || err));
+      }
+    });
+
+    window.excluirDespesaSimples = async function(exId) {
+      if (!sb || !navigator.onLine) return alert("Conecte-se à internet para excluir.");
+      if (!confirm("Excluir esta saída/despesa?")) return;
+      try {
+        const { error } = await sb.from("retiro_financeiro_extras").delete().eq("id", exId);
+        if (error) throw error;
+        await carregarTudo();
+      } catch (err) {
+        alert("Erro ao excluir despesa: " + (err.message || err));
+      }
+    };
+
+    window.exportarExcelSimples = function() {
+      if (typeof XLSX === "undefined") {
+        alert("Biblioteca de Excel ainda carregando ou sem conexão. Baixando em formato CSV.");
+        document.getElementById("btnCsv").click();
+        return;
+      }
+      const m = processarConsolidado();
+      const cam = calcCamisetasResumo();
+      const canais = calcCanaisCaixa();
+      const totalEntradas = R(m.insPago + cam.pagasVal + m.cantinaPago + m.extraRecReal + m.extraParcReal);
+      const totalSaidas = R(m.despRealizada);
+      const saldoCaixa = R(totalEntradas - totalSaidas);
+      const stamp = new Date().toISOString().slice(0, 10);
+
+      const wb = XLSX.utils.book_new();
+
+      // Aba 1: Resumo do Caixa
+      const aoaResumo = [
+        ["RETIRO ESPIRITUAL 2027 (IBCT) — CONTROLE DE CAIXA"],
+        ["Gerado em", new Date().toLocaleString("pt-BR")],
+        [],
+        ["1. RESUMO DE ENTRADAS E SAÍDAS", "Valor (R$)"],
+        ["Inscrições Recebidas", m.insPago],
+        [`Camisetas Pagas (${cam.pagasQtd} un.)`, cam.pagasVal],
+        ["Cantina Recebida", m.cantinaPago],
+        ["Outras Entradas / Ofertas / Parcerias", R(m.extraRecReal + m.extraParcReal)],
+        ["TOTAL DE ENTRADAS", totalEntradas],
+        ["TOTAL DE SAÍDAS / DESPESAS PAGAS", totalSaidas],
+        ["SALDO LÍQUIDO EM CAIXA", saldoCaixa],
+        [],
+        ["2. CONFERÊNCIA POR CANAL", "Valor (R$)"],
+        ["PIX (Conta PagSeguro do Retiro)", canais.pix],
+        ["Dinheiro em Mãos", canais.dinheiro],
+        ["Cartão (Maquininha)", canais.cartao],
+        ["Outros / Transferência", canais.outros],
+        [],
+        ["3. VALORES A RECEBER", "Valor (R$)"],
+        ["Inscrições a Receber (Parcelas)", m.insAReceber],
+        [`Camisetas Pendentes (${cam.pendQtd} un.)`, cam.pendVal],
+        ["Cantina a Receber", m.cantinaAReceber]
+      ];
+      const wsResumo = XLSX.utils.aoa_to_sheet(aoaResumo);
+      wsResumo["!cols"] = [{ wch: 42 }, { wch: 18 }];
+      XLSX.utils.book_append_sheet(wb, wsResumo, "Resumo do Caixa");
+
+      // Aba 2: Inscrições e Saldo
+      const pagsPorFam = {};
+      dbData.pagamentos.forEach(p => { if (p.fam) { (pagsPorFam[p.fam] = pagsPorFam[p.fam] || []).push(p); } });
+      const aoaIns = [["Código", "Responsável", "Telefone", "Padrinho / Madrinha (Doação)", "Tipo", "Participantes", "Forma", "Parcelas", "Total (R$)", "Pago (R$)", "Saldo (R$)", "Situação"]];
+      dbData.familias.slice().sort((a, b) => a.id.localeCompare(b.id)).forEach(f => {
+        const d = f.dados || {};
+        const c = calcFamilia(d, pagsPorFam[f.id] || []);
+        const qtd = (d.membros || []).filter(mm => !mm.excluido).length;
+        const sit = c.saldo <= 0.01 ? "Quitado" : (c.pago > 0.01 ? "Parcial" : "Pendente");
+        const padTxt = d.padrinhoNome ? (d.padrinhoNome + (d.padrinhoTel ? " (" + d.padrinhoTel + ")" : "")) : (d.padrinhoTel || "");
+        aoaIns.push([f.id, d.resp || f.id, d.tel || "", padTxt, qtd === 1 ? "Individual" : "Família", qtd, d.forma || "", c.cron.length, c.tot, c.pago, c.saldo, sit]);
+      });
+      const wsIns = XLSX.utils.aoa_to_sheet(aoaIns);
+      wsIns["!cols"] = [{ wch: 11 }, { wch: 28 }, { wch: 16 }, { wch: 28 }, { wch: 12 }, { wch: 13 }, { wch: 16 }, { wch: 10 }, { wch: 13 }, { wch: 13 }, { wch: 13 }, { wch: 12 }];
+      XLSX.utils.book_append_sheet(wb, wsIns, "Inscrições e Saldo");
+
+      // Aba 3: Camisetas
+      const aoaCam = [["Inscrição", "Responsável", "Participante", "Tipo", "Tamanho", "Valor (R$)", "Situação", "Forma"]];
+      cam.lista.forEach(c => {
+        aoaCam.push([c.famId, c.resp, c.nome, c.tipo, c.tam, c.valor, c.status === "P" ? "Pago" : (c.status === "C" ? "Cortesia" : "Pendente"), c.forma]);
+      });
+      const wsCam = XLSX.utils.aoa_to_sheet(aoaCam);
+      wsCam["!cols"] = [{ wch: 11 }, { wch: 26 }, { wch: 26 }, { wch: 12 }, { wch: 10 }, { wch: 12 }, { wch: 12 }, { wch: 16 }];
+      XLSX.utils.book_append_sheet(wb, wsCam, "Camisetas");
+
+      // Aba 4: Cantina
+      const aoaCan = [["Conta / Nome", "Consumido (R$)", "Pago (R$)", "Deve / Saldo (R$)"]];
+      Object.entries(dbData.configMap).forEach(([k, v]) => {
+        if (k.startsWith("cnt-acc-") && v && v.id) {
+          let cons = 0, pago = 0;
+          Object.entries(dbData.configMap).forEach(([mk, mv]) => {
+            if (mk.startsWith("cnt-mov-") && mv && mv.contaId === v.id) {
+              if (mv.tipo === "consumo") cons = R(cons + Number(mv.valor || 0));
+              if (mv.tipo === "pagamento") pago = R(pago + Number(mv.valor || 0));
+            }
+          });
+          aoaCan.push([v.nome || v.id, cons, pago, R(cons - pago)]);
+        }
+      });
+      const wsCan = XLSX.utils.aoa_to_sheet(aoaCan);
+      wsCan["!cols"] = [{ wch: 28 }, { wch: 16 }, { wch: 16 }, { wch: 18 }];
+      XLSX.utils.book_append_sheet(wb, wsCan, "Cantina");
+
+      // Aba 5: Lançamentos
+      const aoaLan = [["Data", "Origem", "Inscrição / Descrição", "Forma", "Pagador", "Tipo", "Valor (R$)"]];
+      dbData.pagamentos.forEach(p => {
+        aoaLan.push([p.data || "", "Inscrição", `${p.fam || ""} ${p.ref || ""}`.trim(), p.forma || "", p.pagador || "", "Entrada", Number(p.valor || 0)]);
+      });
+      dbData.extras.filter(e => e.status === "realizado").forEach(e => {
+        aoaLan.push([e.data || "", e.tipo === "despesa" ? "Despesa" : "Extra/Oferta", e.desc || "", e.forma || "", "", e.tipo === "despesa" ? "Saída" : "Entrada", Number(e.valor || 0)]);
+      });
+      const wsLan = XLSX.utils.aoa_to_sheet(aoaLan);
+      wsLan["!cols"] = [{ wch: 12 }, { wch: 14 }, { wch: 36 }, { wch: 18 }, { wch: 24 }, { wch: 10 }, { wch: 14 }];
+      XLSX.utils.book_append_sheet(wb, wsLan, "Lançamentos");
+
+      XLSX.writeFile(wb, `caixa-retiro-2027-${stamp}.xlsx`);
+    };
+
+    document.getElementById("btnModoHub").addEventListener("click", () => {
+      hubModo = (hubModo === "simples") ? "completo" : "simples";
+      localStorage.setItem("retiro27_hub_modo", hubModo);
+      renderAll();
+    });
+
+    document.getElementById("btnExcelSimples").addEventListener("click", () => exportarExcelSimples());
+
+    document.getElementById("tabsBarSimples").addEventListener("click", e => {
+      const btn = e.target.closest(".tab");
+      if (!btn) return;
+      activeSimpleTab = btn.dataset.stab;
+      aplicarModoHub();
+    });
 
     // Tabs
     document.getElementById("tabsBar").addEventListener("click", e => {
