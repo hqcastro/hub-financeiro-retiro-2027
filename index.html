@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v22 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v23 — Retiro Espiritual 2027 (IBCT)</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
@@ -315,7 +315,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v22 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v22</strong> (08/12/2026 · <code>hub-financeiro-retiro-2027-v22-2026-12-08</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v23 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v23</strong> (08/12/2026 · <code>hub-financeiro-retiro-2027-v23-2026-12-08</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <code>https://financeiro-retiro.ibct.org.br/</code> · Leitura: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita: <code>retiro_financeiro_extras</code></div>
   </footer>
 
@@ -1346,6 +1346,7 @@
         </div>
       `;
       renderConciliador();
+      renderModoSimples(m);
     }
 
 
@@ -2353,7 +2354,6 @@
           ` : '<div style="font-size:12.5px;color:var(--mu);">Nenhuma importação gravada ainda. Assim que a Tesouraria clicar em <strong>Salvar Banco de Dados</strong>, o histórico semanal aparecerá aqui automaticamente.</div>'}
         </div>
       `;
-      renderModoSimples(m);
     }
 
 
