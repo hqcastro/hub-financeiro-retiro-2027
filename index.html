@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v25 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v26 — Retiro Espiritual 2027 (IBCT)</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
@@ -321,7 +321,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v25 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v25</strong> (08/12/2026 · <code>hub-financeiro-retiro-2027-v25-2026-12-08</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v26 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v26</strong> (08/12/2026 · <code>hub-financeiro-retiro-2027-v26-2026-12-08</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <code>https://financeiro-retiro.ibct.org.br/</code> · Leitura: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita: <code>retiro_financeiro_extras</code></div>
   </footer>
 
@@ -3120,18 +3120,30 @@
       return buildZipStore(entries);
     }
 
+    let _lastBlobUrl = null;
     function baixarBlobArquivo(blob, nomeArquivo) {
+      if (_lastBlobUrl) {
+        try { URL.revokeObjectURL(_lastBlobUrl); } catch (_) {}
+        _lastBlobUrl = null;
+      }
       const url = URL.createObjectURL(blob);
+      _lastBlobUrl = url;
       const a = document.createElement("a");
       a.href = url;
       a.download = nomeArquivo;
+      a.rel = "noopener";
       a.style.display = "none";
       document.body.appendChild(a);
       a.click();
       setTimeout(() => {
         try { document.body.removeChild(a); } catch (_) {}
-        URL.revokeObjectURL(url);
-      }, 2500);
+      }, 10000);
+      setTimeout(() => {
+        if (_lastBlobUrl === url) {
+          try { URL.revokeObjectURL(url); } catch (_) {}
+          _lastBlobUrl = null;
+        }
+      }, 600000);
     }
 
     window.exportarExcelSimples = function() {
