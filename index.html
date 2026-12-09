@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v26 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v28 — Retiro Espiritual 2027 (IBCT)</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
@@ -187,6 +187,18 @@
       font-size: 11px;
       font-weight: 700;
     }
+    
+    .conc-dest-box { display: flex; flex-direction: column; gap: 4px; min-width: 250px; max-width: 310px; }
+    .conc-dest-top { display: flex; gap: 4px; align-items: center; }
+    .conc-mod-sel { font-size: 11.5px; font-weight: 700; padding: 4px 6px; border: 1px solid var(--bd); border-radius: 6px; background: var(--sf); color: var(--tx); flex-shrink: 0; }
+    .conc-dest-search { font-size: 11.5px; padding: 4px 7px; border: 1px solid var(--bd); border-radius: 6px; background: var(--sf); color: var(--tx); width: 100%; min-width: 110px; }
+    .conc-dest-sel { font-size: 11.5px; padding: 4px 6px; border: 1px solid var(--bd); border-radius: 6px; background: var(--sf); color: var(--tx); width: 100%; }
+    .conc-dest-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 10.5px; color: var(--mu); }
+    .conc-dest-meta label { display: inline-flex; align-items: center; gap: 3px; cursor: pointer; font-weight: 500; }
+    .conc-ext-pills { display: flex; flex-wrap: wrap; gap: 4px; }
+    .conc-ext-pill { font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--bd); background: var(--sf2); color: var(--tx); cursor: pointer; font-weight: 600; }
+    .conc-ext-pill.active { background: #0f766e; color: #fff; border-color: #0f766e; }
+
     .cm-ins { background: #e0f2fe; color: #0369a1; }
     .cm-can { background: #fce7f3; color: #9d174d; }
     .cm-cam { background: #ede9fe; color: #5b21b6; }
@@ -321,7 +333,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v26 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v26</strong> (08/12/2026 · <code>hub-financeiro-retiro-2027-v26-2026-12-08</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v28 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v28</strong> (09/12/2026 · <code>hub-financeiro-retiro-2027-v28-2026-12-09</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <code>https://financeiro-retiro.ibct.org.br/</code> · Leitura: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita: <code>retiro_financeiro_extras</code></div>
   </footer>
 
@@ -409,12 +421,13 @@
 
   <!-- Modal Saída / Despesa Simples -->
   <div id="modalDespesaSimples" class="modal-bg" hidden onclick="if(event.target===this)this.hidden=true">
-    <div class="modal" style="max-width:520px;max-height:90vh;overflow-y:auto;">
+    <div class="modal" style="max-width:560px;max-height:90vh;overflow-y:auto;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
-        <h2 style="margin:0;">➖ Registrar Saída / Despesa</h2>
+        <h2 style="margin:0;" id="dsModalTitle">➖ Registrar Saída / Despesa</h2>
         <button type="button" class="btn-xs" onclick="document.getElementById('modalDespesaSimples').hidden=true">✕ Fechar</button>
       </div>
       <form id="formDespesaSimples">
+        <input type="hidden" id="dsId">
         <div class="field" style="margin-bottom:10px;">
           <label>O que foi pago? (Descrição)</label>
           <input type="text" id="dsDesc" required placeholder="Ex.: Compra de crachás, Água, Pagamento fornecedor...">
@@ -429,17 +442,29 @@
             <input type="date" id="dsData" required>
           </div>
         </div>
-        <div class="field" style="margin-bottom:12px;">
-          <label>Saiu de onde? (Forma)</label>
-          <select id="dsForma">
-            <option value="PIX">PIX (Conta PagSeguro Retiro)</option>
-            <option value="Dinheiro">Dinheiro em Mãos</option>
-            <option value="Cartão">Cartão / Transferência</option>
-          </select>
+        <div class="row2">
+          <div class="field">
+            <label>Saiu de onde? (Forma)</label>
+            <select id="dsForma">
+              <option value="PIX">PIX (Conta PagSeguro Retiro)</option>
+              <option value="Dinheiro">Dinheiro em Mãos</option>
+              <option value="Cartão">Cartão / Transferência</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Nº da Nota Fiscal / Recibo (opcional)</label>
+            <input type="text" id="dsNf" placeholder="Ex.: NF 1234 ou Sem NF">
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:12px;padding:10px;border:1px dashed var(--bd);border-radius:8px;background:var(--sf2);">
+          <label>🧾 Anexar Nota Fiscal / Comprovante (PDF ou Foto)</label>
+          <input type="file" id="dsNfFile" accept="application/pdf,image/*" multiple style="padding:6px;background:var(--sf);">
+          <div style="font-size:11.5px;color:var(--mu);margin-top:4px;">Fotos são otimizadas automaticamente; PDFs até 1,5 MB são salvos na nuvem.</div>
+          <div id="dsNfPreview" style="margin-top:8px;display:flex;flex-direction:column;gap:5px;"></div>
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;">
           <button type="button" class="btn btn-sec" onclick="document.getElementById('modalDespesaSimples').hidden=true">Cancelar</button>
-          <button type="submit" class="btn btn-excel">✅ Salvar Saída</button>
+          <button type="submit" class="btn btn-excel" id="dsSubmitBtn">✅ Salvar Saída</button>
         </div>
       </form>
     </div>
@@ -849,16 +874,19 @@
             extraDespReal = R(extraDespReal + v);
             extraDespMap[chave].real = R(extraDespMap[chave].real + v);
             dreDespesasCat[chave] = R((dreDespesasCat[chave] || 0) + v);
+            const exAnexos = Array.isArray(ex.nfAnexos) ? ex.nfAnexos : [];
+            const exTemNf = !!(ex.nf && ex.nf.trim() && ex.nf.trim().toUpperCase() !== "N/A") || exAnexos.length > 0;
             nfsLista.push({
-              origem: "Campo Livre (" + (ex.origem || ex.cat) + ")",
+              origem: "Campo Livre (" + (ex.origem || ex.categoria || ex.cat || "Despesa") + ")",
+              extraId: ex.id || "",
               desc: ex.desc,
               valor: v,
               pago: true,
               forma: ex.forma || "-",
               data: ex.data || "-",
-              nfOk: !!(ex.nf && ex.nf.trim() && ex.nf.trim().toUpperCase() !== "N/A"),
-              nfNumero: ex.nf || "-",
-              nfPdfs: [],
+              nfOk: exTemNf,
+              nfNumero: ex.nf || (exAnexos.length ? "Anexo" : "-"),
+              nfPdfs: exAnexos,
               enviadaTesouraria: false,
               enviadaEm: "",
               enviadaPor: ""
@@ -1005,23 +1033,38 @@
       </svg></div>`;
     }
 
-    window.abrirPdfHub = async function(cardId, pdfIdx) {
-      const c = dbData.kanban.find(x => x.id === cardId);
-      const pdf = c && c.notaFiscal && c.notaFiscal.pdfs && c.notaFiscal.pdfs[pdfIdx];
-      if (!pdf || !pdf.dataUrl) return;
-      const dataUrl = String(pdf.dataUrl || "");
-      if (!dataUrl.startsWith("data:application/pdf;base64,")) {
-        alert("Arquivo bloqueado por segurança: apenas PDFs válidos podem ser abertos.");
+    window.abrirAnexoDataUrl = async function(dataUrlRaw) {
+      const dataUrl = String(dataUrlRaw || "");
+      const okPrefix = dataUrl.startsWith("data:application/pdf;base64,") ||
+        dataUrl.startsWith("data:image/jpeg;base64,") ||
+        dataUrl.startsWith("data:image/png;base64,") ||
+        dataUrl.startsWith("data:image/webp;base64,");
+      if (!okPrefix) {
+        alert("Arquivo bloqueado por segurança: apenas PDFs ou imagens válidas podem ser abertos.");
         return;
       }
       try {
         const res = await fetch(dataUrl);
         const blob = await res.blob();
-        const blobUrl = URL.createObjectURL(new Blob([blob], { type: "application/pdf" }));
+        const blobUrl = URL.createObjectURL(blob);
         window.open(blobUrl, "_blank", "noopener,noreferrer");
       } catch (e) {
-        alert("Não foi possível abrir o PDF com segurança.");
+        alert("Não foi possível abrir o anexo com segurança.");
       }
+    };
+
+    window.abrirPdfHub = async function(cardId, pdfIdx) {
+      const c = dbData.kanban.find(x => x.id === cardId);
+      const pdf = c && c.notaFiscal && c.notaFiscal.pdfs && c.notaFiscal.pdfs[pdfIdx];
+      if (!pdf || !pdf.dataUrl) return;
+      await window.abrirAnexoDataUrl(pdf.dataUrl);
+    };
+
+    window.abrirAnexoExtra = async function(exId, idx) {
+      const ex = dbData.extras.find(x => x.id === exId);
+      const item = ex && Array.isArray(ex.nfAnexos) ? ex.nfAnexos[idx] : null;
+      if (!item || !item.dataUrl) return;
+      await window.abrirAnexoDataUrl(item.dataUrl);
     };
 
     window.setNfFilter = function(f) {
@@ -1355,7 +1398,7 @@
                     ${(n.nfPdfs && n.nfPdfs.length) ? `<div class="nf-pdf-list">${n.nfPdfs.map((p, pi) => `
                       <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
                         <span style="font-size:11px;color:#1e3a5f;font-weight:600;">📎 ${esc(p.nome)}</span>
-                        <button type="button" class="btn-xs" onclick="abrirPdfHub('${n.cardId}', ${pi})">👁 Ver</button>
+                        <button type="button" class="btn-xs" onclick="${n.extraId ? `abrirAnexoExtra('${esc(n.extraId)}', ${pi})` : `abrirPdfHub('${n.cardId}', ${pi})`}">👁 Ver</button>
                         <a class="btn-xs" href="${p.dataUrl}" download="${esc(p.nome)}" style="text-decoration:none;">⬇ Baixar</a>
                       </div>
                     `).join("")}</div>` : ""}
@@ -1383,7 +1426,9 @@
       filter: "todos",
       search: "",
       simResult: null,
-      errorMsg: ""
+      errorMsg: "",
+      destSearch: {},
+      showQuitadas: {}
     };
 
     function normConc(s) {
@@ -1875,6 +1920,8 @@
       concState.items = items;
       concState.ignoredDebits = ignoredDebits;
       concState.simResult = null;
+      concState.destSearch = {};
+      concState.showQuitadas = {};
     }
 
     window.carregarExemploExtrato = function() {
@@ -1993,6 +2040,43 @@
       it.avisoManual = it.status !== "dup" ? checarAvisoManual(val, it.dataIso, it.val, manData) : "";
       if (it.status !== "dup") it.checked = !it.avisoManual && val !== "CAN:" && val !== "INS:" && val !== "CAM:";
       renderConciliador();
+    };
+
+    window.setConcModule = function(uid, mod) {
+      const it = concState.items.find(x => x.uid === uid);
+      if (!it || it.status === "dup") return;
+      it.modulo = mod;
+      if (mod === "ins") it.targetKey = "INS:";
+      else if (mod === "can") it.targetKey = "CAN:";
+      else if (mod === "cam") it.targetKey = "CAM:";
+      else it.targetKey = "EXT:Ofertas de Irmãos";
+      it.avisoManual = "";
+      it.checked = (mod === "extra");
+      renderConciliador();
+    };
+
+    window.setConcDestSearch = function(uid, q) {
+      concState.destSearch[uid] = q;
+      const it = concState.items.find(x => x.uid === uid);
+      const sel = document.getElementById("concDestSel_" + uid);
+      if (!it || !sel) return;
+      const opts = montarOpcoesDestino();
+      const info = buildDestOptionsHtml(it, opts);
+      sel.innerHTML = info.html;
+      const cnt = document.getElementById("concDestCount_" + uid);
+      if (cnt) cnt.textContent = info.countLabel;
+    };
+
+    window.toggleConcShowQuitadas = function(uid, checked) {
+      concState.showQuitadas[uid] = !!checked;
+      const it = concState.items.find(x => x.uid === uid);
+      const sel = document.getElementById("concDestSel_" + uid);
+      if (!it || !sel) return;
+      const opts = montarOpcoesDestino();
+      const info = buildDestOptionsHtml(it, opts);
+      sel.innerHTML = info.html;
+      const cnt = document.getElementById("concDestCount_" + uid);
+      if (cnt) cnt.textContent = info.countLabel;
     };
 
     window.executarConciliacao = async function(simular) {
@@ -2169,20 +2253,45 @@
       const temBuscaGlobal = normConc(concState.search).length > 0;
 
       const buildSelect = (it) => {
-        const optIns = `<option value="INS:" ${it.targetKey==="INS:"?"selected":""}>— Selecione a inscrição —</option>` + opts.inscricoes.map(i => `<option value="INS:${esc(i.id)}" ${it.targetKey==="INS:"+i.id?"selected":""}>Inscrição: ${esc(i.resp)}${i.padrinhoNome?" [🤝 "+esc(i.padrinhoNome)+"]":""} (${esc(i.id)} · saldo ${fmt(i.saldo)})</option>`).join("");
-        const optCan = `<option value="CAN:" ${it.targetKey==="CAN:"?"selected":""}>— Selecione a conta da Cantina —</option>` + opts.cantinaContas.map(c => `<option value="CAN:${esc(c.id)}" ${it.targetKey==="CAN:"+c.id?"selected":""}>Cantina: ${esc(c.nome)} (deve ${fmt(c.deve)})</option>`).join("");
-        const optCam = `<option value="CAM:" ${it.targetKey==="CAM:"?"selected":""}>— Selecione o participante —</option>` + opts.camisetasPend.map(c => `<option value="CAM:${esc(c.famId)}:${c.idx}" ${it.targetKey===`CAM:${c.famId}:${c.idx}`?"selected":""}>Camiseta: ${esc(c.nome)} (${esc(c.resp)})</option>`).join("");
-        const optExt = `
-          <option value="EXT:Ofertas de Irmãos" ${it.targetKey==="EXT:Ofertas de Irmãos"?"selected":""}>Extra: Ofertas de Irmãos</option>
-          <option value="EXT:Almoços & Lanches" ${it.targetKey==="EXT:Almoços & Lanches"?"selected":""}>Extra: Almoços &amp; Lanches</option>
-          <option value="EXT:Outros" ${it.targetKey==="EXT:Outros"?"selected":""}>Extra: Outros</option>
-        `;
-        return `<select style="max-width:260px;font-size:12px;padding:4px;" ${it.status==="dup"?"disabled":""} onchange="setConcTarget('${it.uid}', this.value)">
-          <optgroup label="Inscrições (,99)">${optIns}</optgroup>
-          <optgroup label="Cantina PWA (,98)">${optCan}</optgroup>
-          <optgroup label="Camisetas (,97 · R$ ${opts.precoCam})">${optCam}</optgroup>
-          <optgroup label="Extras / Fora do Retiro">${optExt}</optgroup>
+        const mod = it.modulo || "ins";
+        const dis = it.status === "dup" ? "disabled" : "";
+        const modSel = `<select class="conc-mod-sel" ${dis} onchange="setConcModule('${it.uid}', this.value)">
+          <option value="ins" ${mod==="ins"?"selected":""}>Inscrição (,99)</option>
+          <option value="can" ${mod==="can"?"selected":""}>Cantina (,98)</option>
+          <option value="cam" ${mod==="cam"?"selected":""}>Camiseta (,97)</option>
+          <option value="extra" ${mod==="extra"?"selected":""}>Extra / Oferta</option>
         </select>`;
+
+        if (mod === "extra") {
+          const exOpts = [
+            ["EXT:Ofertas de Irmãos", "Ofertas de Irmãos"],
+            ["EXT:Almoços & Lanches", "Almoços & Lanches"],
+            ["EXT:Outros", "Outros"]
+          ];
+          return `<div class="conc-dest-box">
+            <div class="conc-dest-top">${modSel}</div>
+            <div class="conc-ext-pills">
+              ${exOpts.map(([val, lbl]) => `<button type="button" class="conc-ext-pill ${it.targetKey===val?"active":""}" ${dis} onclick="setConcTarget('${it.uid}', '${val}')">${lbl}</button>`).join("")}
+            </div>
+          </div>`;
+        }
+
+        const qVal = (concState.destSearch && concState.destSearch[it.uid]) || "";
+        const showQuit = !!(concState.showQuitadas && concState.showQuitadas[it.uid]);
+        const info = buildDestOptionsHtml(it, opts);
+        return `<div class="conc-dest-box">
+          <div class="conc-dest-top">
+            ${modSel}
+            <input type="search" class="conc-dest-search" ${dis} value="${esc(qVal)}" placeholder="🔍 Buscar nome/cód..." oninput="setConcDestSearch('${it.uid}', this.value)">
+          </div>
+          <select id="concDestSel_${it.uid}" class="conc-dest-sel" ${dis} onchange="setConcTarget('${it.uid}', this.value)">
+            ${info.html}
+          </select>
+          <div class="conc-dest-meta">
+            <span id="concDestCount_${it.uid}">${info.countLabel}</span>
+            ${mod === "ins" ? `<label><input type="checkbox" ${dis} ${showQuit?"checked":""} onchange="toggleConcShowQuitadas('${it.uid}', this.checked)"> Incluir quitadas</label>` : ""}
+          </div>
+        </div>`;
       };
 
       const badgeStatus = st => {
@@ -2260,6 +2369,117 @@
         renderConciliador();
       }
     };
+
+    function scoreConcTokens(pagNorm, candNorm) {
+      if (!pagNorm || !candNorm) return 0;
+      if (pagNorm === candNorm || candNorm.includes(pagNorm) || pagNorm.includes(candNorm)) return 60;
+      const toks = pagNorm.split(/\s+/).filter(w => w.length >= 3);
+      let pts = 0;
+      for (const t of toks) {
+        if (candNorm.includes(t)) pts += 35;
+      }
+      return pts;
+    }
+
+    function buildDestOptionsHtml(it, opts) {
+      const mod = it.modulo || "ins";
+      const q = normConc((concState.destSearch && concState.destSearch[it.uid]) || "");
+      const showQuit = !!(concState.showQuitadas && concState.showQuitadas[it.uid]);
+      const baseVal = R(it.val - (it.abate || 0));
+      const pagNorm = normConc(it.pagador || "");
+
+      if (mod === "ins") {
+        let list = opts.inscricoes.map(i => {
+          const isSel = it.targetKey === ("INS:" + i.id);
+          const quitada = i.saldo <= 0.01;
+          let score = 0;
+          let tag = "";
+          if (!quitada) {
+            if (i.proxVal > 0.01 && (Math.abs(i.proxVal - baseVal) <= 0.05 || Math.abs(i.proxVal - it.val) <= 0.05)) {
+              score += 100;
+              tag = "⭐ Parcela bate · ";
+            } else if (Math.abs(i.saldo - baseVal) <= 0.05 || Math.abs(i.saldo - it.val) <= 0.05) {
+              score += 80;
+              tag = "⭐ Saldo bate · ";
+            }
+          }
+          const nomeScore = Math.max(scoreConcTokens(pagNorm, normConc(i.resp)), scoreConcTokens(pagNorm, normConc(i.padrinhoNome)));
+          score += nomeScore;
+          if (!tag && nomeScore >= 35 && !quitada) tag = "⭐ Nome parecido · ";
+          if (quitada) score -= 50;
+          return { i, isSel, quitada, score, tag };
+        });
+
+        const totalAbertas = list.filter(x => !x.quitada).length;
+        list = list.filter(x => {
+          if (x.isSel) return true;
+          if (!showQuit && x.quitada) return false;
+          if (q) {
+            const hay = normConc(`${x.i.id} ${x.i.resp} ${x.i.padrinhoNome || ""}`);
+            return hay.includes(q);
+          }
+          return true;
+        });
+
+        list.sort((a, b) => (b.score - a.score) || a.i.resp.localeCompare(b.i.resp));
+
+        const optsHtml = `<option value="INS:" ${it.targetKey==="INS:"?"selected":""}>— Selecione a inscrição (${list.length}) —</option>`
+          + list.map(({ i, isSel, quitada, tag }) => {
+            const padTxt = i.padrinhoNome ? ` [🤝 ${i.padrinhoNome}]` : "";
+            const stTxt = quitada ? "QUITADA" : `saldo ${fmt(i.saldo)}`;
+            return `<option value="INS:${esc(i.id)}" ${isSel?"selected":""}>${tag}${esc(i.resp)}${esc(padTxt)} (${esc(i.id)} · ${stTxt})</option>`;
+          }).join("");
+
+        return {
+          html: optsHtml,
+          countLabel: q ? `${list.length} encontrada(s)` : `${totalAbertas} em aberto`
+        };
+      }
+
+      if (mod === "can") {
+        let list = opts.cantinaContas.map(c => {
+          const isSel = it.targetKey === ("CAN:" + c.id);
+          let score = c.deve > 0.01 ? 30 : 0;
+          let tag = "";
+          if (c.deve > 0.01 && (Math.abs(c.deve - baseVal) <= 0.05 || Math.abs(c.deve - it.val) <= 0.05)) {
+            score += 90;
+            tag = "⭐ Valor bate · ";
+          }
+          const nomeScore = scoreConcTokens(pagNorm, normConc(c.nome));
+          score += nomeScore;
+          if (!tag && nomeScore >= 35) tag = "⭐ Nome parecido · ";
+          return { c, isSel, score, tag };
+        }).filter(x => {
+          if (x.isSel) return true;
+          if (q) return normConc(`${x.c.id} ${x.c.nome}`).includes(q);
+          return true;
+        });
+        list.sort((a, b) => (b.score - a.score) || a.c.nome.localeCompare(b.c.nome));
+        const optsHtml = `<option value="CAN:" ${it.targetKey==="CAN:"?"selected":""}>— Selecione a conta da Cantina (${list.length}) —</option>`
+          + list.map(({ c, isSel, tag }) => `<option value="CAN:${esc(c.id)}" ${isSel?"selected":""}>${tag}${esc(c.nome)} (deve ${fmt(c.deve)})</option>`).join("");
+        return { html: optsHtml, countLabel: `${list.length} conta(s)` };
+      }
+
+      if (mod === "cam") {
+        let list = opts.camisetasPend.map(c => {
+          const key = `CAM:${c.famId}:${c.idx}`;
+          const isSel = it.targetKey === key;
+          const nomeScore = Math.max(scoreConcTokens(pagNorm, normConc(c.nome)), scoreConcTokens(pagNorm, normConc(c.resp)));
+          const tag = nomeScore >= 35 ? "⭐ Nome parecido · " : "";
+          return { c, key, isSel, score: nomeScore, tag };
+        }).filter(x => {
+          if (x.isSel) return true;
+          if (q) return normConc(`${x.c.famId} ${x.c.nome} ${x.c.resp}`).includes(q);
+          return true;
+        });
+        list.sort((a, b) => (b.score - a.score) || a.c.nome.localeCompare(b.c.nome));
+        const optsHtml = `<option value="CAM:" ${it.targetKey==="CAM:"?"selected":""}>— Selecione o participante (${list.length}) —</option>`
+          + list.map(({ c, key, isSel, tag }) => `<option value="${esc(key)}" ${isSel?"selected":""}>${tag}${esc(c.nome)} (${esc(c.resp)})</option>`).join("");
+        return { html: optsHtml, countLabel: `${list.length} pendente(s)` };
+      }
+
+      return { html: "", countLabel: "" };
+    }
 
     function renderConciliador() {
       const container = document.getElementById("tab-conciliador");
@@ -2689,19 +2909,37 @@
           <div style="overflow-x:auto;">
             <table>
               <thead>
-                <tr><th>Data</th><th>Descrição</th><th>Forma</th><th class="num">Valor</th><th>Situação</th><th style="width:90px;"></th></tr>
+                <tr><th>Data</th><th>Descrição</th><th>Forma</th><th>Nota Fiscal</th><th class="num">Valor</th><th>Situação</th><th style="width:160px;">Ações</th></tr>
               </thead>
               <tbody>
-                ${despManuais.length ? despManuais.map(e => `
+                ${despManuais.length ? despManuais.map(e => {
+                  const anexos = Array.isArray(e.nfAnexos) ? e.nfAnexos : [];
+                  const temNf = !!(e.nf && e.nf.trim() && e.nf.trim().toUpperCase() !== "N/A") || anexos.length > 0;
+                  return `
                   <tr>
                     <td>${esc(e.data || "-")}</td>
                     <td>${esc(e.desc || "-")}</td>
                     <td>${esc(e.forma || "-")}</td>
+                    <td>
+                      ${temNf ? `<span class="badge b-ok">🧾 ${esc(e.nf || "NF Anexada")}</span>` : `<span class="badge b-warn">⏳ Sem NF</span>`}
+                      ${anexos.length ? `<div style="display:flex;flex-direction:column;gap:3px;margin-top:4px;">${anexos.map((ax, ai) => `
+                        <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:11px;">
+                          <span style="max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(ax.nome)}">📎 ${esc(ax.nome)}</span>
+                          <button type="button" class="btn-xs" onclick="abrirAnexoExtra('${esc(e.id)}', ${ai})">👁 Ver</button>
+                          <a class="btn-xs" href="${ax.dataUrl}" download="${esc(ax.nome)}" style="text-decoration:none;">⬇</a>
+                        </div>
+                      `).join("")}</div>` : ""}
+                    </td>
                     <td class="num" style="color:var(--er);font-weight:700;">${fmt(e.valor)}</td>
                     <td><span class="badge ${e.status === "realizado" ? "b-ok" : "b-warn"}">${e.status === "realizado" ? "Pago" : "Previsto"}</span></td>
-                    <td><button type="button" class="btn-xs" style="color:var(--er);" onclick="excluirDespesaSimples('${esc(e.id)}')">Excluir</button></td>
-                  </tr>
-                `).join("") : `<tr><td colspan="6" style="color:var(--mu);text-align:center;padding:14px;">Nenhuma saída/despesa registrada ainda.</td></tr>`}
+                    <td>
+                      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                        <button type="button" class="btn-xs" onclick="abrirDespesaSimples('${esc(e.id)}')">${anexos.length ? "✏️ Editar" : "📎 Anexar NF"}</button>
+                        <button type="button" class="btn-xs" style="color:var(--er);" onclick="excluirDespesaSimples('${esc(e.id)}')">Excluir</button>
+                      </div>
+                    </td>
+                  </tr>`;
+                }).join("") : `<tr><td colspan="7" style="color:var(--mu);text-align:center;padding:14px;">Nenhuma saída/despesa registrada ainda.</td></tr>`}
               </tbody>
             </table>
           </div>
@@ -2927,41 +3165,139 @@
       }
     });
 
-    window.abrirDespesaSimples = function() {
-      document.getElementById("dsDesc").value = "";
-      document.getElementById("dsVal").value = "";
-      document.getElementById("dsData").value = new Date().toISOString().slice(0, 10);
+    let dsNfAnexosTemp = [];
+
+    function renderDsNfPreview() {
+      const box = document.getElementById("dsNfPreview");
+      if (!box) return;
+      if (!dsNfAnexosTemp.length) {
+        box.innerHTML = `<span style="font-size:11.5px;color:var(--mu);">Nenhum arquivo anexado.</span>`;
+        return;
+      }
+      box.innerHTML = dsNfAnexosTemp.map((a, idx) => `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;background:var(--sf);border:1px solid var(--bd);border-radius:6px;font-size:12px;">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">📎 <strong>${esc(a.nome)}</strong> <span style="color:var(--mu);">(${Math.max(1, Math.round((a.tamanho || a.dataUrl.length * 0.75) / 1024))} KB)</span></span>
+          <span style="display:flex;gap:4px;flex-shrink:0;">
+            <button type="button" class="btn-xs" onclick="abrirAnexoDataUrl(dsNfAnexosTemp[${idx}].dataUrl)">👁 Ver</button>
+            <button type="button" class="btn-xs" style="color:var(--er);" onclick="removerDsNfAnexo(${idx})">✕</button>
+          </span>
+        </div>
+      `).join("");
+    }
+
+    window.removerDsNfAnexo = function(idx) {
+      dsNfAnexosTemp.splice(idx, 1);
+      renderDsNfPreview();
+    };
+
+    function lerArquivoNfComoDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) return reject(new Error("Arquivo inválido"));
+        const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+        const isImg = file.type.startsWith("image/");
+        if (!isPdf && !isImg) return reject(new Error(`Formato não suportado (${file.name}). Use PDF ou imagem.`));
+        if (isPdf) {
+          if (file.size > 1600000) return reject(new Error(`O PDF "${file.name}" tem mais de 1,5 MB. Reduza o tamanho antes de anexar.`));
+          const rd = new FileReader();
+          rd.onload = () => resolve({ nome: file.name, tipo: "application/pdf", dataUrl: rd.result, tamanho: file.size });
+          rd.onerror = () => reject(new Error("Falha ao ler PDF."));
+          rd.readAsDataURL(file);
+          return;
+        }
+        // Imagem: comprime via Canvas para caber leve no banco
+        const rd = new FileReader();
+        rd.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1400;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
+              else { w = Math.round(w * maxDim / h); h = maxDim; }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+            const nomeOut = file.name.replace(/\.[^.]+$/, "") + ".jpg";
+            resolve({ nome: nomeOut, tipo: "image/jpeg", dataUrl, tamanho: Math.round(dataUrl.length * 0.75) });
+          };
+          img.onerror = () => reject(new Error("Falha ao processar imagem."));
+          img.src = rd.result;
+        };
+        rd.onerror = () => reject(new Error("Falha ao ler imagem."));
+        rd.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("dsNfFile").addEventListener("change", async function(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      for (const f of files) {
+        try {
+          const item = await lerArquivoNfComoDataUrl(f);
+          dsNfAnexosTemp.push(item);
+        } catch (err) {
+          alert(err.message || err);
+        }
+      }
+      e.target.value = "";
+      renderDsNfPreview();
+    });
+
+    window.abrirDespesaSimples = function(exId) {
+      const ex = exId ? dbData.extras.find(x => x.id === exId) : null;
+      document.getElementById("dsId").value = ex ? ex.id : "";
+      document.getElementById("dsModalTitle").textContent = ex ? "✏️ Editar Saída / Anexar Nota Fiscal" : "➖ Registrar Saída / Despesa";
+      document.getElementById("dsSubmitBtn").textContent = ex ? "✅ Atualizar Saída" : "✅ Salvar Saída";
+      document.getElementById("dsDesc").value = ex ? (ex.desc || "") : "";
+      document.getElementById("dsVal").value = ex ? (ex.valor || "") : "";
+      document.getElementById("dsData").value = ex ? (ex.data || new Date().toISOString().slice(0, 10)) : new Date().toISOString().slice(0, 10);
+      document.getElementById("dsForma").value = ex ? (ex.forma || "PIX") : "PIX";
+      document.getElementById("dsNf").value = ex ? (ex.nf || "") : "";
+      document.getElementById("dsNfFile").value = "";
+      dsNfAnexosTemp = ex && Array.isArray(ex.nfAnexos) ? ex.nfAnexos.map(a => ({ ...a })) : [];
+      renderDsNfPreview();
       document.getElementById("modalDespesaSimples").hidden = false;
     };
 
     document.getElementById("formDespesaSimples").addEventListener("submit", async function(e) {
       e.preventDefault();
       if (!sb || !navigator.onLine) return alert("Conecte-se à internet para salvar.");
+      const exId = document.getElementById("dsId").value.trim();
       const desc = document.getElementById("dsDesc").value.trim();
       const val = R(parseFloat(document.getElementById("dsVal").value));
       const dataIso = document.getElementById("dsData").value;
       const forma = document.getElementById("dsForma").value;
+      const nf = document.getElementById("dsNf").value.trim();
       if (!desc || !(val > 0) || !dataIso) return alert("Preencha descrição, valor e data.");
 
-      const eid = "EXT_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+      const existente = exId ? dbData.extras.find(x => x.id === exId) : null;
+      const eid = exId || ("EXT_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6));
       const dados = {
+        ...(existente || {}),
         id: eid,
         tipo: "despesa",
-        status: "realizado",
+        status: existente?.status || "realizado",
         desc,
-        categoria: "Despesa do Evento",
+        categoria: existente?.categoria || "Despesa do Evento",
         valor: val,
         data: dataIso,
         forma,
+        nf,
+        nfAnexos: dsNfAnexosTemp.slice(),
         por: operador || "Tesouraria",
-        ts: Date.now()
+        ts: existente?.ts || Date.now(),
+        updatedAt: new Date().toISOString()
       };
       try {
         const { error } = await sb.from("retiro_financeiro_extras").upsert({ id: eid, dados, updated_at: new Date().toISOString() });
         if (error) throw error;
         document.getElementById("modalDespesaSimples").hidden = true;
         await carregarTudo();
-        alert("✅ Saída / Despesa registrada!");
+        alert(exId ? "✅ Saída / Nota Fiscal atualizada!" : "✅ Saída / Despesa registrada!");
       } catch (err) {
         alert("Erro ao salvar saída: " + (err.message || err));
       }
@@ -3212,12 +3548,13 @@
           }
         });
 
-        const aoaLan = [["Data", "Origem", "Inscrição / Descrição", "Forma", "Pagador", "Tipo", "Valor (R$)"]];
+        const aoaLan = [["Data", "Origem", "Inscrição / Descrição", "Forma", "Pagador", "Nota Fiscal", "Tipo", "Valor (R$)"]];
         dbData.pagamentos.forEach(p => {
-          aoaLan.push([p.data || "", "Inscrição", `${p.fam || ""} ${p.ref || ""}`.trim(), p.forma || "", p.pagador || "", "Entrada", R(Number(p.valor || 0) + Number(p.centId || 0))]);
+          aoaLan.push([p.data || "", "Inscrição", `${p.fam || ""} ${p.ref || ""}`.trim(), p.forma || "", p.pagador || "", "", "Entrada", R(Number(p.valor || 0) + Number(p.centId || 0))]);
         });
         dbData.extras.filter(e => e.status === "realizado").forEach(e => {
-          aoaLan.push([e.data || "", e.tipo === "despesa" ? "Despesa" : "Extra/Oferta", e.desc || "", e.forma || "", "", e.tipo === "despesa" ? "Saída" : "Entrada", Number(e.valor || 0)]);
+          const nfTxt = [e.nf || "", (Array.isArray(e.nfAnexos) && e.nfAnexos.length) ? `(${e.nfAnexos.length} anexo)` : ""].filter(Boolean).join(" ");
+          aoaLan.push([e.data || "", e.tipo === "despesa" ? "Despesa" : "Extra/Oferta", e.desc || "", e.forma || "", "", nfTxt, e.tipo === "despesa" ? "Saída" : "Entrada", Number(e.valor || 0)]);
         });
 
         const blob = gerarXlsxNativo([
@@ -3225,7 +3562,7 @@
           { name: "Inscrições e Saldo", aoa: aoaIns, widths: [11, 28, 16, 28, 12, 13, 16, 10, 13, 13, 13, 12] },
           { name: "Camisetas", aoa: aoaCam, widths: [11, 26, 26, 12, 10, 12, 12, 16] },
           { name: "Cantina", aoa: aoaCan, widths: [28, 16, 16, 18] },
-          { name: "Lançamentos", aoa: aoaLan, widths: [12, 14, 36, 18, 24, 10, 14] }
+          { name: "Lançamentos", aoa: aoaLan, widths: [12, 14, 36, 18, 24, 18, 10, 14] }
         ]);
         baixarBlobArquivo(blob, `caixa-retiro-2027-${stamp}.xlsx`);
       } catch (err) {
