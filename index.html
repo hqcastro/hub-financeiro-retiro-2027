@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v23 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v24 — Retiro Espiritual 2027 (IBCT)</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
@@ -36,6 +36,13 @@
     .btn-primary:hover { background: #0f766e; }
     .btn-dark { background: rgba(255,255,255,0.15); color: #fff; border-color: rgba(255,255,255,0.25); }
     .btn-dark:hover { background: rgba(255,255,255,0.25); }
+    .btn-sec { background: #f1f5f9; color: #1e293b; border-color: #cbd5e1; font-weight: 600; }
+    .btn-sec:hover { background: #e2e8f0; }
+    .btn-saida { background: #fef2f2; color: #b91c1c; border-color: #fecaca; font-weight: 700; }
+    .btn-saida:hover { background: #fee2e2; }
+    .container .btn-dark, .modal .btn-dark { background: #f1f5f9; color: #1e293b; border-color: #cbd5e1; }
+    .container .btn-dark:hover, .modal .btn-dark:hover { background: #e2e8f0; }
+    [hidden], .tabs[hidden], .tab-content[hidden] { display: none !important; }
     .btn-xs { padding: 3px 8px; font-size: 11.5px; border-radius: 6px; border: 1px solid var(--bd); background: #f8fafc; cursor: pointer; font-weight: 600; color: var(--tx); }
     .btn-xs:hover { background: #e2e8f0; }
 
@@ -315,7 +322,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v23 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v23</strong> (08/12/2026 · <code>hub-financeiro-retiro-2027-v23-2026-12-08</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v24 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v24</strong> (08/12/2026 · <code>hub-financeiro-retiro-2027-v24-2026-12-08</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <code>https://financeiro-retiro.ibct.org.br/</code> · Leitura: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita: <code>retiro_financeiro_extras</code></div>
   </footer>
 
@@ -379,7 +386,7 @@
           </div>
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">
-          <button type="button" class="btn btn-dark" onclick="document.getElementById('modalBaixaSimples').hidden=true">Cancelar</button>
+          <button type="button" class="btn btn-sec" onclick="document.getElementById('modalBaixaSimples').hidden=true">Cancelar</button>
           <button type="submit" class="btn btn-excel">✅ Confirmar Baixa</button>
         </div>
       </form>
@@ -432,7 +439,7 @@
           </select>
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;">
-          <button type="button" class="btn btn-dark" onclick="document.getElementById('modalDespesaSimples').hidden=true">Cancelar</button>
+          <button type="button" class="btn btn-sec" onclick="document.getElementById('modalDespesaSimples').hidden=true">Cancelar</button>
           <button type="submit" class="btn btn-excel">✅ Salvar Saída</button>
         </div>
       </form>
@@ -479,7 +486,7 @@
           </select>
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;">
-          <button type="button" class="btn btn-dark" onclick="document.getElementById('modalEntradaSimples').hidden=true">Cancelar</button>
+          <button type="button" class="btn btn-sec" onclick="document.getElementById('modalEntradaSimples').hidden=true">Cancelar</button>
           <button type="submit" class="btn btn-primary" style="background:var(--ok);border-color:var(--ok);">✅ Salvar Entrada</button>
         </div>
       </form>
@@ -2426,13 +2433,22 @@
 
       ["btnNovoExtra", "btnGerarPdf", "btnGerarPptx", "btnGmailTes", "btnCsv"].forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.hidden = isSimples;
+        if (el) {
+          el.hidden = isSimples;
+          el.style.display = isSimples ? "none" : "";
+        }
       });
 
       const tSimp = document.getElementById("tabsBarSimples");
       const tComp = document.getElementById("tabsBar");
-      if (tSimp) tSimp.hidden = !isSimples;
-      if (tComp) tComp.hidden = isSimples;
+      if (tSimp) {
+        tSimp.hidden = !isSimples;
+        tSimp.style.display = isSimples ? "flex" : "none";
+      }
+      if (tComp) {
+        tComp.hidden = isSimples;
+        tComp.style.display = isSimples ? "none" : "flex";
+      }
 
       if (isSimples) {
         document.querySelectorAll("#tabsBarSimples .tab").forEach(t => {
@@ -2536,7 +2552,7 @@
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn btn-primary" onclick="abrirCamisetasSimples()">👕 Camisetas Pendentes (${cam.pendQtd})</button>
             <button type="button" class="btn btn-primary" style="background:var(--ok);border-color:var(--ok);" onclick="abrirEntradaSimples()">➕ Entrada Avulsa / Oferta</button>
-            <button type="button" class="btn btn-dark" onclick="abrirDespesaSimples()">➖ Registrar Saída / Despesa</button>
+            <button type="button" class="btn btn-saida" onclick="abrirDespesaSimples()">➖ Registrar Saída / Despesa</button>
           </div>
         </div>
         <div class="card">
@@ -2649,7 +2665,7 @@
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
             <h3 style="margin:0;">➖ Saídas / Despesas Registradas (${despManuais.length})</h3>
-            <button type="button" class="btn btn-dark" onclick="abrirDespesaSimples()">+ Nova Saída / Despesa</button>
+            <button type="button" class="btn btn-saida" onclick="abrirDespesaSimples()">+ Nova Saída / Despesa</button>
           </div>
           <div style="overflow-x:auto;">
             <table>
@@ -2944,107 +2960,165 @@
       }
     };
 
-    window.exportarExcelSimples = function() {
-      if (typeof XLSX === "undefined") {
-        alert("Biblioteca de Excel ainda carregando ou sem conexão. Baixando em formato CSV.");
-        document.getElementById("btnCsv").click();
-        return;
-      }
-      const m = processarConsolidado();
-      const cam = calcCamisetasResumo();
-      const canais = calcCanaisCaixa();
-      const totalEntradas = R(m.insPago + cam.pagasVal + m.cantinaPago + m.extraRecReal + m.extraParcReal);
-      const totalSaidas = R(m.despRealizada);
-      const saldoCaixa = R(totalEntradas - totalSaidas);
-      const stamp = new Date().toISOString().slice(0, 10);
-
-      const wb = XLSX.utils.book_new();
-
-      // Aba 1: Resumo do Caixa
-      const aoaResumo = [
-        ["RETIRO ESPIRITUAL 2027 (IBCT) — CONTROLE DE CAIXA"],
-        ["Gerado em", new Date().toLocaleString("pt-BR")],
-        [],
-        ["1. RESUMO DE ENTRADAS E SAÍDAS", "Valor (R$)"],
-        ["Inscrições Recebidas", m.insPago],
-        [`Camisetas Pagas (${cam.pagasQtd} un.)`, cam.pagasVal],
-        ["Cantina Recebida", m.cantinaPago],
-        ["Outras Entradas / Ofertas / Parcerias", R(m.extraRecReal + m.extraParcReal)],
-        ["TOTAL DE ENTRADAS", totalEntradas],
-        ["TOTAL DE SAÍDAS / DESPESAS PAGAS", totalSaidas],
-        ["SALDO LÍQUIDO EM CAIXA", saldoCaixa],
-        [],
-        ["2. CONFERÊNCIA POR CANAL", "Valor (R$)"],
-        ["PIX (Conta PagSeguro do Retiro)", canais.pix],
-        ["Dinheiro em Mãos", canais.dinheiro],
-        ["Cartão (Maquininha)", canais.cartao],
-        ["Outros / Transferência", canais.outros],
-        [],
-        ["3. VALORES A RECEBER", "Valor (R$)"],
-        ["Inscrições a Receber (Parcelas)", m.insAReceber],
-        [`Camisetas Pendentes (${cam.pendQtd} un.)`, cam.pendVal],
-        ["Cantina a Receber", m.cantinaAReceber]
-      ];
-      const wsResumo = XLSX.utils.aoa_to_sheet(aoaResumo);
-      wsResumo["!cols"] = [{ wch: 42 }, { wch: 18 }];
-      XLSX.utils.book_append_sheet(wb, wsResumo, "Resumo do Caixa");
-
-      // Aba 2: Inscrições e Saldo
-      const pagsPorFam = {};
-      dbData.pagamentos.forEach(p => { if (p.fam) { (pagsPorFam[p.fam] = pagsPorFam[p.fam] || []).push(p); } });
-      const aoaIns = [["Código", "Responsável", "Telefone", "Padrinho / Madrinha (Doação)", "Tipo", "Participantes", "Forma", "Parcelas", "Total (R$)", "Pago (R$)", "Saldo (R$)", "Situação"]];
-      dbData.familias.slice().sort((a, b) => a.id.localeCompare(b.id)).forEach(f => {
-        const d = f.dados || {};
-        const c = calcFamilia(d, pagsPorFam[f.id] || []);
-        const qtd = (d.membros || []).filter(mm => !mm.excluido).length;
-        const sit = c.saldo <= 0.01 ? "Quitado" : (c.pago > 0.01 ? "Parcial" : "Pendente");
-        const padTxt = d.padrinhoNome ? (d.padrinhoNome + (d.padrinhoTel ? " (" + d.padrinhoTel + ")" : "")) : (d.padrinhoTel || "");
-        aoaIns.push([f.id, d.resp || f.id, d.tel || "", padTxt, qtd === 1 ? "Individual" : "Família", qtd, d.forma || "", c.cron.length, c.tot, c.pago, c.saldo, sit]);
+    function carregarXlsxFallback() {
+      return new Promise((resolve) => {
+        if (typeof window.XLSX !== "undefined") return resolve(true);
+        const s = document.createElement("script");
+        s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+        s.onload = () => resolve(typeof window.XLSX !== "undefined");
+        s.onerror = () => resolve(false);
+        document.head.appendChild(s);
       });
-      const wsIns = XLSX.utils.aoa_to_sheet(aoaIns);
-      wsIns["!cols"] = [{ wch: 11 }, { wch: 28 }, { wch: 16 }, { wch: 28 }, { wch: 12 }, { wch: 13 }, { wch: 16 }, { wch: 10 }, { wch: 13 }, { wch: 13 }, { wch: 13 }, { wch: 12 }];
-      XLSX.utils.book_append_sheet(wb, wsIns, "Inscrições e Saldo");
+    }
 
-      // Aba 3: Camisetas
-      const aoaCam = [["Inscrição", "Responsável", "Participante", "Tipo", "Tamanho", "Valor (R$)", "Situação", "Forma"]];
-      cam.lista.forEach(c => {
-        aoaCam.push([c.famId, c.resp, c.nome, c.tipo, c.tam, c.valor, c.status === "P" ? "Pago" : (c.status === "C" ? "Cortesia" : "Pendente"), c.forma]);
-      });
-      const wsCam = XLSX.utils.aoa_to_sheet(aoaCam);
-      wsCam["!cols"] = [{ wch: 11 }, { wch: 26 }, { wch: 26 }, { wch: 12 }, { wch: 10 }, { wch: 12 }, { wch: 12 }, { wch: 16 }];
-      XLSX.utils.book_append_sheet(wb, wsCam, "Camisetas");
+    function baixarBlobArquivo(blob, nomeArquivo) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = nomeArquivo;
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        try { document.body.removeChild(a); } catch (_) {}
+        URL.revokeObjectURL(url);
+      }, 2500);
+    }
 
-      // Aba 4: Cantina
-      const aoaCan = [["Conta / Nome", "Consumido (R$)", "Pago (R$)", "Deve / Saldo (R$)"]];
-      Object.entries(dbData.configMap).forEach(([k, v]) => {
-        if (k.startsWith("cnt-acc-") && v && v.id) {
-          let cons = 0, pago = 0;
-          Object.entries(dbData.configMap).forEach(([mk, mv]) => {
-            if (mk.startsWith("cnt-mov-") && mv && mv.contaId === v.id) {
-              if (mv.tipo === "consumo") cons = R(cons + Number(mv.valor || 0));
-              if (mv.tipo === "pagamento") pago = R(pago + Number(mv.valor || 0));
-            }
-          });
-          aoaCan.push([v.nome || v.id, cons, pago, R(cons - pago)]);
+    window.exportarExcelSimples = async function() {
+      try {
+        if (typeof window.XLSX === "undefined") {
+          const ok = await carregarXlsxFallback();
+          if (!ok) {
+            // Fallback CSV direto via Blob (funciona mesmo offline/CDN bloqueado)
+            const m = processarConsolidado();
+            const cam = calcCamisetasResumo();
+            const canais = calcCanaisCaixa();
+            const totalEntradas = R(m.insPago + cam.pagasVal + m.cantinaPago + m.extraRecReal + m.extraParcReal);
+            const totalSaidas = R(m.despRealizada);
+            const saldoCaixa = R(totalEntradas - totalSaidas);
+            const stamp = new Date().toISOString().slice(0, 10);
+            const csvRows = [
+              ["RETIRO ESPIRITUAL 2027 (IBCT) - CONTROLE DE CAIXA", "Valor (R$)"],
+              ["Inscricoes Recebidas", m.insPago.toFixed(2).replace(".", ",")],
+              ["Camisetas Pagas", cam.pagasVal.toFixed(2).replace(".", ",")],
+              ["Cantina Recebida", m.cantinaPago.toFixed(2).replace(".", ",")],
+              ["Outras Entradas / Ofertas", R(m.extraRecReal + m.extraParcReal).toFixed(2).replace(".", ",")],
+              ["TOTAL DE ENTRADAS", totalEntradas.toFixed(2).replace(".", ",")],
+              ["TOTAL DE SAIDAS", totalSaidas.toFixed(2).replace(".", ",")],
+              ["SALDO LIQUIDO EM CAIXA", saldoCaixa.toFixed(2).replace(".", ",")],
+              ["PIX PagSeguro", canais.pix.toFixed(2).replace(".", ",")],
+              ["Dinheiro em Maos", canais.dinheiro.toFixed(2).replace(".", ",")],
+              ["Cartao Maquininha", canais.cartao.toFixed(2).replace(".", ",")]
+            ];
+            const csvTxt = "\uFEFF" + csvRows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\r\n");
+            baixarBlobArquivo(new Blob([csvTxt], { type: "text/csv;charset=utf-8;" }), `caixa-retiro-2027-${stamp}.csv`);
+            alert("A biblioteca Excel não pôde ser carregada nesta rede; baixei o resumo em CSV compatível com Excel.");
+            return;
+          }
         }
-      });
-      const wsCan = XLSX.utils.aoa_to_sheet(aoaCan);
-      wsCan["!cols"] = [{ wch: 28 }, { wch: 16 }, { wch: 16 }, { wch: 18 }];
-      XLSX.utils.book_append_sheet(wb, wsCan, "Cantina");
 
-      // Aba 5: Lançamentos
-      const aoaLan = [["Data", "Origem", "Inscrição / Descrição", "Forma", "Pagador", "Tipo", "Valor (R$)"]];
-      dbData.pagamentos.forEach(p => {
-        aoaLan.push([p.data || "", "Inscrição", `${p.fam || ""} ${p.ref || ""}`.trim(), p.forma || "", p.pagador || "", "Entrada", Number(p.valor || 0)]);
-      });
-      dbData.extras.filter(e => e.status === "realizado").forEach(e => {
-        aoaLan.push([e.data || "", e.tipo === "despesa" ? "Despesa" : "Extra/Oferta", e.desc || "", e.forma || "", "", e.tipo === "despesa" ? "Saída" : "Entrada", Number(e.valor || 0)]);
-      });
-      const wsLan = XLSX.utils.aoa_to_sheet(aoaLan);
-      wsLan["!cols"] = [{ wch: 12 }, { wch: 14 }, { wch: 36 }, { wch: 18 }, { wch: 24 }, { wch: 10 }, { wch: 14 }];
-      XLSX.utils.book_append_sheet(wb, wsLan, "Lançamentos");
+        const m = processarConsolidado();
+        const cam = calcCamisetasResumo();
+        const canais = calcCanaisCaixa();
+        const totalEntradas = R(m.insPago + cam.pagasVal + m.cantinaPago + m.extraRecReal + m.extraParcReal);
+        const totalSaidas = R(m.despRealizada);
+        const saldoCaixa = R(totalEntradas - totalSaidas);
+        const stamp = new Date().toISOString().slice(0, 10);
 
-      XLSX.writeFile(wb, `caixa-retiro-2027-${stamp}.xlsx`);
+        const wb = XLSX.utils.book_new();
+
+        // Aba 1: Resumo do Caixa
+        const aoaResumo = [
+          ["RETIRO ESPIRITUAL 2027 (IBCT) — CONTROLE DE CAIXA"],
+          ["Gerado em", new Date().toLocaleString("pt-BR")],
+          [],
+          ["1. RESUMO DE ENTRADAS E SAÍDAS", "Valor (R$)"],
+          ["Inscrições Recebidas", m.insPago],
+          [`Camisetas Pagas (${cam.pagasQtd} un.)`, cam.pagasVal],
+          ["Cantina Recebida", m.cantinaPago],
+          ["Outras Entradas / Ofertas / Parcerias", R(m.extraRecReal + m.extraParcReal)],
+          ["TOTAL DE ENTRADAS", totalEntradas],
+          ["TOTAL DE SAÍDAS / DESPESAS PAGAS", totalSaidas],
+          ["SALDO LÍQUIDO EM CAIXA", saldoCaixa],
+          [],
+          ["2. CONFERÊNCIA POR CANAL", "Valor (R$)"],
+          ["PIX (Conta PagSeguro do Retiro)", canais.pix],
+          ["Dinheiro em Mãos", canais.dinheiro],
+          ["Cartão (Maquininha)", canais.cartao],
+          ["Outros / Transferência", canais.outros],
+          [],
+          ["3. VALORES A RECEBER", "Valor (R$)"],
+          ["Inscrições a Receber (Parcelas)", m.insAReceber],
+          [`Camisetas Pendentes (${cam.pendQtd} un.)`, cam.pendVal],
+          ["Cantina a Receber", m.cantinaAReceber]
+        ];
+        const wsResumo = XLSX.utils.aoa_to_sheet(aoaResumo);
+        wsResumo["!cols"] = [{ wch: 42 }, { wch: 18 }];
+        XLSX.utils.book_append_sheet(wb, wsResumo, "Resumo do Caixa");
+
+        // Aba 2: Inscrições e Saldo
+        const pagsPorFam = {};
+        dbData.pagamentos.forEach(p => { if (p.fam) { (pagsPorFam[p.fam] = pagsPorFam[p.fam] || []).push(p); } });
+        const aoaIns = [["Código", "Responsável", "Telefone", "Padrinho / Madrinha (Doação)", "Tipo", "Participantes", "Forma", "Parcelas", "Total (R$)", "Pago (R$)", "Saldo (R$)", "Situação"]];
+        dbData.familias.slice().sort((a, b) => a.id.localeCompare(b.id)).forEach(f => {
+          const d = f.dados || {};
+          const c = calcFamilia(d, pagsPorFam[f.id] || []);
+          const qtd = (d.membros || []).filter(mm => !mm.excluido).length;
+          const sit = c.saldo <= 0.01 ? "Quitado" : (c.pago > 0.01 ? "Parcial" : "Pendente");
+          const padTxt = d.padrinhoNome ? (d.padrinhoNome + (d.padrinhoTel ? " (" + d.padrinhoTel + ")" : "")) : (d.padrinhoTel || "");
+          aoaIns.push([f.id, d.resp || f.id, d.tel || "", padTxt, qtd === 1 ? "Individual" : "Família", qtd, d.forma || "", c.cron.length, c.tot, c.pago, c.saldo, sit]);
+        });
+        const wsIns = XLSX.utils.aoa_to_sheet(aoaIns);
+        wsIns["!cols"] = [{ wch: 11 }, { wch: 28 }, { wch: 16 }, { wch: 28 }, { wch: 12 }, { wch: 13 }, { wch: 16 }, { wch: 10 }, { wch: 13 }, { wch: 13 }, { wch: 13 }, { wch: 12 }];
+        XLSX.utils.book_append_sheet(wb, wsIns, "Inscrições e Saldo");
+
+        // Aba 3: Camisetas
+        const aoaCam = [["Inscrição", "Responsável", "Participante", "Tipo", "Tamanho", "Valor (R$)", "Situação", "Forma"]];
+        cam.lista.forEach(c => {
+          aoaCam.push([c.famId, c.resp, c.nome, c.tipo, c.tam, c.valor, c.status === "P" ? "Pago" : (c.status === "C" ? "Cortesia" : "Pendente"), c.forma]);
+        });
+        const wsCam = XLSX.utils.aoa_to_sheet(aoaCam);
+        wsCam["!cols"] = [{ wch: 11 }, { wch: 26 }, { wch: 26 }, { wch: 12 }, { wch: 10 }, { wch: 12 }, { wch: 12 }, { wch: 16 }];
+        XLSX.utils.book_append_sheet(wb, wsCam, "Camisetas");
+
+        // Aba 4: Cantina
+        const aoaCan = [["Conta / Nome", "Consumido (R$)", "Pago (R$)", "Deve / Saldo (R$)"]];
+        Object.entries(dbData.configMap).forEach(([k, v]) => {
+          if (k.startsWith("cnt-acc-") && v && v.id) {
+            let cons = 0, pago = 0;
+            Object.entries(dbData.configMap).forEach(([mk, mv]) => {
+              if (mk.startsWith("cnt-mov-") && mv && mv.contaId === v.id) {
+                if (mv.tipo === "consumo") cons = R(cons + Number(mv.valor || 0));
+                if (mv.tipo === "pagamento") pago = R(pago + Number(mv.valor || 0));
+              }
+            });
+            aoaCan.push([v.nome || v.id, cons, pago, R(cons - pago)]);
+          }
+        });
+        const wsCan = XLSX.utils.aoa_to_sheet(aoaCan);
+        wsCan["!cols"] = [{ wch: 28 }, { wch: 16 }, { wch: 16 }, { wch: 18 }];
+        XLSX.utils.book_append_sheet(wb, wsCan, "Cantina");
+
+        // Aba 5: Lançamentos
+        const aoaLan = [["Data", "Origem", "Inscrição / Descrição", "Forma", "Pagador", "Tipo", "Valor (R$)"]];
+        dbData.pagamentos.forEach(p => {
+          aoaLan.push([p.data || "", "Inscrição", `${p.fam || ""} ${p.ref || ""}`.trim(), p.forma || "", p.pagador || "", "Entrada", Number(p.valor || 0)]);
+        });
+        dbData.extras.filter(e => e.status === "realizado").forEach(e => {
+          aoaLan.push([e.data || "", e.tipo === "despesa" ? "Despesa" : "Extra/Oferta", e.desc || "", e.forma || "", "", e.tipo === "despesa" ? "Saída" : "Entrada", Number(e.valor || 0)]);
+        });
+        const wsLan = XLSX.utils.aoa_to_sheet(aoaLan);
+        wsLan["!cols"] = [{ wch: 12 }, { wch: 14 }, { wch: 36 }, { wch: 18 }, { wch: 24 }, { wch: 10 }, { wch: 14 }];
+        XLSX.utils.book_append_sheet(wb, wsLan, "Lançamentos");
+
+        const wbout = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+        const blob = new Blob([wbout], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+        baixarBlobArquivo(blob, `caixa-retiro-2027-${stamp}.xlsx`);
+      } catch (err) {
+        console.error("Erro ao gerar Excel:", err);
+        alert("Não foi possível gerar a planilha Excel: " + (err && err.message ? err.message : err));
+      }
     };
 
     document.getElementById("btnModoHub").addEventListener("click", () => {
