@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v45 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v46 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -786,7 +786,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v45 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v45</strong> (14/12/2026 · <code>hub-financeiro-retiro-2027-v45-2026-12-14</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v46 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v46</strong> (14/12/2026 · <code>hub-financeiro-retiro-2027-v46-2026-12-14</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a> · Leitura: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita: <code>retiro_financeiro_extras</code></div>
     <div class="eco-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;width:100%"><b>🔗 Sistemas IBCT:</b> <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span aria-hidden="true">·</span><a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span aria-hidden="true">·</span><a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span aria-hidden="true">·</span><a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span aria-hidden="true">·</span><a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a></div>
   </footer>
@@ -2192,7 +2192,7 @@
       document.getElementById("tab-nfs").innerHTML = `
         <div class="panel ${nfPend ? "sec-wn" : "sec-ok"}">
           <h2>
-            <span>🧾 Auditoria de Contratos, NFs &amp; RPAs PF PF — CNPJ IBCT 00.108.613/0001-47</span>
+            <span>🧾 Auditoria de Contratos, NFs &amp; RPAs PF — CNPJ IBCT 00.108.613/0001-47</span>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button type="button" class="btn-xs" style="${nfFilter==="todas"?"background:var(--pr);color:#fff;":""}" onclick="setNfFilter('todas')">Todas (${m.nfsLista.length})</button>
               <button type="button" class="btn-xs" style="${nfFilter==="contrato"?"background:#4338ca;color:#fff;":""}" onclick="setNfFilter('contrato')">📄 Contratos (${nfContratosCount})</button>
@@ -2249,6 +2249,7 @@
                         <a class="btn-xs" href="${p.dataUrl}" download="${esc(p.nome)}" style="text-decoration:none;">⬇ Baixar</a>
                       </div>
                     `).join("")}</div>` : ""}
+                    ${n.extraId ? `<div style="margin-top:5px;"><button type="button" class="btn-xs" onclick="abrirDespesaSimples('${esc(n.extraId)}')">✏️ Editar${n.docTipo === "pf" ? " / RPA" : ""}</button></div>` : ""}
                   </td>
                 </tr>
               `).join("") : `<tr><td colspan="6" style="color:var(--mu);">Nenhum registro para este filtro.</td></tr>`}
@@ -4283,7 +4284,7 @@
                           <td class="num" style="color:${e.status === "realizado" ? "var(--er)" : "var(--wn)"};font-weight:700;">${fmt(e.valor)}</td>
                           <td>
                             <div style="display:flex;gap:5px;flex-wrap:wrap;">
-                              <button type="button" class="btn-xs" onclick="abrirDespesaSimples('${esc(e.id)}')">${isPf ? (recibos.length ? "✏️ / Liberar" : "✍️ Assinar/Anexar") : (anexos.length || contratos.length ? "✏️ Editar" : "📎 Anexar")}</button>
+                              <button type="button" class="btn-xs" onclick="abrirDespesaSimples('${esc(e.id)}')">${isPf ? (recibos.length ? "✏️ Editar / Liberar" : "✏️ Editar / RPA") : (anexos.length || contratos.length ? "✏️ Editar" : "✏️ Editar / NF")}</button>
                               <button type="button" class="btn-xs" style="color:var(--er);" onclick="excluirDespesaSimples('${esc(e.id)}')">Excluir</button>
                             </div>
                           </td>
@@ -5633,6 +5634,9 @@
       if (id) {
         const ex = dbData.extras.find(x => x.id === id);
         if (!ex) return;
+        if (ex.tipo === "despesa" && (ex.tipoFornecedor === "pf_recibo" || ex.tipoFornecedor === "pj_contrato")) {
+          return window.abrirDespesaSimples(id);
+        }
         document.getElementById("modalExtraTitle").textContent = "Editar Lançamento";
         document.getElementById("exId").value = ex.id;
         document.getElementById("exTipo").value = ex.tipo || "receita";
