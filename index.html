@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v31 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v32 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -341,7 +341,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v31 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v31</strong> (12/12/2026 · <code>hub-financeiro-retiro-2027-v31-2026-12-12</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v32 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v32</strong> (14/12/2026 · <code>hub-financeiro-retiro-2027-v32-2026-12-14</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a> · Leitura: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita: <code>retiro_financeiro_extras</code></div>
     <div class="eco-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;width:100%"><b>🔗 Sistemas IBCT:</b> <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span aria-hidden="true">·</span><a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span aria-hidden="true">·</span><a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span aria-hidden="true">·</span><a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span aria-hidden="true">·</span><a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a></div>
   </footer>
@@ -699,37 +699,78 @@
       el.style.background = bg || "rgba(255,255,255,0.14)";
     }
 
-    // Regras de valores das inscrições (espelho do Sistema de Inscrições 2027)
+    // Regras de valores das inscrições (espelho exato do Sistema de Inscrições v135)
+    function isMembroExcluido(f, m) {
+      if (!m) return true;
+      if (m.excluido || m.cortesia) return true;
+      if (f && f.respVai === "N" && String(m.nome || "").trim().toUpperCase() === String(f.resp || "").trim().toUpperCase()) return true;
+      return false;
+    }
+    function addMesSeguro(iso, k) {
+      const d = new Date(iso + "T12:00:00");
+      if (isNaN(d.getTime())) return null;
+      const day = d.getDate();
+      d.setDate(1);
+      d.setMonth(d.getMonth() + k);
+      d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
+      return d;
+    }
     function valMembro(m) {
       if (!m) return 0;
-      if (m.isento || m.cat === "ISENTO") return 0;
-      if (m.tipo === "D" || m.regime === "Diária") {
-        const d = Number(m.dias || 1);
-        return (m.meia || m.cat === "MEIA") ? 72.5 * d : 145 * d;
+      const cls = m.cls || m.cat || (m.isento ? "ISENTO" : (m.meia ? "MEIA" : ""));
+      if (!cls || cls === "ISENTO") return 0;
+      const mod = m.mod === "P" ? "I" : (m.mod || (m.tipo === "D" || m.regime === "Diária" ? "D" : "I"));
+      if (mod === "D") {
+        const d = Array.isArray(m.dias) ? m.dias.length : (Number(m.dias) || 0);
+        return (cls === "MEIA" ? 72.5 : 145) * d;
       }
-      return (m.meia || m.cat === "MEIA") ? 282.5 : 565;
+      return cls === "MEIA" ? 282.5 : 565;
     }
     function calcFamilia(f, ps) {
-      const totBase = R((f.membros || []).reduce((a, m) => a + (m.cortesia ? 0 : valMembro(m)), 0));
-      const n = Math.max(1, Math.min(6, Number(f.parcelas || 1)));
-      const pago = R(ps.reduce((a, p) => a + (Number(p.valor) || 0) + (Number(p.centId) || 0), 0));
+      f = f || {};
+      const totBase = R((f.membros || []).reduce((a, m) => a + (isMembroExcluido(f, m) ? 0 : valMembro(m)), 0));
+      const n = Math.max(1, Number(f.parcelas || 1));
+      const pago = R(ps.reduce((a, p) => a + (Number(p.valor) || 0), 0));
       const tot = totBase;
       const pv = R(tot / n);
-      const v1 = f.v1 || "2026-10-10";
-      const d0 = new Date(v1 + "T12:00:00");
-      let rest = pago;
+      const saldoRaw = R(tot - pago);
+      const saldo = Math.max(0, saldoRaw);
+      const isCard = f.forma === "Cartão de Crédito";
+      const v1 = f.venc || f.v1 || "";
       const cron = [];
-      for (let k = 1; k <= n; k++) {
-        const vParc = (k === n) ? R(tot - pv * (n - 1)) : pv;
-        const am = Math.min(rest, vParc);
-        rest = R(rest - am);
-        const sd = R(vParc - am);
-        const dt = new Date(d0);
-        dt.setMonth(dt.getMonth() + (k - 1));
-        const ym = isNaN(dt.getTime()) ? "Sem data" : dt.toISOString().slice(0, 7);
-        cron.push({ k, v: vParc, am, sd, ym });
+      if (f.rediv === "S" && n > 1 && pago >= pv && saldoRaw > 0) {
+        const psOrd = ps.slice().sort((a, b) => (a.data || "").localeCompare(b.data || "") || (a.ts || 0) - (b.ts || 0));
+        const qPaid = Math.min(n - 1, Math.max(1, Math.min(psOrd.length, Math.floor((pago + 0.004) / pv))));
+        const remN = n - qPaid;
+        const remV = R(saldoRaw / remN);
+        let pagoAcc = 0;
+        for (let k = 0; k < n; k++) {
+          const dt = (!isCard && v1) ? addMesSeguro(v1, k) : null;
+          const dIso = dt ? dt.toISOString().slice(0, 10) : null;
+          const ym = dt ? dIso.slice(0, 7) : "Sem data";
+          if (k < qPaid) {
+            const vParc = (k === qPaid - 1) ? R(pago - pagoAcc) : (psOrd[k] ? R(Number(psOrd[k].valor) || 0) : pv);
+            pagoAcc = R(pagoAcc + vParc);
+            cron.push({ k: k + 1, d: dIso, v: vParc, am: vParc, sd: 0, ym });
+          } else {
+            const vParc = (k === n - 1) ? R(saldoRaw - remV * (remN - 1)) : remV;
+            cron.push({ k: k + 1, d: dIso, v: vParc, am: 0, sd: vParc, ym });
+          }
+        }
+      } else {
+        let rest = pago;
+        for (let k = 0; k < n; k++) {
+          const vParc = (k === n - 1) ? R(tot - pv * (n - 1)) : pv;
+          const am = Math.min(rest, vParc);
+          rest = R(rest - am);
+          const sd = R(vParc - am);
+          const dt = (!isCard && v1) ? addMesSeguro(v1, k) : null;
+          const dIso = dt ? dt.toISOString().slice(0, 10) : null;
+          const ym = dt ? dIso.slice(0, 7) : "Sem data";
+          cron.push({ k: k + 1, d: dIso, v: vParc, am, sd, ym });
+        }
       }
-      return { tot, pago, saldo: Math.max(0, R(tot - pago)), cron };
+      return { tot, pago, saldo, cron };
     }
 
     function processarConsolidado() {
@@ -2770,7 +2811,7 @@
         const d = f.dados || {};
         const c = calcFamilia(d, pagsPorFam[f.id] || []);
         const atr = c.cron.filter(k => k.sd > 0.01 && k.d && k.d < hojeIso).reduce((a, k) => R(a + k.sd), 0);
-        const tipo = (d.membros && d.membros.length === 1) ? "Individual" : "Família";
+        const tipo = (d.tipo === "I" || (d.membros && d.membros.filter(mm => !isMembroExcluido(d, mm)).length === 1)) ? "Individual" : "Família";
         const sit = c.saldo <= 0.01 ? "Quitado" : (atr > 0.01 ? "Em atraso" : (c.pago > 0.01 ? "Parcial" : "Pendente"));
         return { id: f.id, resp: d.resp || f.id, padrinhoNome: d.padrinhoNome || "", padrinhoTel: d.padrinhoTel || "", tipo, tot: c.tot, pago: c.pago, saldo: c.saldo, atr, sit };
       }).sort((a, b) => a.id.localeCompare(b.id));
@@ -3532,7 +3573,7 @@
         dbData.familias.slice().sort((a, b) => a.id.localeCompare(b.id)).forEach(f => {
           const d = f.dados || {};
           const c = calcFamilia(d, pagsPorFam[f.id] || []);
-          const qtd = (d.membros || []).filter(mm => !mm.excluido).length;
+          const qtd = (d.membros || []).filter(mm => !isMembroExcluido(d, mm)).length;
           const sit = c.saldo <= 0.01 ? "Quitado" : (c.pago > 0.01 ? "Parcial" : "Pendente");
           const padTxt = d.padrinhoNome ? (d.padrinhoNome + (d.padrinhoTel ? " (" + d.padrinhoTel + ")" : "")) : (d.padrinhoTel || "");
           aoaIns.push([f.id, d.resp || f.id, d.tel || "", padTxt, qtd === 1 ? "Individual" : "Família", qtd, d.forma || "", c.cron.length, c.tot, c.pago, c.saldo, sit]);
