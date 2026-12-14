@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v41 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v42 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -786,7 +786,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v41 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v41</strong> (14/12/2026 · <code>hub-financeiro-retiro-2027-v41-2026-12-14</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v42 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v42</strong> (14/12/2026 · <code>hub-financeiro-retiro-2027-v42-2026-12-14</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a> · Leitura: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita: <code>retiro_financeiro_extras</code></div>
     <div class="eco-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;width:100%"><b>🔗 Sistemas IBCT:</b> <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span aria-hidden="true">·</span><a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span aria-hidden="true">·</span><a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span aria-hidden="true">·</span><a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span aria-hidden="true">·</span><a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a></div>
   </footer>
@@ -1270,17 +1270,26 @@
       });
       const cantinaAReceber = Object.values(cantinaContasSaldo).reduce((acc, s) => R(acc + Math.max(0, R(s.cons - s.pago))), 0);
 
-      // 3. Sítio / Acerto (config/acerto_final ou config/acerto)
+      // 3. Sítio / Acerto (config/acerto_final, config/acerto e config/hub-sitio-ibct)
       const acertoFinal = dbData.configMap["acerto_final"];
       const acertoCfg = dbData.configMap["acerto"] || {};
+      const ibctCfg = dbData.configMap["hub-sitio-ibct"] || {};
       const cortesiasValor = R(6 * 565); // 6 cortesias padrão
+      const sitioAdi = R(Number(acertoCfg.adi || 0) || Number(ibctCfg.valorAdi || 0));
+      const custeadoPorIbct = ibctCfg.custeadoPorIbct !== false;
+      const adiDevolvidoRaw = (ibctCfg.devolvidoValor !== undefined && ibctCfg.devolvidoValor !== null)
+        ? Number(ibctCfg.devolvidoValor || 0)
+        : (ibctCfg.devolvido ? sitioAdi : 0);
+      const adiDevolvido = custeadoPorIbct ? Math.min(sitioAdi, Math.max(0, R(adiDevolvidoRaw))) : sitioAdi;
+      const adiADevolver = Math.max(0, R(sitioAdi - adiDevolvido));
+
       let sitioTotal = 0, sitioAbatimentos = cortesiasValor, sitioSaldoAPagar = 0;
       if (acertoFinal && acertoFinal.tot !== undefined) {
         sitioTotal = Number(acertoFinal.tot || 0);
         sitioAbatimentos = Number(acertoFinal.ab || cortesiasValor);
         sitioSaldoAPagar = Number(acertoFinal.saldo || 0);
       } else {
-        const adi = Number(acertoCfg.adi || 0);
+        const adi = sitioAdi;
         const brq = Number(acertoCfg.brq || 0);
         const out = Number(acertoCfg.out || 0);
         sitioAbatimentos = R(adi + brq + out + cortesiasValor);
@@ -1416,10 +1425,32 @@
         receitasDetalhe.push({ conta: nome, fonte: "Rateio Ministério", realizado: v.real, previsto: v.prev, total: R(v.real + v.prev) });
       });
 
-      const sitioAdi = Number(acertoCfg.adi || 0);
-      const despesasDetalhe = [
-        { conta: `Sítio Quinca Donna (após 6 cortesias = ${fmt(cortesiasValor)})`, fonte: "Acerto Local", realizado: sitioAdi, previsto: sitioSaldoAPagar, total: R(sitioAdi + sitioSaldoAPagar) }
-      ];
+      const despesasDetalhe = [];
+      if (sitioAdi > 0 && custeadoPorIbct) {
+        const stAdiTxt = adiADevolver <= 0.01 ? "✅ Devolvido à Igreja" : (adiDevolvido > 0.01 ? "⏳ Devolução Parcial" : "⏳ A devolver à Igreja");
+        despesasDetalhe.push({
+          conta: `Sítio Quinca Donna — Saldo ao Local (após adiant. ${fmt(sitioAdi)} + 6 cortesias)`,
+          fonte: "Acerto Local",
+          realizado: 0,
+          previsto: sitioSaldoAPagar,
+          total: sitioSaldoAPagar
+        });
+        despesasDetalhe.push({
+          conta: `Adiantamento IBCT — Sítio Quinca Donna (${stAdiTxt})`,
+          fonte: "Caixa Geral IBCT",
+          realizado: adiDevolvido,
+          previsto: adiADevolver,
+          total: sitioAdi
+        });
+      } else {
+        despesasDetalhe.push({
+          conta: `Sítio Quinca Donna (após 6 cortesias = ${fmt(cortesiasValor)})`,
+          fonte: "Acerto Local",
+          realizado: sitioAdi,
+          previsto: sitioSaldoAPagar,
+          total: R(sitioAdi + sitioSaldoAPagar)
+        });
+      }
       Object.entries(kanbanDespPorCat).forEach(([nome, v]) => {
         despesasDetalhe.push({ conta: nome, fonte: "Kanban NUCOM", realizado: v.real, previsto: v.prev, total: R(v.real + v.prev) });
       });
@@ -1428,11 +1459,11 @@
       });
 
       const recRealizada = R(insPago + camPagasVal + cantinaPago + extraRecReal + extraParcReal);
-      const despRealizada = R(kanbanPago + extraDespReal + sitioAdi);
+      const despRealizada = R(kanbanPago + extraDespReal + adiDevolvido);
       const saldoCaixa = R(recRealizada - despRealizada);
 
       const recProjetadaTotal = R(recRealizada + insAReceber + camPendVal + cantinaAReceber + extraRecPrev + extraParcPrev);
-      const despProjetadaTotal = R(despRealizada + sitioSaldoAPagar + kanbanPrev + extraDespPrev);
+      const despProjetadaTotal = R(despRealizada + sitioSaldoAPagar + adiADevolver + kanbanPrev + extraDespPrev);
       const saldoProjetado = R(recProjetadaTotal - despProjetadaTotal);
 
       return {
@@ -1440,6 +1471,7 @@
         camPagasVal, camPendVal,
         cantinaConsumido, cantinaPago, cantinaAReceber,
         sitioTotal, sitioAbatimentos, sitioSaldoAPagar, cortesiasValor, acertoCfg,
+        sitioAdi, custeadoPorIbct, adiDevolvido, adiADevolver, ibctCfg,
         kanbanPago, kanbanPrev, extraRecReal, extraRecPrev, extraParcReal, extraParcPrev, extraDespReal, extraDespPrev,
         recRealizada, despRealizada, saldoCaixa,
         recProjetadaTotal, despProjetadaTotal, saldoProjetado,
@@ -1598,7 +1630,7 @@
         <div class="kpi ${m.saldoProjetado >= 0 ? "sec-ok" : "sec-er"}">
           <div class="lbl">Saldo Projetado Final</div>
           <div class="val ${m.saldoProjetado >= 0 ? "val-ok" : "val-red"}">${fmt(m.saldoProjetado)}</div>
-          <div class="sub">A receber (6× + Cantina): +${fmt(R(m.insAReceber + m.cantinaAReceber))} · Sítio a pagar: -${fmt(m.sitioSaldoAPagar)}</div>
+          <div class="sub">A receber: +${fmt(R(m.insAReceber + m.cantinaAReceber))} · Sítio: -${fmt(m.sitioSaldoAPagar)}${m.adiADevolver > 0.01 ? ` · IBCT a devolver: -${fmt(m.adiADevolver)}` : ""}</div>
         </div>
       `;
 
@@ -1685,7 +1717,7 @@
       const recTotComp = recComp.reduce((a, x) => R(a + x.val), 0);
 
       const despComp = [
-        { nome: "Sítio Quinca Donna (Adiant. + Saldo)", val: R(Number(m.acertoCfg.adi || 0) + m.sitioSaldoAPagar), cor: "#dc2626" },
+        { nome: "Sítio Quinca Donna (Adiant. + Saldo)", val: R(m.sitioAdi + m.sitioSaldoAPagar), cor: "#dc2626" },
         { nome: "Fornecedores / Gráficas (Kanban)", val: m.kanbanPago, cor: "#ea580c" },
         { nome: "Despesas Avulsas / Cantina (Extras)", val: R(m.extraDespReal + m.extraDespPrev), cor: "#d97706" }
       ];
@@ -1785,7 +1817,7 @@
 
       // TAB 1: DRE Contábil (Visual + Separação por Linha de cada Conta)
       const recTotalPrev = R(m.insAReceber + m.cantinaAReceber + m.extraRecPrev + m.extraParcPrev);
-      const despTotalPrev = R(m.sitioSaldoAPagar + m.kanbanPrev + m.extraDespPrev);
+      const despTotalPrev = R(m.sitioSaldoAPagar + m.adiADevolver + m.kanbanPrev + m.extraDespPrev);
       const saldoFuturo = R(recTotalPrev - despTotalPrev);
       const pctBar = (real, tot, cor) => {
         const p = tot > 0 ? Math.min(100, Math.round((real / tot) * 100)) : 0;
@@ -1813,6 +1845,8 @@
             <div class="dre-box-res"><span>Resultado Líquido</span><span class="${m.saldoProjetado >= 0 ? "val-ok" : "val-red"}">${fmt(m.saldoProjetado)}</span></div>
           </div>
         </div>
+
+        ${renderCardSitioIbct(m)}
 
         <div class="panel sec-bl">
           <h2>
@@ -3398,12 +3432,18 @@
       dbData.extras.filter(e => e.tipo === "despesa" && e.status === "realizado").forEach(e => {
         addSaida(e.forma || "PIX", parseBRL(e.valor));
       });
-      // Adiantamento ao Sítio
-      const acertoCfg = dbData.configMap["acerto_local"] || {};
-      const sitioAdi = Number(acertoCfg.adi || 0);
-      if (sitioAdi > 0) {
-        saidas.sitio = R(sitioAdi);
-        saidas.total = R(saidas.total + sitioAdi);
+      // Adiantamento ao Sítio (sai do caixa apenas o que já foi devolvido à IBCT ou pago direto pelo Retiro)
+      const acertoCfg = dbData.configMap["acerto"] || {};
+      const ibctCfg = dbData.configMap["hub-sitio-ibct"] || {};
+      const sitioAdi = R(Number(acertoCfg.adi || 0) || Number(ibctCfg.valorAdi || 0));
+      const custeadoPorIbct = ibctCfg.custeadoPorIbct !== false;
+      const adiDevolvidoRaw = (ibctCfg.devolvidoValor !== undefined && ibctCfg.devolvidoValor !== null)
+        ? Number(ibctCfg.devolvidoValor || 0)
+        : (ibctCfg.devolvido ? sitioAdi : 0);
+      const adiDevolvido = custeadoPorIbct ? Math.min(sitioAdi, Math.max(0, R(adiDevolvidoRaw))) : sitioAdi;
+      if (adiDevolvido > 0) {
+        saidas.sitio = R(adiDevolvido);
+        saidas.total = R(saidas.total + adiDevolvido);
       }
       return saidas;
     }
@@ -3463,6 +3503,155 @@
         if (activeTab === "conciliador") renderConciliador();
       }
     }
+
+
+    function renderCardSitioIbct(m) {
+      const hasAdi = m.sitioAdi > 0.004;
+      const quitar = hasAdi && m.custeadoPorIbct && m.adiADevolver <= 0.01;
+      const parcial = hasAdi && m.custeadoPorIbct && m.adiDevolvido > 0.01 && m.adiADevolver > 0.01;
+      const badgeIbct = !hasAdi
+        ? `<span class="badge b-mu">Sem adiantamento informado</span>`
+        : (!m.custeadoPorIbct
+            ? `<span class="badge b-ok">Pago direto pelo caixa do Retiro</span>`
+            : (quitar
+                ? `<span class="badge b-ok">✅ Devolvido à Igreja (IBCT)</span>`
+                : (parcial
+                    ? `<span class="badge b-warn">⏳ Devolução Parcial (${fmt(m.adiDevolvido)} / ${fmt(m.sitioAdi)})</span>`
+                    : `<span class="badge b-warn">⏳ A devolver à Igreja (IBCT)</span>`)));
+      const borderCls = quitar ? "sec-ok" : (hasAdi && m.custeadoPorIbct ? "sec-wn" : "sec-pr");
+      return `
+        <div class="card ${borderCls}" style="margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <div>
+              <h3 style="margin:0;color:var(--pr);font-size:15px;">🏡 Controle Sítio Quinca Donna &amp; Adiantamento IBCT</h3>
+              <div style="font-size:12px;color:var(--mu);margin-top:2px;">Separa o que já foi pago ao Sítio pela Igreja (para não negativar o caixa atual) do que ainda precisa voltar para o caixa geral da IBCT.</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              ${badgeIbct}
+              <button type="button" class="btn-xs" onclick="editarValorAdiantamentoSitio()">✏️ ${hasAdi ? "Editar Valor Adiantado" : "Informar Adiantamento (ex: 20 mil)"}</button>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;margin-bottom:10px;">
+            <div style="background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;">
+              <div style="font-size:11px;color:var(--mu);font-weight:700;text-transform:uppercase;">Total Base / Sítio</div>
+              <div style="font-size:16px;font-weight:800;color:var(--pr);">${fmt(m.sitioTotal)}</div>
+            </div>
+            <div style="background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;">
+              <div style="font-size:11px;color:var(--mu);font-weight:700;text-transform:uppercase;">(-) 6 Cortesias</div>
+              <div style="font-size:16px;font-weight:800;color:var(--ok);">-${fmt(m.cortesiasValor)}</div>
+            </div>
+            <div style="background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;">
+              <div style="font-size:11px;color:var(--mu);font-weight:700;text-transform:uppercase;">(-) Adiantamento ao Sítio</div>
+              <div style="font-size:16px;font-weight:800;color:#1d4ed8;">-${fmt(m.sitioAdi)}</div>
+            </div>
+            <div style="background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;">
+              <div style="font-size:11px;color:var(--mu);font-weight:700;text-transform:uppercase;">(=) Saldo a Pagar ao Sítio</div>
+              <div style="font-size:16px;font-weight:800;color:var(--er);">${fmt(m.sitioSaldoAPagar)}</div>
+            </div>
+          </div>
+
+          ${hasAdi ? `
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--bd);background:${quitar ? "#f0fdf4" : "#fffbeb"};">
+              <div style="font-size:12.5px;line-height:1.45;">
+                <strong>🏦 Devolução do Adiantamento à Igreja (IBCT):</strong>
+                ${m.custeadoPorIbct
+                  ? (quitar
+                      ? `<strong>${fmt(m.adiDevolvido)}</strong> já devolvido(s) à conta da IBCT (saiu do caixa do Retiro).`
+                      : `Já devolvido: <strong>${fmt(m.adiDevolvido)}</strong> · <strong style="color:#b45309;">Falta devolver à IBCT: ${fmt(m.adiADevolver)}</strong>`)
+                  : `Marcado como pago diretamente com recursos do caixa do Retiro (sem devolução à IBCT).`}
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                ${m.custeadoPorIbct ? `
+                  ${m.adiADevolver > 0.01 ? `<button type="button" class="btn-xs" style="background:#15803d;color:#fff;border-color:#15803d;padding:5px 10px;" onclick="marcarDevolucaoIbct('total')">✅ Marcar Total Devolvido</button>` : ""}
+                  <button type="button" class="btn-xs" style="background:#0284c7;color:#fff;border-color:#0284c7;padding:5px 10px;" onclick="marcarDevolucaoIbct('parcial')">💵 Devolver Parcial</button>
+                  ${m.adiDevolvido > 0.01 ? `<button type="button" class="btn-xs" style="padding:5px 10px;" onclick="marcarDevolucaoIbct('zerar')">↩️ Voltar p/ A Devolver</button>` : ""}
+                ` : ""}
+                <button type="button" class="btn-xs" onclick="alternarOrigemAdiantamentoIbct()">${m.custeadoPorIbct ? "⚙️ Mudar p/ Caixa Retiro" : "🏦 Mudar p/ Caixa Geral IBCT"}</button>
+              </div>
+            </div>
+          ` : `
+            <div style="font-size:12px;color:var(--mu);padding:6px 2px;">
+              Se a Igreja já adiantou valores para reserva do Sítio (ex.: R$ 20.000,00 em 2× de R$ 10 mil), clique em <strong>Informar Adiantamento</strong> acima para controlar a devolução.
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    async function salvarConfigSitioIbct(novoCfg, novoAdiOpcional) {
+      if (!sb || !navigator.onLine) return alert("Conecte-se à internet para salvar no Banco de Dados.");
+      try {
+        const payload = {
+          ...novoCfg,
+          atualizadoEm: new Date().toISOString(),
+          atualizadoPor: operador || "Tesouraria"
+        };
+        const { error } = await sb.from("config").upsert({ id: "hub-sitio-ibct", dados: payload, updated_at: new Date().toISOString() });
+        if (error) throw error;
+        if (typeof novoAdiOpcional === "number" && !isNaN(novoAdiOpcional)) {
+          const acertoAtual = { ...(dbData.configMap["acerto"] || {}), adi: R(novoAdiOpcional) };
+          const { error: e2 } = await sb.from("config").upsert({ id: "acerto", dados: acertoAtual, updated_at: new Date().toISOString() });
+          if (e2) throw e2;
+        }
+        await carregarTudo();
+      } catch (err) {
+        alert("Erro ao salvar controle Sítio/IBCT: " + (err.message || err));
+      }
+    }
+
+    window.editarValorAdiantamentoSitio = async function() {
+      const m = processarConsolidado();
+      const atual = m.sitioAdi > 0 ? String(m.sitioAdi).replace(".", ",") : "20000";
+      const resp = prompt("Informe o valor total adiantado ao Sítio Quinca Donna (ex.: 20000 para R$ 20.000,00):", atual);
+      if (resp === null) return;
+      const val = Math.max(0, R(parseBRL(resp)));
+      const novo = {
+        ...(dbData.configMap["hub-sitio-ibct"] || {}),
+        custeadoPorIbct: (dbData.configMap["hub-sitio-ibct"] || {}).custeadoPorIbct !== false,
+        valorAdi: val,
+        devolvidoValor: Math.min(val, m.adiDevolvido || 0)
+      };
+      await salvarConfigSitioIbct(novo, val);
+    };
+
+    window.marcarDevolucaoIbct = async function(modo) {
+      const m = processarConsolidado();
+      if (!(m.sitioAdi > 0)) return;
+      let novoDev = m.adiDevolvido;
+      if (modo === "total") {
+        if (!confirm(`Confirmar que os ${fmt(m.sitioAdi)} adiantados pela IBCT já foram devolvidos do caixa do Retiro para o caixa da Igreja?`)) return;
+        novoDev = m.sitioAdi;
+      } else if (modo === "zerar") {
+        if (!confirm("Voltar o status do adiantamento IBCT para 'A devolver à Igreja'?")) return;
+        novoDev = 0;
+      } else if (modo === "parcial") {
+        const sug = m.adiDevolvido > 0 ? String(m.adiDevolvido).replace(".", ",") : String(R(m.sitioAdi / 2)).replace(".", ",");
+        const resp = prompt(`Quanto dos ${fmt(m.sitioAdi)} já foi devolvido à Igreja (IBCT)? (ex.: 10000 para 1ª parcela de 10 mil)`, sug);
+        if (resp === null) return;
+        novoDev = Math.min(m.sitioAdi, Math.max(0, R(parseBRL(resp))));
+      }
+      const novo = {
+        ...(dbData.configMap["hub-sitio-ibct"] || {}),
+        custeadoPorIbct: true,
+        valorAdi: m.sitioAdi,
+        devolvidoValor: novoDev,
+        devolvido: novoDev >= m.sitioAdi - 0.01
+      };
+      await salvarConfigSitioIbct(novo);
+    };
+
+    window.alternarOrigemAdiantamentoIbct = async function() {
+      const m = processarConsolidado();
+      const prox = !m.custeadoPorIbct;
+      const novo = {
+        ...(dbData.configMap["hub-sitio-ibct"] || {}),
+        custeadoPorIbct: prox,
+        valorAdi: m.sitioAdi,
+        devolvidoValor: prox ? (m.adiDevolvido || 0) : m.sitioAdi
+      };
+      await salvarConfigSitioIbct(novo);
+    };
 
     function renderModoSimples(m) {
       const cam = calcCamisetasResumo();
@@ -3659,13 +3848,15 @@
             <div class="simples-line"><span>PIX (Conta PagSeguro do Retiro)</span><strong>${fmt(saidasForma.pix)}</strong></div>
             <div class="simples-line"><span>Dinheiro em Mãos</span><strong>${fmt(saidasForma.dinheiro)}</strong></div>
             <div class="simples-line"><span>Cartão / Transferência / Boleto</span><strong>${fmt(saidasForma.cartaoOutros)}</strong></div>
-            ${saidasForma.sitio > 0 ? `<div class="simples-line"><span>Sítio Quinca Donna (Adiantamento)</span><strong>${fmt(saidasForma.sitio)}</strong></div>` : ""}
+            ${saidasForma.sitio > 0 ? `<div class="simples-line"><span>Devolução Adiant. IBCT / Sítio</span><strong>${fmt(saidasForma.sitio)}</strong></div>` : ""}
             <div class="simples-line simples-total"><span>Total de Saídas Pagas</span><span style="color:var(--er);">${fmt(saidasForma.total)}</span></div>
             <div style="font-size:12px;color:var(--mu);margin-top:8px;">
               Soma automaticamente as despesas avulsas pagas e os pagamentos marcados no Kanban NUCOM para prestação de contas no <strong>VExpenses</strong>.
             </div>
           </div>
         </div>
+
+        ${renderCardSitioIbct(m)}
 
         <div class="ana-mov-wrap">
           <div class="ana-mov-title">
@@ -4724,8 +4915,15 @@
           ["PIX (Conta PagSeguro do Retiro)", saidasForma.pix],
           ["Dinheiro em Mãos", saidasForma.dinheiro],
           ["Cartão / Transferência / Boleto", saidasForma.cartaoOutros],
-          ["Sítio Quinca Donna (Adiantamento)", saidasForma.sitio],
+          ["Devolução Adiant. IBCT / Sítio", saidasForma.sitio],
           ["TOTAL DE SAÍDAS PAGAS", saidasForma.total],
+          [],
+          ["2C. CONTROLE SÍTIO QUINCA DONNA & ADIANTAMENTO IBCT", "Valor (R$)"],
+          ["Total Base Sítio (após 6 cortesias)", R(m.sitioAdi + m.sitioSaldoAPagar)],
+          ["Adiantamento IBCT ao Sítio", m.sitioAdi],
+          ["Adiantamento já Devolvido à IBCT", m.adiDevolvido],
+          ["Adiantamento IBCT a Devolver", m.adiADevolver],
+          ["Saldo Restante a Pagar ao Sítio", m.sitioSaldoAPagar],
           [],
           ["3. VALORES A RECEBER", "Valor (R$)"],
           ["Inscrições a Receber (Parcelas)", m.insAReceber],
@@ -4943,7 +5141,7 @@
       const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
       const agora = new Date().toLocaleString("pt-BR");
       const recTotalPrev = R(m.insAReceber + m.cantinaAReceber + m.extraRecPrev + m.extraParcPrev);
-      const despTotalPrev = R(m.sitioSaldoAPagar + m.extraDespPrev);
+      const despTotalPrev = R(m.sitioSaldoAPagar + m.adiADevolver + m.kanbanPrev + m.extraDespPrev);
       const cobAtual = m.despProjetadaTotal > 0 ? Math.round((m.recRealizada / m.despProjetadaTotal) * 100) : 100;
       const cobProj = m.despProjetadaTotal > 0 ? Math.round((m.recProjetadaTotal / m.despProjetadaTotal) * 100) : 100;
 
@@ -5094,7 +5292,7 @@
       pptx.title = "Prestação de Contas — Retiro Espiritual 2027 (IBCT)";
 
       const agora = new Date().toLocaleString("pt-BR");
-      const despTotalPrev = R(m.sitioSaldoAPagar + m.extraDespPrev);
+      const despTotalPrev = R(m.sitioSaldoAPagar + m.adiADevolver + m.kanbanPrev + m.extraDespPrev);
       const cobProj = m.despProjetadaTotal > 0 ? Math.round((m.recProjetadaTotal / m.despProjetadaTotal) * 100) : 100;
 
       const addPptxMarca = slide => {
@@ -5220,10 +5418,11 @@ Documento agregado em conformidade com a LGPD (Lei nº 13.709/2018)`, { x: 0.7, 
         ["Receita Realizada", "Parcerias de Ministerios", m.extraParcReal],
         ["Despesa Realizada", "Kanban Fornecedores (Pago)", m.kanbanPago],
         ["Despesa Realizada", "Despesas Avulsas", m.extraDespReal],
-        ["Despesa Realizada", "Adiantamento Sitio", m.acertoCfg.adi || 0],
+        ["Despesa Realizada", "Devolucao Adiantamento IBCT (Sitio)", m.adiDevolvido],
         ["Projecao Futura", "Inscricoes a Receber (Parcelas)", m.insAReceber],
         ["Projecao Futura", "Cantina a Receber", m.cantinaAReceber],
-        ["Projecao Futura", "Saldo a Pagar Sitio (apos 6 cortesias)", m.sitioSaldoAPagar],
+        ["Projecao Futura", "Adiantamento IBCT a Devolver a Igreja", m.adiADevolver],
+        ["Projecao Futura", "Saldo a Pagar Sitio (apos adiant. e 6 cortesias)", m.sitioSaldoAPagar],
         ["Resultado", "Saldo Atual em Caixa", m.saldoCaixa],
         ["Resultado", "Saldo Projetado Final", m.saldoProjetado]
       ];
@@ -5245,7 +5444,7 @@ Documento agregado em conformidade com a LGPD (Lei nº 13.709/2018)`, { x: 0.7, 
       const tesEmail = fmtEmailTes((dbData.configMap["tesouraria"] || {}).email);
       const hoje = new Date().toLocaleDateString("pt-BR");
       const recTotalPrev = R(m.insAReceber + m.cantinaAReceber + m.extraRecPrev + m.extraParcPrev);
-      const despTotalPrev = R(m.sitioSaldoAPagar + m.kanbanPrev + m.extraDespPrev);
+      const despTotalPrev = R(m.sitioSaldoAPagar + m.adiADevolver + m.kanbanPrev + m.extraDespPrev);
       const nfOk = m.nfsLista.filter(n => n.nfOk).length;
       const nfPend = m.nfsLista.filter(n => !n.nfOk).length;
       const assunto = `Retiro Espiritual 2027 (IBCT) — Raio-X Financeiro Consolidado (${hoje})`;
