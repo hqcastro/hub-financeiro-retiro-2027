@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v38 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v39 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -449,6 +449,87 @@
       display: inline-block;
       align-self: flex-start;
     }
+
+    /* === v39: Destaque visual para Entradas Avulsas e Saidas / Despesas === */
+    .ana-mov-wrap { margin-top: 6px; }
+    .ana-mov-title {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      margin: 16px 0 10px; padding: 10px 14px;
+      background: var(--sf); border: 1px solid var(--bd); border-left: 4px solid var(--ac);
+      border-radius: 10px; font-size: 14.5px; font-weight: 800; color: var(--pr);
+    }
+    .ana-mov-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 520px) {
+      .ana-mov-grid { grid-template-columns: 1fr; }
+    }
+    .ana-mov-card {
+      background: var(--sf);
+      border: 1px solid var(--bd);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.06);
+      display: flex;
+      flex-direction: column;
+    }
+    .ana-mov-card.in { border-top: 4px solid var(--ok); }
+    .ana-mov-card.out { border-top: 4px solid var(--er); }
+    .ana-mov-hdr {
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--bd);
+    }
+    .ana-mov-card.in .ana-mov-hdr { background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); }
+    .ana-mov-card.out .ana-mov-hdr { background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); }
+    .ana-mov-hdr-info h3 { margin: 0; font-size: 15.5px; font-weight: 800; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .ana-mov-card.in .ana-mov-hdr-info h3 { color: #166534; }
+    .ana-mov-card.out .ana-mov-hdr-info h3 { color: #991b1b; }
+    .ana-mov-sub { font-size: 12px; color: #475569; margin-top: 3px; }
+    .ana-mov-kpi {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .ana-mov-tot {
+      font-size: 18px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.85);
+      border: 1px solid rgba(15,23,42,0.08);
+    }
+    .ana-mov-card.in .ana-mov-tot { color: #15803d; }
+    .ana-mov-card.out .ana-mov-tot { color: #b91c1c; }
+    .ana-mov-body { padding: 12px 14px 14px; flex: 1; }
+    .ana-mov-empty {
+      text-align: center;
+      padding: 18px 12px;
+      color: var(--mu);
+      background: #f8fafc;
+      border: 1px dashed var(--bd);
+      border-radius: 10px;
+      font-size: 13px;
+    }
+    @media (prefers-color-scheme: dark) {
+      .ana-mov-card.in .ana-mov-hdr { background: linear-gradient(135deg, #052e16 0%, #14532d 100%); }
+      .ana-mov-card.out .ana-mov-hdr { background: linear-gradient(135deg, #450a0a 0%, #7f1d1d 100%); }
+      .ana-mov-card.in .ana-mov-hdr-info h3 { color: #bbf7d0; }
+      .ana-mov-card.out .ana-mov-hdr-info h3 { color: #fecaca; }
+      .ana-mov-sub { color: #cbd5e1; }
+      .ana-mov-tot { background: rgba(15,23,42,0.7); border-color: rgba(255,255,255,0.12); }
+      .ana-mov-empty { background: rgba(15,23,42,0.35); }
+    }
+
   </style>
 </head>
 <body>
@@ -565,7 +646,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v38 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v38</strong> (14/12/2026 · <code>hub-financeiro-retiro-2027-v38-2026-12-14</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v39 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v39</strong> (14/12/2026 · <code>hub-financeiro-retiro-2027-v39-2026-12-14</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a> · Leitura: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita: <code>retiro_financeiro_extras</code></div>
     <div class="eco-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;width:100%"><b>🔗 Sistemas IBCT:</b> <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span aria-hidden="true">·</span><a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span aria-hidden="true">·</span><a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span aria-hidden="true">·</span><a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span aria-hidden="true">·</span><a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a></div>
   </footer>
@@ -3307,6 +3388,9 @@
       // TAB S3: Caixa & Planilha Excel
       const recManuais = dbData.extras.filter(e => e.tipo === "receita");
       const despManuais = dbData.extras.filter(e => e.tipo === "despesa");
+      const recManuaisTot = R(recManuais.reduce((a, e) => a + (Number(e.valor) || 0), 0));
+      const despManuaisTot = R(despManuais.reduce((a, e) => a + (Number(e.valor) || 0), 0));
+      const despSemNfCount = despManuais.filter(e => !((e.nf && e.nf.trim() && e.nf.trim().toUpperCase() !== "N/A") || (Array.isArray(e.nfAnexos) && e.nfAnexos.length > 0))).length;
       document.getElementById("tab-s-caixa").innerHTML = `
         <div class="simples-banner" style="margin-bottom:14px;">
           <div>
@@ -3354,73 +3438,113 @@
           </div>
         </div>
 
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-            <h3 style="margin:0;">➕ Entradas Avulsas / Ofertas Registradas (${recManuais.length})</h3>
-            <button type="button" class="btn btn-primary" style="background:var(--ok);border-color:var(--ok);" onclick="abrirEntradaSimples()">+ Nova Entrada Avulsa / Oferta</button>
+        <div class="ana-mov-wrap">
+          <div class="ana-mov-title">
+            <span>💵 Movimentações Avulsas — Entradas (Ofertas) &amp; Saídas (Despesas / NFs)</span>
+            <span style="font-size:12px;font-weight:600;color:var(--mu);">Lance aqui valores recebidos fora das inscrições e despesas pagas (PIX, Dinheiro ou VExpenses).</span>
           </div>
-          <div style="overflow-x:auto;">
-            <table>
-              <thead>
-                <tr><th>Data</th><th>Descrição</th><th>Origem</th><th>Forma</th><th class="num">Valor</th><th style="width:90px;"></th></tr>
-              </thead>
-              <tbody>
-                ${recManuais.length ? recManuais.map(e => `
-                  <tr>
-                    <td>${esc(e.data || "-")}</td>
-                    <td>${esc(e.desc || "-")}</td>
-                    <td>${esc(e.categoria || "-")}</td>
-                    <td>${esc(e.forma || "-")}</td>
-                    <td class="num" style="color:var(--ok);font-weight:700;">+ ${fmt(e.valor)}</td>
-                    <td><button type="button" class="btn-xs" style="color:var(--er);" onclick="excluirDespesaSimples('${esc(e.id)}')">Excluir</button></td>
-                  </tr>
-                `).join("") : `<tr><td colspan="6" style="color:var(--mu);text-align:center;padding:14px;">Nenhuma entrada avulsa ou oferta registrada ainda.</td></tr>`}
-              </tbody>
-            </table>
-          </div>
-        </div>
+          <div class="ana-mov-grid">
+            <div class="ana-mov-card in">
+              <div class="ana-mov-hdr">
+                <div class="ana-mov-hdr-info">
+                  <h3>➕ Entradas Avulsas / Ofertas <span class="badge b-ok">${recManuais.length}</span></h3>
+                  <div class="ana-mov-sub">Ofertas de irmãos, almoços, repasses e parcerias</div>
+                </div>
+                <div class="ana-mov-kpi">
+                  <span class="ana-mov-tot">+ ${fmt(recManuaisTot)}</span>
+                  <button type="button" class="btn btn-primary" style="background:var(--ok);border-color:var(--ok);" onclick="abrirEntradaSimples()">+ Lançar Entrada</button>
+                </div>
+              </div>
+              <div class="ana-mov-body">
+                ${recManuais.length ? `<div style="overflow-x:auto;">
+                  <table>
+                    <thead>
+                      <tr><th>Data</th><th>Descrição</th><th>Origem / Forma</th><th class="num">Valor</th><th style="width:70px;"></th></tr>
+                    </thead>
+                    <tbody>
+                      ${recManuais.map(e => `
+                        <tr>
+                          <td>${esc(e.data || "-")}</td>
+                          <td><strong>${esc(e.desc || "-")}</strong></td>
+                          <td><span style="font-size:12px;">${esc(e.categoria || "-")}</span><div style="font-size:11px;color:var(--mu);">${esc(e.forma || "-")}</div></td>
+                          <td class="num" style="color:var(--ok);font-weight:700;">+ ${fmt(e.valor)}</td>
+                          <td><button type="button" class="btn-xs" style="color:var(--er);" onclick="excluirDespesaSimples('${esc(e.id)}')">Excluir</button></td>
+                        </tr>
+                      `).join("")}
+                      <tr class="tot-row">
+                        <td colspan="3">Total de Entradas Avulsas</td>
+                        <td class="num" style="color:var(--ok);">+ ${fmt(recManuaisTot)}</td>
+                        <td></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>` : `<div class="ana-mov-empty">
+                  Nenhuma entrada avulsa ou oferta registrada ainda.<br>
+                  <button type="button" class="btn btn-primary" style="background:var(--ok);border-color:var(--ok);margin-top:8px;" onclick="abrirEntradaSimples()">+ Lançar Primeira Entrada / Oferta</button>
+                </div>`}
+              </div>
+            </div>
 
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-            <h3 style="margin:0;">➖ Saídas / Despesas Registradas (${despManuais.length})</h3>
-            <button type="button" class="btn btn-saida" onclick="abrirDespesaSimples()">+ Nova Saída / Despesa</button>
-          </div>
-          <div style="overflow-x:auto;">
-            <table>
-              <thead>
-                <tr><th>Data</th><th>Descrição</th><th>Forma</th><th>Nota Fiscal</th><th class="num">Valor</th><th>Situação</th><th style="width:160px;">Ações</th></tr>
-              </thead>
-              <tbody>
-                ${despManuais.length ? despManuais.map(e => {
-                  const anexos = Array.isArray(e.nfAnexos) ? e.nfAnexos : [];
-                  const temNf = !!(e.nf && e.nf.trim() && e.nf.trim().toUpperCase() !== "N/A") || anexos.length > 0;
-                  return `
-                  <tr>
-                    <td>${esc(e.data || "-")}</td>
-                    <td>${esc(e.desc || "-")}</td>
-                    <td>${esc(e.forma || "-")}</td>
-                    <td>
-                      ${temNf ? `<span class="badge b-ok">🧾 ${esc(e.nf || "NF Anexada")}</span>` : `<span class="badge b-warn">⏳ Sem NF</span>`}
-                      ${anexos.length ? `<div style="display:flex;flex-direction:column;gap:3px;margin-top:4px;">${anexos.map((ax, ai) => `
-                        <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:11px;">
-                          <span style="max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(ax.nome)}">📎 ${esc(ax.nome)}</span>
-                          <button type="button" class="btn-xs" onclick="abrirAnexoExtra('${esc(e.id)}', ${ai})">👁 Ver</button>
-                          <a class="btn-xs" href="${ax.dataUrl}" download="${esc(ax.nome)}" style="text-decoration:none;">⬇</a>
-                        </div>
-                      `).join("")}</div>` : ""}
-                    </td>
-                    <td class="num" style="color:var(--er);font-weight:700;">${fmt(e.valor)}</td>
-                    <td><span class="badge ${e.status === "realizado" ? "b-ok" : "b-warn"}">${e.status === "realizado" ? "Pago" : "Previsto"}</span></td>
-                    <td>
-                      <div style="display:flex;gap:5px;flex-wrap:wrap;">
-                        <button type="button" class="btn-xs" onclick="abrirDespesaSimples('${esc(e.id)}')">${anexos.length ? "✏️ Editar" : "📎 Anexar NF"}</button>
-                        <button type="button" class="btn-xs" style="color:var(--er);" onclick="excluirDespesaSimples('${esc(e.id)}')">Excluir</button>
-                      </div>
-                    </td>
-                  </tr>`;
-                }).join("") : `<tr><td colspan="7" style="color:var(--mu);text-align:center;padding:14px;">Nenhuma saída/despesa registrada ainda.</td></tr>`}
-              </tbody>
-            </table>
+            <div class="ana-mov-card out">
+              <div class="ana-mov-hdr">
+                <div class="ana-mov-hdr-info">
+                  <h3>➖ Saídas / Despesas Pagas <span class="badge b-red">${despManuais.length}</span> ${despSemNfCount > 0 ? `<span class="badge b-warn">⏳ ${despSemNfCount} sem NF</span>` : ""}</h3>
+                  <div class="ana-mov-sub">Compras, gráficas, reembolsos VExpenses e anexos de NF</div>
+                </div>
+                <div class="ana-mov-kpi">
+                  <span class="ana-mov-tot">- ${fmt(despManuaisTot)}</span>
+                  <button type="button" class="btn btn-saida" onclick="abrirDespesaSimples()">- Lançar Saída / Despesa</button>
+                </div>
+              </div>
+              <div class="ana-mov-body">
+                ${despManuais.length ? `<div style="overflow-x:auto;">
+                  <table>
+                    <thead>
+                      <tr><th>Data</th><th>Descrição / Forma</th><th>Nota Fiscal</th><th class="num">Valor</th><th>Ações</th></tr>
+                    </thead>
+                    <tbody>
+                      ${despManuais.map(e => {
+                        const anexos = Array.isArray(e.nfAnexos) ? e.nfAnexos : [];
+                        const temNf = !!(e.nf && e.nf.trim() && e.nf.trim().toUpperCase() !== "N/A") || anexos.length > 0;
+                        return `
+                        <tr>
+                          <td>${esc(e.data || "-")}</td>
+                          <td>
+                            <strong>${esc(e.desc || "-")}</strong>
+                            <div style="font-size:11px;color:var(--mu);">${esc(e.forma || "-")} · <span class="badge ${e.status === "realizado" ? "b-ok" : "b-warn"}">${e.status === "realizado" ? "Pago" : "Previsto"}</span></div>
+                          </td>
+                          <td>
+                            ${temNf ? `<span class="badge b-ok">🧾 ${esc(e.nf || "NF Anexada")}</span>` : `<span class="badge b-warn">⏳ Sem NF</span>`}
+                            ${anexos.length ? `<div style="display:flex;flex-direction:column;gap:3px;margin-top:4px;">${anexos.map((ax, ai) => `
+                              <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:11px;">
+                                <span style="max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(ax.nome)}">📎 ${esc(ax.nome)}</span>
+                                <button type="button" class="btn-xs" onclick="abrirAnexoExtra('${esc(e.id)}', ${ai})">👁 Ver</button>
+                                <a class="btn-xs" href="${ax.dataUrl}" download="${esc(ax.nome)}" style="text-decoration:none;">⬇</a>
+                              </div>
+                            `).join("")}</div>` : ""}
+                          </td>
+                          <td class="num" style="color:var(--er);font-weight:700;">- ${fmt(e.valor)}</td>
+                          <td>
+                            <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                              <button type="button" class="btn-xs" onclick="abrirDespesaSimples('${esc(e.id)}')">${anexos.length ? "✏️" : "📎 NF"}</button>
+                              <button type="button" class="btn-xs" style="color:var(--er);" onclick="excluirDespesaSimples('${esc(e.id)}')">Excluir</button>
+                            </div>
+                          </td>
+                        </tr>`;
+                      }).join("")}
+                      <tr class="tot-row">
+                        <td colspan="3">Total de Saídas / Despesas</td>
+                        <td class="num" style="color:var(--er);">- ${fmt(despManuaisTot)}</td>
+                        <td></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>` : `<div class="ana-mov-empty">
+                  Nenhuma saída ou despesa registrada ainda.<br>
+                  <button type="button" class="btn btn-saida" style="margin-top:8px;" onclick="abrirDespesaSimples()">- Lançar Primeira Saída / Despesa</button>
+                </div>`}
+              </div>
+            </div>
           </div>
         </div>
       `;
