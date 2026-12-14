@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v34 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v35 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -54,7 +54,7 @@
 
     .container { max-width: 1420px; margin: 0 auto; padding: 16px; }
     .alert-sql { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; font-size: 13px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; margin-bottom: 16px; }
     .kpi { background: var(--sf); border: 1px solid var(--bd); border-radius: 12px; padding: 14px 16px; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }
     .kpi .lbl { font-size: 11.5px; text-transform: uppercase; color: var(--mu); font-weight: 700; letter-spacing: .03em; }
     .kpi .val { font-size: 24px; font-weight: 800; margin-top: 4px; color: var(--pr); }
@@ -375,7 +375,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v34 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v34</strong> (14/12/2026 · <code>hub-financeiro-retiro-2027-v34-2026-12-14</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v35 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v35</strong> (14/12/2026 · <code>hub-financeiro-retiro-2027-v35-2026-12-14</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a> · Leitura: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita: <code>retiro_financeiro_extras</code></div>
     <div class="eco-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;width:100%"><b>🔗 Sistemas IBCT:</b> <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span aria-hidden="true">·</span><a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span aria-hidden="true">·</span><a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span aria-hidden="true">·</span><a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span aria-hidden="true">·</span><a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a></div>
   </footer>
@@ -435,9 +435,14 @@
             </select>
           </div>
           <div class="field">
-            <label>Observação / Pagador (opcional)</label>
-            <input type="text" id="bsObs" placeholder="Ex.: Parcela 1/3 ou nome de quem pagou">
+            <label>Pagador (nome no extrato) / Obs.</label>
+            <input type="text" id="bsObs" placeholder="Ex.: Nome no PIX ou Parcela 1/3">
           </div>
+        </div>
+        <div class="field" id="bsCompWrap" style="margin-top:6px;">
+          <label>Anexar comprovante PIX / Cartão (opcional — extrai pagador automaticamente)</label>
+          <input type="file" id="bsFile" accept="image/*,application/pdf" style="font-size:12px;padding:4px;" onchange="autoExtrairPagadorComprovante(this,'bsObs','bsOcrSt')">
+          <div id="bsOcrSt" style="font-size:11.5px;color:var(--mu);margin-top:4px;"></div>
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">
           <button type="button" class="btn btn-sec" onclick="document.getElementById('modalBaixaSimples').hidden=true">Cancelar</button>
@@ -1216,6 +1221,37 @@
               <span>Saldo final proj.: <b class="${m.saldoProjetado >= 0 ? "val-ok" : "val-red"}">${fmt(m.saldoProjetado)}</b></span>
             </div>
           </div>
+          ${(() => {
+            const camTotV = R(m.camPagasVal + m.camPendVal);
+            const pCam = camTotV > 0 ? Math.min(100, Math.round((m.camPagasVal / camTotV) * 100)) : 0;
+            const pCamAb = camTotV > 0 ? Math.max(0, 100 - pCam) : 0;
+            const pCan = m.cantinaConsumido > 0 ? Math.min(100, Math.round((m.cantinaPago / m.cantinaConsumido) * 100)) : 0;
+            const pCanAb = m.cantinaConsumido > 0 ? Math.max(0, 100 - pCan) : 0;
+            return `
+              <div class="hub-quick-card wn">
+                <div class="hub-quick-hdr"><span>👕 Camisetas (Separado)</span><span>${pCam}% recebido</span></div>
+                <div class="hub-bar-wrap">
+                  <div class="hub-bar-seg" style="width:${pCam}%;background:#ea580c"></div>
+                  <div class="hub-bar-seg" style="width:${pCamAb}%;background:#fed7aa"></div>
+                </div>
+                <div class="hub-bar-leg">
+                  <span><span class="hub-dot" style="background:#ea580c"></span>Recebido: <b>${fmt(m.camPagasVal)}</b></span>
+                  <span><span class="hub-dot" style="background:#fed7aa"></span>Pendente: <b>${fmt(m.camPendVal)}</b></span>
+                </div>
+              </div>
+              <div class="hub-quick-card bl">
+                <div class="hub-quick-hdr"><span>🍔 Cantina (Separado)</span><span>${pCan}% recebido</span></div>
+                <div class="hub-bar-wrap">
+                  <div class="hub-bar-seg" style="width:${pCan}%;background:#0d9488"></div>
+                  <div class="hub-bar-seg" style="width:${pCanAb}%;background:#99f6e4"></div>
+                </div>
+                <div class="hub-bar-leg">
+                  <span><span class="hub-dot" style="background:#0d9488"></span>Recebido: <b>${fmt(m.cantinaPago)}</b></span>
+                  <span><span class="hub-dot" style="background:#99f6e4"></span>A receber: <b>${fmt(m.cantinaAReceber)}</b></span>
+                </div>
+              </div>
+            `;
+          })()}
         `;
       }
 
@@ -1228,6 +1264,7 @@
       const recComp = [
         { nome: "Inscrições (Recebido)", val: m.insPago, cor: "#16a34a" },
         { nome: "Inscrições (Parcelas a Receber)", val: m.insAReceber, cor: "#4ade80" },
+        { nome: "Camisetas (Pagas + Pendentes)", val: R(m.camPagasVal + m.camPendVal), cor: "#ea580c" },
         { nome: "Cantina (Consumo Total)", val: m.cantinaConsumido, cor: "#0d9488" },
         { nome: "Parcerias de Ministérios", val: R(m.extraParcReal + m.extraParcPrev), cor: "#7c3aed" },
         { nome: "Ofertas / Almoços / Orç. IBCT", val: R(m.extraRecReal + m.extraRecPrev), cor: "#2563eb" }
@@ -2909,10 +2946,15 @@
             <div class="val val-warn">${fmt(m.insAReceber)}</div>
             <div class="sub">Total contratado em inscrições: ${fmt(m.insContratado)}</div>
           </div>
+          <div class="kpi sec-wn">
+            <div class="lbl">👕 Camisetas (Recebido)</div>
+            <div class="val" style="color:#ea580c;">${fmt(cam.pagasVal)}</div>
+            <div class="sub">${cam.pagasQtd}/${Math.max(0, cam.totalQtd - cam.cortesiaQtd)} pagas${cam.cortesiaQtd ? ` · ${cam.cortesiaQtd} cort.` : ""} · Pendente: ${fmt(cam.pendVal)} (${cam.pendQtd} un.)</div>
+          </div>
           <div class="kpi sec-bl">
-            <div class="lbl">Camisetas &amp; Cantina (Recebido)</div>
-            <div class="val val-pr">${fmt(R(cam.pagasVal + m.cantinaPago))}</div>
-            <div class="sub">Camisetas: ${fmt(cam.pagasVal)} (${cam.pagasQtd}/${Math.max(0, cam.totalQtd - cam.cortesiaQtd)} pagas${cam.cortesiaQtd ? `, ${cam.cortesiaQtd} cort.` : ""}) · Cantina: ${fmt(m.cantinaPago)} (${fmt(m.cantinaAReceber)} a receber)</div>
+            <div class="lbl">🍔 Cantina (Recebido)</div>
+            <div class="val val-pr">${fmt(m.cantinaPago)}</div>
+            <div class="sub">Consumo: ${fmt(m.cantinaConsumido)} · A receber: ${fmt(m.cantinaAReceber)}</div>
           </div>
           <div class="kpi sec-er">
             <div class="lbl">Saídas / Despesas Pagas</div>
@@ -3162,6 +3204,9 @@
       const sel = document.getElementById("bsParc");
       const valInp = document.getElementById("bsVal");
       const obsInp = document.getElementById("bsObs");
+      if (obsInp) obsInp.dataset.autoOcr = "";
+      if (document.getElementById("bsFile")) document.getElementById("bsFile").value = "";
+      if (document.getElementById("bsOcrSt")) document.getElementById("bsOcrSt").textContent = "";
       if (abertas.length) {
         sel.innerHTML = abertas.map(k => `<option value="${k.sd.toFixed(2)}" data-ref="Parcela ${k.k}/${c.cron.length}">Parcela ${k.k}/${c.cron.length} (venc. ${k.d ? k.d.split("-").reverse().join("/") : "-"}) — ${fmt(k.sd)}</option>`).join("")
           + `<option value="${c.saldo.toFixed(2)}" data-ref="Quitação do saldo">Quitar saldo total — ${fmt(c.saldo)}</option>`
@@ -3210,14 +3255,22 @@
 
       try {
         const pid = "PAG_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+        const isDinBs = /dinheiro/i.test(forma);
+        const flBs = !isDinBs ? document.getElementById("bsFile")?.files?.[0] : null;
+        let anexoBs = null;
+        if (flBs) {
+          try { anexoBs = await lerArquivoNfComoDataUrl(flBs); } catch (err) { return alert(err.message || "Erro ao ler comprovante."); }
+        }
         const dados = {
           fam: famId,
           data: dataIso,
           forma,
           valor: val,
           ref: obs || "Baixa manual (Hub Simples)",
+          ...(/pix/i.test(forma) && obs ? { pagador: obs } : {}),
+          ...(anexoBs ? { anexo: { nome: anexoBs.nome, url: anexoBs.dataUrl, dataUrl: anexoBs.dataUrl } } : {}),
           por: operador || "Tesouraria",
-          comp: "Sim",
+          comp: isDinBs ? "Não" : "Sim",
           ts: Date.now()
         };
         const { error } = await sb.from("pagamentos").upsert({ id: pid, dados, updated_at: new Date().toISOString() });
@@ -3377,10 +3430,11 @@
           </div>
           <div class="field" style="margin:0;" id="csPayCompWrap">
             <label>Anexar comprovante (foto/PDF)</label>
-            <input type="file" id="csPayFile" accept="image/*,application/pdf" style="font-size:11.5px;padding:4px;">
+            <input type="file" id="csPayFile" accept="image/*,application/pdf" style="font-size:11.5px;padding:4px;" onchange="autoExtrairPagadorComprovante(this,'csPayPagador','csPayOcrSt')">
           </div>
         </div>
-        <div id="csPayHint" style="font-size:12px;color:var(--mu);margin:8px 0;"></div>
+        <div id="csPayOcrSt" style="font-size:11.5px;color:var(--mu);margin-top:6px;"></div>
+        <div id="csPayHint" style="font-size:12px;color:var(--mu);margin:6px 0 8px;"></div>
         <div style="display:flex;justify-content:flex-end;gap:8px;">
           <button type="button" class="btn btn-primary" onclick="salvarBaixaCamisetaSimples()">✅ Confirmar Lançamento</button>
         </div>
@@ -3589,6 +3643,147 @@
     window.removerDsNfAnexo = function(idx) {
       dsNfAnexosTemp.splice(idx, 1);
       renderDsNfPreview();
+    };
+
+
+    // === Extração automática do nome do pagador a partir de comprovante PIX (PDF ou Imagem) ===
+    let _pdfJsPromise = null;
+    let _tessPromise = null;
+    function loadScriptOnce(src) {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.async = true;
+        s.onload = resolve;
+        s.onerror = () => reject(new Error("Falha ao carregar leitor: " + src));
+        document.head.appendChild(s);
+      });
+    }
+    async function getPdfJs() {
+      if (window.pdfjsLib) return window.pdfjsLib;
+      if (!_pdfJsPromise) {
+        _pdfJsPromise = loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js").then(() => {
+          if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+          }
+          return window.pdfjsLib;
+        });
+      }
+      return _pdfJsPromise;
+    }
+    async function getTesseract() {
+      if (window.Tesseract) return window.Tesseract;
+      if (!_tessPromise) {
+        _tessPromise = loadScriptOnce("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js").then(() => window.Tesseract);
+      }
+      return _tessPromise;
+    }
+    function limparNomePagadorPix(raw) {
+      let s = String(raw || "").replace(/[\r\n]+/g, " ").trim();
+      s = s.replace(/\s*(?:CPF|CNPJ|Institui[çc][aã]o|Banco|Ag[êe]ncia|Conta|Chave|PIX|Tipo).*$/i, "").trim();
+      s = s.replace(/[\d.*•-]{6,}.*$/, "").trim();
+      s = s.replace(/^[:\-–—\s]+|[:\-–—\s]+$/g, "").trim();
+      if (s.length < 4 || s.length > 65) return "";
+      const up = s.toUpperCase();
+      if (/(IGREJA BATISTA|IBCT|TAGUATINGA|PAGSEGURO|PAGBANK|00\.108\.613|RECEBEDOR|FAVORECIDO|DESTINAT[ÁA]RIO|COMPROVANTE|TRANSFER[ÊE]NCIA|INSTITUI[ÇC][ÃA]O|BANCO\s+DO\s+BRASIL|NUBANK|CAIXA\s+ECON|SANTANDER|BRADESCO|ITA[ÚU]|INTER|PICPAY|MERCADO\s+PAGO)/.test(up)) return "";
+      const palavras = s.split(/\s+/).filter(w => /[A-Za-zÀ-ÿ]{2,}/.test(w));
+      if (palavras.length < 2) return "";
+      return s;
+    }
+    function parsePagadorPixTexto(txt) {
+      const linhas = String(txt || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const isRecebedorHdr = l => /^(?:dados\s+d[eo]\s+(?:recebedor|favorecido|destinat[áa]rio)|recebedor|favorecido|destinat[áa]rio|para)\b/i.test(l);
+      const isPagadorHdr = l => /^(?:dados\s+(?:do\s+pagador|de\s+quem\s+pagou)|quem\s+pagou|pagador|origem|remetente|de)\b/i.test(l);
+
+      // 1) Busca por bloco de Pagador / Origem / Quem pagou / De
+      for (let i = 0; i < linhas.length; i++) {
+        const l = linhas[i];
+        if (isPagadorHdr(l)) {
+          const mSame = l.match(/^(?:dados\s+(?:do\s+pagador|de\s+quem\s+pagou)|quem\s+pagou|pagador|origem|remetente|de)\s*[:\-]\s*(.+)$/i);
+          if (mSame) {
+            const c = limparNomePagadorPix(mSame[1]);
+            if (c) return c;
+          }
+          for (let j = i + 1; j < Math.min(linhas.length, i + 6); j++) {
+            const nxt = linhas[j];
+            if (isRecebedorHdr(nxt)) break;
+            const mNom = nxt.match(/^(?:nome(?:\s+completo|\s+do\s+pagador)?|raz[aã]o\s+social)\s*[:\-]?\s*(.+)$/i);
+            if (mNom) {
+              const c = limparNomePagadorPix(mNom[1]);
+              if (c) return c;
+            }
+            if (!/^(?:cpf|cnpj|institui|banco|ag[êe]ncia|conta|chave|tipo|valor|data)/i.test(nxt)) {
+              const c = limparNomePagadorPix(nxt);
+              if (c) return c;
+            }
+          }
+        }
+      }
+      // 2) Fallback: linhas diretas "Nome do pagador:" ou "Pagador:" em qualquer posição
+      for (const l of linhas) {
+        const m = l.match(/(?:nome\s+do\s+pagador|pagador|quem\s+pagou|remetente)\s*[:\-]\s*(.+)$/i);
+        if (m) {
+          const c = limparNomePagadorPix(m[1]);
+          if (c) return c;
+        }
+      }
+      return "";
+    }
+    async function extrairTextoComprovante(file) {
+      const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+      if (isPdf) {
+        const pdfjs = await getPdfJs();
+        const buf = await file.arrayBuffer();
+        const pdf = await pdfjs.getDocument({ data: buf }).promise;
+        let full = "";
+        const maxP = Math.min(pdf.numPages || 1, 2);
+        for (let p = 1; p <= maxP; p++) {
+          const page = await pdf.getPage(p);
+          const tc = await page.getTextContent();
+          let lastY = null;
+          let line = "";
+          for (const it of tc.items || []) {
+            const y = it.transform ? Math.round(it.transform[5]) : null;
+            if (lastY !== null && y !== null && Math.abs(y - lastY) > 4) {
+              full += line.trim() + "\n";
+              line = "";
+            }
+            line += (it.str || "") + " ";
+            if (it.hasEOL) { full += line.trim() + "\n"; line = ""; }
+            lastY = y;
+          }
+          if (line.trim()) full += line.trim() + "\n";
+        }
+        return full;
+      }
+      if (file.type.startsWith("image/")) {
+        const Tess = await getTesseract();
+        const res = await Tess.recognize(file, "por");
+        return (res && res.data && res.data.text) ? res.data.text : "";
+      }
+      return "";
+    }
+    window.autoExtrairPagadorComprovante = async function(fileInput, targetInputId, statusElId) {
+      const fl = fileInput && fileInput.files && fileInput.files[0];
+      const stEl = document.getElementById(statusElId);
+      const inp = document.getElementById(targetInputId);
+      if (!fl || !inp) return;
+      if (stEl) { stEl.style.color = "var(--mu)"; stEl.textContent = "🔍 Lendo comprovante para identificar o pagador..."; }
+      try {
+        const txt = await extrairTextoComprovante(fl);
+        const nome = parsePagadorPixTexto(txt);
+        if (nome) {
+          if (!inp.value.trim() || inp.dataset.autoOcr === "1") {
+            inp.value = nome;
+            inp.dataset.autoOcr = "1";
+          }
+          if (stEl) { stEl.style.color = "var(--ok)"; stEl.textContent = "✓ Pagador identificado no comprovante: " + nome + " (confira antes de salvar)."; }
+        } else {
+          if (stEl) { stEl.style.color = "var(--warn)"; stEl.textContent = "ℹ️ Nome do pagador não encontrado automaticamente — digite se necessário."; }
+        }
+      } catch (e) {
+        if (stEl) { stEl.style.color = "var(--mu)"; stEl.textContent = "ℹ️ Leitura automática indisponível offline — digite o pagador manualmente."; }
+      }
     };
 
     function lerArquivoNfComoDataUrl(file) {
