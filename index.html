@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v40 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v41 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -330,6 +330,63 @@
     body.modo-simples #kpiGrid { order: 6; margin-top: 4px; }
     body.modo-simples #hubQuickStrip { order: 7; }
 
+    /* Modo Completo: Módulos no Topo (formato Moderação das Inscrições) */
+    body.modo-completo .container { display: flex; flex-direction: column; }
+    body.modo-completo #avisoSql { order: 1; }
+    body.modo-completo #testBanner { order: 2; }
+    body.modo-completo #tabsBar { order: 3; }
+    body.modo-completo.tab-is-dash #kpiGrid { order: 4; }
+    body.modo-completo.tab-is-dash #hubQuickStrip { order: 5; }
+    body.modo-completo.tab-is-dash .tab-content { order: 6; }
+    body.modo-completo:not(.tab-is-dash) .tab-content { order: 4; }
+    body.modo-completo:not(.tab-is-dash) #hubResumoTitulo { order: 5; display: flex; }
+    body.modo-completo:not(.tab-is-dash) #kpiGrid { order: 6; margin-top: 4px; }
+    body.modo-completo:not(.tab-is-dash) #hubQuickStrip { order: 7; }
+
+    .comp-steps-wrap {
+      background: linear-gradient(135deg, #eff6ff 0%, #f0fdfa 100%);
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid var(--pr);
+      border-radius: 14px;
+      padding: 11px 14px 13px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.05);
+    }
+    .comp-steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 9px;
+    }
+    .comp-step-card {
+      padding: 10px 12px;
+      border-left-width: 4px;
+    }
+    .comp-step-card.c-bl { border-left-color: var(--bl); }
+    .comp-step-card.c-ok { border-left-color: var(--ok); }
+    .comp-step-card.c-pr { border-left-color: var(--pr); }
+    .comp-step-card.c-wn { border-left-color: var(--wn); }
+    .comp-step-card.c-ac { border-left-color: var(--ac); }
+    .comp-step-card.active {
+      border-color: var(--pr);
+      background: #eff6ff;
+      box-shadow: 0 4px 12px rgba(30,58,95,0.14);
+    }
+    .comp-step-card.active .ana-step-open {
+      display: inline-block;
+      background: var(--pr);
+    }
+    .comp-step-card .ana-step-num-wrap {
+      font-size: 13.5px;
+    }
+    .comp-step-card .ana-step-desc {
+      font-size: 11.5px;
+      line-height: 1.3;
+    }
+    @media (prefers-color-scheme: dark) {
+      .comp-steps-wrap { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border-color: #334155; }
+      .comp-step-card.active { background: #1e3a5f; border-color: #60a5fa; }
+    }
+
     #hubResumoTitulo {
       display: none;
       align-items: center;
@@ -647,13 +704,75 @@
       </div>
     </div>
 
-    <div class="tabs no-print" id="tabsBar">
-      <button type="button" class="tab active" data-tab="dash">📈 Dashboard Gráfico</button>
-      <button type="button" class="tab" data-tab="dre">📊 Resumo &amp; DRE Contábil</button>
-      <button type="button" class="tab" data-tab="projecao">📅 Projeção Mensal (Parcelas até 6×)</button>
-      <button type="button" class="tab" data-tab="extras">📝 Lançamentos Livres &amp; Parcerias</button>
-      <button type="button" class="tab" data-tab="nfs">🧾 Auditoria de Notas Fiscais</button>
-      <button type="button" class="tab" data-tab="conciliador">🔄 Conciliador PIX</button>
+    <div class="comp-steps-wrap no-print" id="tabsBar">
+      <div class="ana-steps-hdr">
+        <div>
+          <div class="ana-steps-hdr-title">🧭 Módulos Executivos — Hub Completo <span class="ana-steps-hdr-sub">(Escolha a visão financeira ou auditoria)</span></div>
+        </div>
+        <button type="button" class="btn-xs" onclick="document.getElementById('hubResumoTitulo')?.scrollIntoView({behavior:'smooth'})">📊 Ver Resumo &amp; Gráficos ↓</button>
+      </div>
+      <div class="comp-steps-grid">
+        <button type="button" class="tab ana-step-card comp-step-card c-bl active" data-tab="dash">
+          <div>
+            <div class="ana-step-top">
+              <span class="ana-step-num-wrap">📈 Dashboard Gráfico</span>
+              <span class="ana-step-open">Aberto</span>
+            </div>
+            <div class="ana-step-desc">Saúde financeira, ponto de equilíbrio, gráficos e fluxo mensal.</div>
+          </div>
+          <span class="ana-step-stat" id="ctabStatDash">Visão geral ao vivo</span>
+        </button>
+        <button type="button" class="tab ana-step-card comp-step-card c-ok" data-tab="dre">
+          <div>
+            <div class="ana-step-top">
+              <span class="ana-step-num-wrap">📊 Resumo &amp; DRE Contábil</span>
+              <span class="ana-step-open">Aberto</span>
+            </div>
+            <div class="ana-step-desc">Entradas × saídas por conta (Hoje, Futuro e Consolidado).</div>
+          </div>
+          <span class="ana-step-stat" id="ctabStatDre">Carregando DRE...</span>
+        </button>
+        <button type="button" class="tab ana-step-card comp-step-card c-pr" data-tab="projecao">
+          <div>
+            <div class="ana-step-top">
+              <span class="ana-step-num-wrap">📅 Projeção Mensal (6×)</span>
+              <span class="ana-step-open">Aberto</span>
+            </div>
+            <div class="ana-step-desc">Parcelas futuras a vencer mês a mês e saldo acumulado.</div>
+          </div>
+          <span class="ana-step-stat" id="ctabStatProj">Carregando parcelas...</span>
+        </button>
+        <button type="button" class="tab ana-step-card comp-step-card c-ac" data-tab="extras">
+          <div>
+            <div class="ana-step-top">
+              <span class="ana-step-num-wrap">📝 Lançamentos Livres</span>
+              <span class="ana-step-open">Aberto</span>
+            </div>
+            <div class="ana-step-desc">Parcerias de ministérios, ofertas, almoços e despesas avulsas.</div>
+          </div>
+          <span class="ana-step-stat" id="ctabStatExtras">0 lançamento(s)</span>
+        </button>
+        <button type="button" class="tab ana-step-card comp-step-card c-wn" data-tab="nfs">
+          <div>
+            <div class="ana-step-top">
+              <span class="ana-step-num-wrap">🧾 Auditoria de NFs</span>
+              <span class="ana-step-open">Aberto</span>
+            </div>
+            <div class="ana-step-desc">Conferência permanente de Notas Fiscais (CNPJ IBCT).</div>
+          </div>
+          <span class="ana-step-stat" id="ctabStatNfs">Carregando NFs...</span>
+        </button>
+        <button type="button" class="tab ana-step-card comp-step-card c-bl" data-tab="conciliador">
+          <div>
+            <div class="ana-step-top">
+              <span class="ana-step-num-wrap">🔄 Conciliador PIX</span>
+              <span class="ana-step-open">Aberto</span>
+            </div>
+            <div class="ana-step-desc">Importar extrato PagSeguro (.CSV/.OFX) com trava por E2E.</div>
+          </div>
+          <span class="ana-step-stat" id="ctabStatConc">Pronto para conciliar</span>
+        </button>
+      </div>
     </div>
 
     <div id="tab-dash" class="tab-content"></div>
@@ -667,7 +786,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v40 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v40</strong> (14/12/2026 · <code>hub-financeiro-retiro-2027-v40-2026-12-14</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v41 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v41</strong> (14/12/2026 · <code>hub-financeiro-retiro-2027-v41-2026-12-14</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a> · Leitura: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita: <code>retiro_financeiro_extras</code></div>
     <div class="eco-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;width:100%"><b>🔗 Sistemas IBCT:</b> <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span aria-hidden="true">·</span><a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span aria-hidden="true">·</span><a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span aria-hidden="true">·</span><a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span aria-hidden="true">·</span><a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a></div>
   </footer>
@@ -1577,6 +1696,22 @@
       const nfOk = m.nfsLista.filter(n => n.nfOk && !n.enviadaTesouraria).length;
       const nfPend = m.nfsLista.filter(n => !n.nfOk).length;
       const tesWa = (dbData.configMap["tesouraria"] || {}).wa || "";
+
+      const ctDash = document.getElementById("ctabStatDash");
+      if (ctDash) ctDash.textContent = `Cobertura: ${cobAtual}% · ${m.saldoProjetado >= 0 ? "Superávit" : "Déficit"}`;
+      const ctDre = document.getElementById("ctabStatDre");
+      if (ctDre) ctDre.textContent = `Caixa: ${fmt(m.saldoCaixa)}`;
+      const ctProj = document.getElementById("ctabStatProj");
+      if (ctProj) ctProj.textContent = `A receber: ${fmt(m.insAReceber)}`;
+      const ctExtras = document.getElementById("ctabStatExtras");
+      if (ctExtras) ctExtras.textContent = `${dbData.extras.length} lançamento(s)`;
+      const ctNfs = document.getElementById("ctabStatNfs");
+      if (ctNfs) ctNfs.textContent = nfPend > 0 ? `⏳ ${nfPend} pendente(s) de ${nfTot}` : `✅ ${nfTot}/${nfTot} NFs OK`;
+      const ctConc = document.getElementById("ctabStatConc");
+      if (ctConc) {
+        const nC = (typeof concState !== "undefined" && Array.isArray(concState.items)) ? concState.items.length : 0;
+        ctConc.textContent = nC > 0 ? `📄 ${nC} linha(s) carregadas` : "Pronto para conciliar";
+      }
 
       document.getElementById("tab-dash").innerHTML = `
         <div class="dash-grid">
@@ -3289,6 +3424,8 @@
       });
 
       document.body.classList.toggle("modo-simples", isSimples);
+      document.body.classList.toggle("modo-completo", !isSimples);
+      document.body.classList.toggle("tab-is-dash", !isSimples && activeTab === "dash");
       const tSimp = document.getElementById("tabsBarSimples");
       const tComp = document.getElementById("tabsBar");
       if (tSimp) {
@@ -3297,7 +3434,7 @@
       }
       if (tComp) {
         tComp.hidden = isSimples;
-        tComp.style.display = isSimples ? "none" : "flex";
+        tComp.style.display = isSimples ? "none" : "block";
       }
 
       if (isSimples) {
@@ -4670,9 +4807,7 @@
       const btn = e.target.closest(".tab");
       if (!btn) return;
       activeTab = btn.dataset.tab;
-      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t === btn));
-      document.querySelectorAll(".tab-content").forEach(c => { c.hidden = (c.id !== "tab-" + activeTab); });
-      if (activeTab === "conciliador") renderConciliador();
+      aplicarModoHub();
     });
 
     // Modal Extra
