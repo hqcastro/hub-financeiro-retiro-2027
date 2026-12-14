@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v39 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v40 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -164,18 +164,39 @@
     }
     .conc-kpis {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px;
       margin-bottom: 12px;
     }
     .conc-kpi {
+      background: var(--sf);
+      border: 1px solid var(--bd);
+      border-left: 4px solid var(--pr);
+      border-radius: 12px;
+      padding: 11px 13px;
+      box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+    }
+    .conc-kpi.ck-bl { border-left-color: #2563eb; }
+    .conc-kpi.ck-ok { border-left-color: #16a34a; }
+    .conc-kpi.ck-wn { border-left-color: #d97706; }
+    .conc-kpi.ck-dup { border-left-color: #1d4ed8; }
+    .conc-kpi.ck-mu { border-left-color: #64748b; }
+    .conc-kpi .lbl { font-size: 11px; color: var(--mu); font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
+    .conc-kpi .val { font-size: 20px; font-weight: 800; margin-top: 3px; line-height: 1.2; }
+    .conc-kpi .sub { font-size: 11.5px; color: var(--mu); margin-top: 3px; font-weight: 600; }
+    .conc-action-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      padding: 12px 14px;
       background: var(--sf2);
       border: 1px solid var(--bd);
+      border-left: 4px solid var(--ok);
       border-radius: 10px;
-      padding: 10px 12px;
     }
-    .conc-kpi .lbl { font-size: 11px; color: var(--mu); font-weight: 700; text-transform: uppercase; }
-    .conc-kpi .val { font-size: 18px; font-weight: 800; margin-top: 2px; }
     .conc-badge {
       display: inline-block;
       padding: 2px 8px;
@@ -646,7 +667,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v39 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v39</strong> (14/12/2026 · <code>hub-financeiro-retiro-2027-v39-2026-12-14</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v40 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v40</strong> (14/12/2026 · <code>hub-financeiro-retiro-2027-v40-2026-12-14</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a> · Leitura: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita: <code>retiro_financeiro_extras</code></div>
     <div class="eco-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;width:100%"><b>🔗 Sistemas IBCT:</b> <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span aria-hidden="true">·</span><a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span aria-hidden="true">·</span><a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span aria-hidden="true">·</span><a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span aria-hidden="true">·</span><a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a></div>
   </footer>
@@ -2807,9 +2828,14 @@
           </table>
         </div>
 
-        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px;">
-          <button type="button" class="btn-xs" style="background:#0284c7;color:#fff;padding:8px 14px;font-size:13px;" onclick="executarConciliacao(true)">🧪 Simular Baixa (${qtdMarcados} marcada(s) — Teste Seguro)</button>
-          <button type="button" class="btn-xs" style="background:#15803d;color:#fff;padding:8px 14px;font-size:13px;" onclick="executarConciliacao(false)">✅ Salvar Banco de Dados (${qtdMarcados})</button>
+        <div class="conc-action-bar">
+          <div style="font-size:12.5px;color:var(--tx);">
+            <strong>${qtdMarcados}</strong> entrada(s) marcada(s) para conciliação · Total marcado: <strong style="color:var(--ok);">${fmt(R(concState.items.filter(x => x.checked && x.status !== "dup").reduce((a,x)=>a+x.val,0)))}</strong>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn" style="background:#0284c7;color:#fff;border-color:#0284c7;" onclick="executarConciliacao(true)">🧪 Simular Baixa (${qtdMarcados})</button>
+            <button type="button" class="btn" style="background:#15803d;color:#fff;border-color:#15803d;" onclick="executarConciliacao(false)">✅ Salvar Banco de Dados (${qtdMarcados})</button>
+          </div>
         </div>
 
         ${concState.simResult ? `
@@ -2953,10 +2979,26 @@
 
       const opts = montarOpcoesDestino();
       const totEntradas = R(concState.items.reduce((a, x) => a + x.val, 0));
-      const qtdExata = concState.items.filter(x => x.status === "exata").length;
-      const qtdRevisar = concState.items.filter(x => x.status === "revisar").length;
-      const qtdDup = concState.items.filter(x => x.status === "dup").length;
-      const qtdFora = concState.items.filter(x => x.status === "fora").length;
+      const exatasArr = concState.items.filter(x => x.status === "exata");
+      const revisarArr = concState.items.filter(x => x.status === "revisar");
+      const dupArr = concState.items.filter(x => x.status === "dup");
+      const foraArr = concState.items.filter(x => x.status === "fora");
+
+      const qtdExata = exatasArr.length;
+      const qtdRevisar = revisarArr.length;
+      const qtdDup = dupArr.length;
+      const qtdFora = foraArr.length;
+
+      const valExata = R(exatasArr.reduce((a, x) => a + x.val, 0));
+      const valRevisar = R(revisarArr.reduce((a, x) => a + x.val, 0));
+      const valDup = R(dupArr.reduce((a, x) => a + x.val, 0));
+      const valFora = R(foraArr.reduce((a, x) => a + x.val, 0));
+
+      const totQtd = Math.max(1, concState.items.length);
+      const pEx = Math.round((qtdExata / totQtd) * 100);
+      const pRv = Math.round((qtdRevisar / totQtd) * 100);
+      const pDp = Math.round((qtdDup / totQtd) * 100);
+      const pFr = Math.max(0, 100 - pEx - pRv - pDp);
 
       const logs = Object.entries(dbData.configMap)
         .filter(([k, v]) => k.startsWith("hub-conc-log-") && v)
@@ -2964,39 +3006,46 @@
         .sort((a, b) => (b.ts || 0) - (a.ts || 0));
 
       const colOptHtml = (selVal) => `<option value="-1">(não usar)</option>` + concState.headers.map((h, i) => `<option value="${i}" ${selVal===i?"selected":""}>${esc(h)}</option>`).join("");
+      const pillConc = (k, lbl) => `<button type="button" class="s-pill ${concState.filter === k ? "active" : ""}" onclick="setConcFilter('${k}')">${lbl}</button>`;
 
       container.innerHTML = `
-        <div class="panel">
+        <div class="panel sec-bl" style="margin-bottom:12px;">
           <h2>
             <span>🔄 Conciliador de Extrato PIX em Lote (PagSeguro)</span>
             <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span style="font-size:12px;font-weight:500;color:var(--mu);">Opcional — a checagem manual continua 100% mantida</span>
-              <button type="button" class="btn-xs" style="background:#eff6ff;border-color:#93c5fd;color:#1e3a8a;padding:5px 10px;font-size:12px;" onclick="document.getElementById('modalRoteiroPix').hidden=false">📖 Roteiro de Conciliação PIX</button>
+              <span style="font-size:12px;font-weight:500;color:var(--mu);">Checagem manual 100% mantida</span>
+              <button type="button" class="btn btn-sec" style="padding:5px 11px;font-size:12px;" onclick="document.getElementById('modalRoteiroPix').hidden=false">📖 Roteiro de Conciliação PIX</button>
             </span>
           </h2>
-          <div class="conc-drop">
+          <div style="font-size:12.5px;color:var(--mu);line-height:1.45;">
+            Classificação automática por centavos (<code>,99</code> Inscrições · <code>,98</code> Cantina · <code>,97</code> Camisetas R$ ${opts.precoCam}), código <code>RET27</code>, identificação inteligente sem centavos e trava por <code>E2E</code> contra duplicidade.
+          </div>
+        </div>
+
+        <div class="panel sec-ac" style="margin-bottom:12px;">
+          <div class="conc-drop" style="margin-bottom:${concState.errorMsg || concState.headers.length ? "10px" : "0"};">
             <div>
-              <strong>Importar extrato do PagSeguro / Banco (.CSV ou .OFX)</strong>
+              <strong>📂 Passo 1 · Importar Extrato do PagSeguro / Banco (.CSV ou .OFX)</strong>
               <div style="font-size:12px;color:var(--mu);margin-top:3px;">
-                Classificação automática por centavos (<code>,99</code> Inscrições · <code>,98</code> Cantina · <code>,97</code> Camisetas R$ ${opts.precoCam}), código <code>RET27</code>, pesca de irmãos sem centavos e trava por <code>E2E</code>.
+                Selecione o arquivo exportado do PagSeguro para classificar todas as entradas em segundos.
               </div>
-              ${concState.fileName ? `<div style="font-size:12px;margin-top:4px;">📄 Arquivo carregado: <strong>${esc(concState.fileName)}</strong> (${concState.format}) · ${concState.ignoredDebits} saída(s)/taxa(s) ignorada(s)</div>` : ""}
+              ${concState.fileName ? `<div style="font-size:12px;margin-top:5px;color:var(--pr);">📄 Arquivo carregado: <strong>${esc(concState.fileName)}</strong> (${concState.format}) · ${concState.ignoredDebits} saída(s)/taxa(s) ignorada(s)</div>` : ""}
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-              <label class="btn" style="cursor:pointer;background:var(--ac);color:#fff;padding:7px 12px;border-radius:8px;font-size:12.5px;font-weight:700;">
+              <label class="btn btn-primary" style="cursor:pointer;">
                 📂 Escolher Planilha (.CSV / .OFX)
                 <input type="file" accept=".csv,.txt,.ofx,.tsv" style="display:none;" onchange="onConcFileChange(this)">
               </label>
-              <button type="button" class="btn-xs" onclick="carregarExemploExtrato()">🧪 Carregar Extrato de Exemplo</button>
+              <button type="button" class="btn btn-sec" onclick="carregarExemploExtrato()">🧪 Carregar Exemplo</button>
             </div>
           </div>
 
-          ${concState.errorMsg ? `<div style="margin-bottom:12px;padding:10px 12px;border-radius:8px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:12.5px;font-weight:600;">⚠️ ${esc(concState.errorMsg)}</div>` : ""}
+          ${concState.errorMsg ? `<div style="margin-bottom:10px;padding:10px 12px;border-radius:8px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:12.5px;font-weight:600;">⚠️ ${esc(concState.errorMsg)}</div>` : ""}
 
           ${concState.headers.length ? `
-            <details style="margin-bottom:12px;">
+            <details>
               <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--ac);">⚙ Conferir / Ajustar Colunas da Planilha (${concState.headers.length} colunas detectadas)</summary>
-              <div class="conc-map-grid" style="margin-top:8px;">
+              <div class="conc-map-grid" style="margin-top:8px;margin-bottom:0;">
                 <label>Data <select onchange="setConcColMap('data', this.value)">${colOptHtml(concState.colMap.data)}</select></label>
                 <label>Valor <select onchange="setConcColMap('valor', this.value)">${colOptHtml(concState.colMap.valor)}</select></label>
                 <label>Pagador <select onchange="setConcColMap('pagador', this.value)">${colOptHtml(concState.colMap.pagador)}</select></label>
@@ -3005,35 +3054,78 @@
                 <label>Tipo (Crédito/Débito) <select onchange="setConcColMap('tipo', this.value)">${colOptHtml(concState.colMap.tipo)}</select></label>
               </div>
             </details>
+          ` : `<div style="padding:10px 12px;margin-top:10px;border-radius:8px;background:var(--sf2);border:1px dashed var(--bd);text-align:center;color:var(--mu);font-size:12.5px;">Selecione a planilha <strong>.CSV</strong> ou <strong>.OFX</strong> do PagSeguro acima — ou clique em <strong>🧪 Carregar Exemplo</strong> para testar.</div>`}
+        </div>
 
-            <div class="conc-kpis">
-              <div class="conc-kpi"><div class="lbl">Entradas PIX</div><div class="val">${concState.items.length} <span style="font-size:13px;font-weight:600;color:var(--mu);">(${fmt(totEntradas)})</span></div></div>
-              <div class="conc-kpi"><div class="lbl">🟢 Exatas</div><div class="val val-ok">${qtdExata}</div></div>
-              <div class="conc-kpi"><div class="lbl">🟡 Revisar</div><div class="val" style="color:#b45309;">${qtdRevisar}</div></div>
-              <div class="conc-kpi"><div class="lbl">🔵 Já Conciliadas</div><div class="val" style="color:#1d4ed8;">${qtdDup}</div></div>
-              <div class="conc-kpi"><div class="lbl">⚪ Fora do Retiro</div><div class="val" style="color:var(--mu);">${qtdFora}</div></div>
+        ${concState.headers.length ? `
+          <div class="conc-kpis">
+            <div class="conc-kpi ck-bl">
+              <div class="lbl">Total de Entradas</div>
+              <div class="val" style="color:var(--pr);">${concState.items.length}</div>
+              <div class="sub">${fmt(totEntradas)} no extrato</div>
             </div>
+            <div class="conc-kpi ck-ok">
+              <div class="lbl">🟢 Exatas (Prontas)</div>
+              <div class="val val-ok">${qtdExata}</div>
+              <div class="sub">${fmt(valExata)} (${pEx}%)</div>
+            </div>
+            <div class="conc-kpi ck-wn">
+              <div class="lbl">🟡 Revisar</div>
+              <div class="val val-warn">${qtdRevisar}</div>
+              <div class="sub">${fmt(valRevisar)} (${pRv}%)</div>
+            </div>
+            <div class="conc-kpi ck-dup">
+              <div class="lbl">🔵 Já Conciliadas</div>
+              <div class="val" style="color:#1d4ed8;">${qtdDup}</div>
+              <div class="sub">${fmt(valDup)} (${pDp}%)</div>
+            </div>
+            <div class="conc-kpi ck-mu">
+              <div class="lbl">⚪ Fora do Retiro</div>
+              <div class="val" style="color:var(--mu);">${qtdFora}</div>
+              <div class="sub">${fmt(valFora)} (${pFr}%)</div>
+            </div>
+          </div>
 
-            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px;">
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button type="button" class="btn-xs" style="${concState.filter==="todos"?"background:var(--ac);color:#fff;":""}" onclick="setConcFilter('todos')">Todas (${concState.items.length})</button>
-                <button type="button" class="btn-xs" style="${concState.filter==="retiro"?"background:var(--ac);color:#fff;":""}" onclick="setConcFilter('retiro')">🎯 Apenas Retiro (${concState.items.filter(x=>x.status!=="fora").length})</button>
-                <button type="button" class="btn-xs" style="${concState.filter==="exata"?"background:#15803d;color:#fff;":""}" onclick="setConcFilter('exata')">🟢 Exatas (${qtdExata})</button>
-                <button type="button" class="btn-xs" style="${concState.filter==="revisar"?"background:#b45309;color:#fff;":""}" onclick="setConcFilter('revisar')">🟡 Revisar (${qtdRevisar})</button>
-                <button type="button" class="btn-xs" style="${concState.filter==="dup"?"background:#1d4ed8;color:#fff;":""}" onclick="setConcFilter('dup')">🔵 Já Conciliadas (${qtdDup})</button>
-                <button type="button" class="btn-xs" style="${concState.filter==="fora"?"background:#475569;color:#fff;":""}" onclick="setConcFilter('fora')">⚪ Fora (${qtdFora})</button>
+          <div class="hub-quick-card ${qtdRevisar ? "wn" : "ok"}" style="margin-bottom:12px;">
+            <div class="hub-quick-hdr">
+              <span>📊 Classificação Visual do Extrato PIX</span>
+              <span>${qtdExata + qtdRevisar} entrada(s) do Retiro identificadas</span>
+            </div>
+            <div class="hub-bar-wrap">
+              <div class="hub-bar-seg" style="width:${pEx}%;background:#16a34a" title="Exatas: ${qtdExata}"></div>
+              <div class="hub-bar-seg" style="width:${pRv}%;background:#f59e0b" title="Revisar: ${qtdRevisar}"></div>
+              <div class="hub-bar-seg" style="width:${pDp}%;background:#2563eb" title="Já Conciliadas: ${qtdDup}"></div>
+              <div class="hub-bar-seg" style="width:${pFr}%;background:#cbd5e1" title="Fora do Retiro: ${qtdFora}"></div>
+            </div>
+            <div class="hub-bar-leg">
+              <span><span class="hub-dot" style="background:#16a34a"></span>Exatas: <b>${qtdExata}</b></span>
+              <span><span class="hub-dot" style="background:#f59e0b"></span>Revisar: <b>${qtdRevisar}</b></span>
+              <span><span class="hub-dot" style="background:#2563eb"></span>Já Conciliadas: <b>${qtdDup}</b></span>
+              <span><span class="hub-dot" style="background:#cbd5e1"></span>Fora do Retiro: <b>${qtdFora}</b></span>
+            </div>
+          </div>
+
+          <div class="panel ${qtdRevisar ? "sec-wn" : "sec-ok"}" style="margin-bottom:12px;">
+            <div class="simples-toolbar" style="margin-bottom:10px;">
+              <div class="simples-filters">
+                ${pillConc("todos", "Todas (" + concState.items.length + ")")}
+                ${pillConc("retiro", "🎯 Apenas Retiro (" + concState.items.filter(x=>x.status!=="fora").length + ")")}
+                ${pillConc("exata", "🟢 Exatas (" + qtdExata + ")")}
+                ${pillConc("revisar", "🟡 Revisar (" + qtdRevisar + ")")}
+                ${pillConc("dup", "🔵 Já Conciliadas (" + qtdDup + ")")}
+                ${pillConc("fora", "⚪ Fora (" + qtdFora + ")")}
               </div>
-              <input id="concSearchInput" type="search" placeholder="🔍 Busca global: nome, valor (ex: 565), data..." value="${esc(concState.search)}" oninput="onConcSearchInput(this.value)" style="padding:6px 10px;border-radius:8px;border:1px solid var(--bd);font-size:12.5px;min-width:260px;">
+              <input id="concSearchInput" type="search" placeholder="🔍 Busca global: nome, valor (ex: 565), data..." value="${esc(concState.search)}" oninput="onConcSearchInput(this.value)" style="padding:7px 11px;border-radius:8px;border:1px solid var(--bd);font-size:12.5px;min-width:260px;">
             </div>
 
             <div id="concTableWrap">${renderConcTabelaAndFooter(opts)}</div>
-          ` : '<div style="padding:18px;text-align:center;color:var(--mu);font-size:13px;">Selecione a planilha <strong>.CSV</strong> ou <strong>.OFX</strong> do PagSeguro acima — ou clique em <strong>Carregar Extrato de Exemplo</strong> para testar.</div>'}
-        </div>
+          </div>
+        ` : ""}
 
-        <div class="panel" style="margin-top:14px;">
+        <div class="panel sec-pr" style="margin-top:12px;">
           <h2>
             <span>📅 Histórico de Importações Semanais</span>
-            <span style="font-size:12px;font-weight:500;color:var(--mu);">${logs.length} lote(s) salvo(s) no Banco de Dados</span>
+            <span style="font-size:12px;font-weight:600;color:var(--mu);">${logs.length} lote(s) salvo(s) no Banco de Dados</span>
           </h2>
           ${logs.length ? `
             <div style="overflow-x:auto;">
@@ -3045,7 +3137,7 @@
                     <th>Arquivo</th>
                     <th>Período das Baixas</th>
                     <th>Resumo</th>
-                    <th>Total Conciliado</th>
+                    <th class="num">Total Conciliado</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -3056,7 +3148,7 @@
                       <td style="font-size:12px;">${esc(l.arquivo || "—")}</td>
                       <td style="font-size:12px;">${l.periodoIni ? `${esc(l.periodoIni)} a ${esc(l.periodoFim || l.periodoIni)}` : "—"}</td>
                       <td style="font-size:12px;">${l.totalQtd || 0} baixa(s) (Ins: ${l.qtdIns||0} · Can: ${l.qtdCan||0} · Cam: ${l.qtdCam||0} · Ext: ${l.qtdExt||0})</td>
-                      <td><strong>${fmt(l.totalVal || 0)}</strong></td>
+                      <td class="num"><strong style="color:var(--ok);">${fmt(l.totalVal || 0)}</strong></td>
                     </tr>
                   `).join("")}
                 </tbody>
