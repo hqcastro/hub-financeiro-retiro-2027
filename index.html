@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v33 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v34 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -375,7 +375,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v33 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v33</strong> (14/12/2026 · <code>hub-financeiro-retiro-2027-v33-2026-12-14</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v34 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v34</strong> (14/12/2026 · <code>hub-financeiro-retiro-2027-v34-2026-12-14</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a> · Leitura: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita: <code>retiro_financeiro_extras</code></div>
     <div class="eco-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;width:100%"><b>🔗 Sistemas IBCT:</b> <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span aria-hidden="true">·</span><a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span aria-hidden="true">·</span><a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span aria-hidden="true">·</span><a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span aria-hidden="true">·</span><a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a></div>
   </footer>
@@ -448,16 +448,17 @@
     </div>
   </div>
 
-  <!-- Modal Camisetas Pendentes Simples -->
+  <!-- Modal Camisetas — Quitação, Amortização & Comprovantes -->
   <div id="modalCamisetasSimples" class="modal-bg" hidden onclick="if(event.target===this)this.hidden=true">
-    <div class="modal" style="max-width:700px;max-height:90vh;overflow-y:auto;">
+    <div class="modal" style="max-width:860px;max-height:90vh;overflow-y:auto;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
-        <h2 style="margin:0;">👕 Camisetas Pendentes de Pagamento</h2>
+        <div>
+          <h2 style="margin:0;">👕 Camisetas — Quitação, Amortização &amp; Comprovantes</h2>
+          <div style="font-size:12px;color:var(--mu);margin-top:2px;">Aceita <strong>PIX à Vista</strong> (final ,97), <strong>PIX Parcelado (2×)</strong>, <strong>Cartão</strong> ou <strong>Dinheiro</strong>, com amortização parcial e anexo de comprovante.</div>
+        </div>
         <button type="button" class="btn-xs" onclick="document.getElementById('modalCamisetasSimples').hidden=true">✕ Fechar</button>
       </div>
-      <div style="font-size:12.5px;color:var(--mu);margin-bottom:10px;">
-        Quando receber o valor da camiseta em <strong>Dinheiro</strong> ou na <strong>Maquininha</strong>, escolha a forma e clique em <strong>Marcar Paga</strong>.
-      </div>
+      <div id="csPayBox" hidden style="margin-bottom:12px;background:#f8fafc;border:1px solid var(--bd);border-left:4px solid #0d9488;border-radius:10px;padding:12px 14px;"></div>
       <div id="csConteudo"></div>
     </div>
   </div>
@@ -1897,9 +1898,10 @@
             const cn = normConc(c.nome);
             return cn && cn.length >= 4 && (cn === pagNorm || cn.includes(pagNorm) || pagNorm.includes(cn));
           }) : [];
+          const halfCam = R(opts.precoCam / 2);
           const camMatch = opts.camisetasPend.find(c => {
             const cn = normConc(c.nome + " " + c.resp);
-            return pagNorm && pagNorm.length >= 4 && cn.includes(pagNorm) && Math.abs(val - opts.precoCam) <= 1.05;
+            return pagNorm && pagNorm.length >= 4 && cn.includes(pagNorm) && (Math.abs(val - opts.precoCam) <= 1.05 || Math.abs(val - halfCam) <= 1.05);
           });
           const famValUnico = opts.inscricoes.filter(i => i.saldo > 0.01 && (
             Math.abs(val - i.proxVal) <= 0.05 || Math.abs(val - i.saldo) <= 0.05
@@ -1912,7 +1914,7 @@
           } else if (canNome.length === 1) {
             modulo = "can";
             semCentavosMatch = true;
-          } else if (camMatch || Math.abs(val - opts.precoCam) <= 0.01) {
+          } else if (camMatch || Math.abs(val - opts.precoCam) <= 0.01 || Math.abs(val - halfCam) <= 0.01) {
             modulo = "cam";
             semCentavosMatch = true;
           } else if (famValUnico.length === 1 || ehValorTipico) {
@@ -2295,18 +2297,32 @@
           if (error) throw error;
         }
 
+        const precoCamConc = Number((dbData.configMap["camisetas"] || {}).preco || 35);
         for (const it of resumo.cam) {
           const [, famId, idxStr] = it.targetKey.split(":");
           const famObj = dbData.familias.find(f => f.id === famId);
           if (famObj && famObj.dados && Array.isArray(famObj.dados.membros)) {
             const m = famObj.dados.membros[parseInt(idxStr, 10)];
             if (m) {
-              m.cpg = "P";
+              const liq = Math.max(0.01, R(it.val - (it.abate || 0)));
+              if (!Array.isArray(m.cpgPagos)) m.cpgPagos = [];
+              m.cpgPagos.push({
+                valor: liq,
+                centId: it.abate || 0,
+                forma: liq < precoCamConc - 0.01 ? "PIX Parcelado (2×)" : "PIX à Vista",
+                data: it.dataIso || "",
+                pagador: it.pagador || "",
+                e2e: it.e2e || "",
+                por: operador || "Tesouraria",
+                ts: Date.now()
+              });
+              const totPago = R(m.cpgPagos.reduce((a, p) => a + (Number(p.valor) || 0), 0));
+              m.cpgValor = totPago;
+              m.cpg = totPago >= precoCamConc - 0.01 ? "P" : "";
               m.cpgE2e = it.e2e;
-              m.cpgForma = "PIX";
+              m.cpgForma = m.cpgPagos[m.cpgPagos.length - 1].forma;
               m.cpgData = it.dataIso || "";
-              m.cpgValor = it.val;
-              if (it.abate > 0) m.cpgCentId = it.abate;
+              if (it.abate > 0) m.cpgCentId = R((Number(m.cpgCentId) || 0) + it.abate);
               const { error } = await sb.from("familias").upsert({ id: famObj.id, dados: famObj.dados, updated_at: new Date().toISOString() });
               if (error) throw error;
             }
@@ -2749,11 +2765,21 @@
         ((d.membros) || []).forEach((m, idx) => {
           if (m && m.cam === "S" && !m.excluido) {
             totalQtd++;
-            const st = m.cpg === "P" ? "P" : (m.cpg === "C" ? "C" : "Pend");
-            const valUnit = (st === "P" && Number(m.cpgValor) > 0) ? Number(m.cpgValor) : preco;
-            if (st === "P") { pagasQtd++; pagasVal = R(pagasVal + valUnit); }
-            else if (st === "C") { cortesiaQtd++; }
-            else { pendQtd++; pendVal = R(pendVal + preco); }
+            const pagosArr = Array.isArray(m.cpgPagos) ? m.cpgPagos : [];
+            const pagoArrSum = R(pagosArr.reduce((a, p) => a + (Number(p.valor) || 0), 0));
+            const isCort = m.cpg === "C";
+            const pagoAcum = isCort ? 0 : (pagosArr.length > 0 ? pagoArrSum : (m.cpg === "P" ? (Number(m.cpgValor) > 0 ? Number(m.cpgValor) : preco) : R(Number(m.cpgValor) || 0)));
+            const isQuit = !isCort && (m.cpg === "P" || (preco > 0 && pagoAcum >= preco - 0.01));
+            const saldo = isCort ? 0 : (isQuit ? 0 : Math.max(0, R(preco - pagoAcum)));
+            const st = isCort ? "C" : (isQuit ? "P" : (pagoAcum > 0.004 ? "Parcial" : "Pend"));
+            if (isCort) { cortesiaQtd++; }
+            else if (isQuit) { pagasQtd++; pagasVal = R(pagasVal + pagoAcum); }
+            else {
+              pendQtd++;
+              if (pagoAcum > 0) pagasVal = R(pagasVal + pagoAcum);
+              pendVal = R(pendVal + saldo);
+            }
+            const anexoLast = m.cpgAnexo || (pagosArr.slice().reverse().find(p => p && p.anexo && p.anexo.dataUrl)?.anexo || null);
             lista.push({
               famId: f.id,
               idx,
@@ -2762,9 +2788,14 @@
               tipo: m.ctp || "-",
               tam: m.ctm || "-",
               status: st,
-              forma: m.cpgForma || (m.cpgE2e ? "PIX" : (d.camForma || "PIX")),
+              forma: m.cpgForma || (m.cpgE2e ? "PIX" : (d.camForma || "PIX à Vista")),
+              camFormaPlan: d.camForma || "PIX à Vista",
               data: m.cpgData || "",
-              valor: st === "C" ? 0 : valUnit
+              valor: isCort ? 0 : (pagoAcum > 0 ? pagoAcum : preco),
+              pago: pagoAcum,
+              saldo,
+              pagosArr,
+              anexo: anexoLast
             });
           }
         });
@@ -2791,9 +2822,15 @@
           addCanal(dados.forma || (dados.e2e ? "PIX" : "Dinheiro"), Number(dados.valor || 0) + Number(dados.centId || 0));
         }
       });
-      // Camisetas pagas
+      // Camisetas pagas (ou amortizadas parcialmente)
       const cam = calcCamisetasResumo();
-      cam.lista.filter(c => c.status === "P").forEach(c => addCanal(c.forma, c.valor));
+      cam.lista.forEach(c => {
+        if (c.pagosArr && c.pagosArr.length > 0) {
+          c.pagosArr.forEach(p => addCanal(p.forma || c.forma, R((Number(p.valor) || 0) + (Number(p.centId) || 0))));
+        } else if (c.status === "P" || c.pago > 0) {
+          addCanal(c.forma, c.pago || c.valor);
+        }
+      });
       // Extras receitas realizadas
       dbData.extras.filter(e => e.tipo === "receita" && e.status === "realizado").forEach(e => addCanal(e.forma || "PIX", e.valor));
       return canais;
@@ -2989,7 +3026,7 @@
           <div>
             <strong>📊 Sua Planilha de Conferência (Excel):</strong> baixe toda semana com um clique para guardar na pasta do seu computador e conferir com o extrato do PagSeguro.
           </div>
-          <button type="button" class="btn btn-excel" onclick="exportarExcelSimples()">📊 Baixar Planilha Excel (.xlsx)</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-primary" onclick="abrirCamisetasSimples()">👕 Camisetas (${cam.pendQtd} pend.)</button><button type="button" class="btn btn-excel" onclick="exportarExcelSimples()">📊 Baixar Planilha Excel (.xlsx)</button></div>
         </div>
 
         <div class="simples-grid2">
@@ -3224,46 +3261,268 @@
       }
     };
 
-    window.abrirCamisetasSimples = function() {
-      const cam = calcCamisetasResumo();
-      const pend = cam.lista.filter(c => c.status === "Pend");
-      const el = document.getElementById("csConteudo");
-      if (!pend.length) {
-        el.innerHTML = `<div class="simples-banner">Nenhuma camiseta pendente de pagamento no momento! (${cam.pagasQtd} paga(s) de ${cam.totalQtd}).</div>`;
-      } else {
-        el.innerHTML = `<table><thead><tr><th>Participante</th><th>Responsável</th><th>Tam.</th><th class="num">Valor</th><th>Forma</th><th></th></tr></thead><tbody>
-          ${pend.map((c, i) => `<tr>
-            <td><strong>${esc(c.nome)}</strong></td>
-            <td>${esc(c.resp)} (${esc(c.famId)})</td>
-            <td>${esc(c.tipo)} ${esc(c.tam)}</td>
-            <td class="num">${fmt(c.valor)}</td>
-            <td><select id="csFm_${i}" style="font-size:12px;padding:4px;"><option value="Dinheiro">Dinheiro</option><option value="Cartão de Crédito">Cartão</option><option value="PIX à Vista">PIX</option></select></td>
-            <td><button type="button" class="btn-xs" style="background:#16a34a;color:#fff;border-color:#16a34a;font-weight:700;" onclick="marcarCamisetaPagaSimples('${esc(c.famId)}', ${c.idx}, 'csFm_${i}')">✅ Marcar Paga</button></td>
-          </tr>`).join("")}
-        </tbody></table>`;
-      }
-      document.getElementById("modalCamisetasSimples").hidden = false;
+    let csFiltro = "pend";
+    let csQuery = "";
+    let csSel = null; // { famId, idx }
+
+    window.setCsFiltro = function(f) {
+      csFiltro = f;
+      abrirCamisetasSimples();
+    };
+    window.setCsQuery = function(q) {
+      csQuery = q || "";
+      abrirCamisetasSimples();
+    };
+    window.fecharCsPayBox = function() {
+      csSel = null;
+      const box = document.getElementById("csPayBox");
+      if (box) { box.hidden = true; box.innerHTML = ""; }
     };
 
-    window.marcarCamisetaPagaSimples = async function(famId, idx, selId) {
+    function camCentavosId() {
+      const tsrCfg = dbData.configMap["tesouraria"] || {};
+      const c = Number(tsrCfg.pixCentavosCamisetas ?? 0.97);
+      return isNaN(c) ? 0.97 : c;
+    }
+
+    function calcCamAbate(rawV, forma) {
+      if (!/PIX/.test(forma || "")) return 0;
+      const cent = camCentavosId();
+      if (!(cent > 0)) return 0;
+      const centInt = Math.round(cent * 100);
+      const fracInt = Math.round((rawV - Math.floor(rawV + 1e-6)) * 100);
+      return fracInt === centInt ? cent : 0;
+    }
+
+    window.atualizarCamposCamPay = function() {
+      const fm = document.getElementById("csPayForma")?.value || "PIX à Vista";
+      const valIn = document.getElementById("csPayVal");
+      const valLbl = document.getElementById("csPayValLbl");
+      const pagWrap = document.getElementById("csPayPagadorWrap");
+      const compWrap = document.getElementById("csPayCompWrap");
+      const hint = document.getElementById("csPayHint");
+      const isPix = /PIX/.test(fm);
+      const isDin = fm === "Dinheiro";
+      if (valLbl) valLbl.textContent = isDin ? "Valor entregue em mãos (R$)" : "Valor recebido (R$)";
+      if (pagWrap) pagWrap.hidden = !isPix;
+      if (compWrap) compWrap.hidden = isDin;
+      if (valIn && csSel) {
+        const cam = calcCamisetasResumo();
+        const item = cam.lista.find(x => x.famId === csSel.famId && x.idx === csSel.idx);
+        if (item && valIn.dataset.auto === "1") {
+          const cent = camCentavosId();
+          if (fm === "PIX à Vista") valIn.value = R(item.saldo + cent).toFixed(2);
+          else if (fm === "PIX Parcelado (2×)") {
+            const half = R(cam.preco / 2);
+            const base = item.saldo > half + 0.01 ? half : item.saldo;
+            valIn.value = R(base + cent).toFixed(2);
+          } else {
+            valIn.value = R(item.saldo).toFixed(2);
+          }
+        }
+        const rawV = parseFloat(valIn.value) || 0;
+        const abate = calcCamAbate(rawV, fm);
+        const liq = Math.max(0, R(rawV - abate));
+        if (hint) {
+          if (isDin) {
+            hint.innerHTML = "💵 Pagamento em dinheiro em mãos: não exige pagador no extrato nem comprovante do PIX. Se for menor que o saldo, entra como amortização.";
+          } else if (isPix) {
+            hint.innerHTML = abate > 0
+              ? `💠 Identificação <b>,${String(Math.round(camCentavosId() * 100)).padStart(2, "0")}</b> detectada: será abatido <b>${fmt(abate)}</b> e creditado <b>${fmt(liq)}</b> na camiseta.`
+              : `ℹ️ Sem centavos de identificação (${fmt(camCentavosId())}): será creditado o valor integral de <b>${fmt(liq)}</b> na camiseta.`;
+          } else {
+            hint.innerHTML = "💳 Cartão de Crédito: sem acréscimo de centavos PIX. Anexe o comprovante da maquininha se desejar.";
+          }
+        }
+      }
+    };
+
+    window.abrirLancamentoCamiseta = function(famId, idx) {
+      const cam = calcCamisetasResumo();
+      const item = cam.lista.find(x => x.famId === famId && x.idx === idx);
+      if (!item) return;
+      csSel = { famId, idx };
+      const box = document.getElementById("csPayBox");
+      const hoje = new Date().toISOString().slice(0, 10);
+      const defForma = item.camFormaPlan === "PIX Parcelado (2×)" ? "PIX Parcelado (2×)" : (item.camFormaPlan === "Cartão de Crédito" ? "Cartão de Crédito" : (item.camFormaPlan === "Dinheiro em Espécie" ? "Dinheiro" : "PIX à Vista"));
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+          <div>
+            <strong>💳 Lançar Pagamento / Amortização — ${esc(item.nome)}</strong>
+            <span style="font-size:12px;color:var(--mu);margin-left:6px;">(${esc(item.famId)} · ${esc(item.tipo)} ${esc(item.tam)} · Pago: ${fmt(item.pago)} · Falta: <b style="color:var(--warn)">${fmt(item.saldo)}</b>)</span>
+          </div>
+          <button type="button" class="btn-xs" onclick="fecharCsPayBox()">Cancelar</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;align-items:end;">
+          <div class="field" style="margin:0;">
+            <label>Forma de pagamento</label>
+            <select id="csPayForma" onchange="if(document.getElementById('csPayVal'))document.getElementById('csPayVal').dataset.auto='1';atualizarCamposCamPay()">
+              <option value="PIX à Vista" ${defForma === "PIX à Vista" ? "selected" : ""}>PIX à Vista (final ,97)</option>
+              <option value="PIX Parcelado (2×)" ${defForma === "PIX Parcelado (2×)" ? "selected" : ""}>PIX Parcelado (2×)</option>
+              <option value="Dinheiro" ${defForma === "Dinheiro" ? "selected" : ""}>Dinheiro em Espécie</option>
+              <option value="Cartão de Crédito" ${defForma === "Cartão de Crédito" ? "selected" : ""}>Cartão de Crédito</option>
+            </select>
+          </div>
+          <div class="field" style="margin:0;">
+            <label id="csPayValLbl">Valor recebido (R$)</label>
+            <input type="number" step="0.01" min="0.01" id="csPayVal" data-auto="1" oninput="this.dataset.auto='0';atualizarCamposCamPay()">
+          </div>
+          <div class="field" style="margin:0;">
+            <label>Data do pagamento</label>
+            <input type="date" id="csPayData" value="${hoje}">
+          </div>
+          <div class="field" style="margin:0;" id="csPayPagadorWrap">
+            <label>Pagador (nome no extrato)</label>
+            <input type="text" id="csPayPagador" placeholder="Ex.: Virgínia Silva">
+          </div>
+          <div class="field" style="margin:0;" id="csPayCompWrap">
+            <label>Anexar comprovante (foto/PDF)</label>
+            <input type="file" id="csPayFile" accept="image/*,application/pdf" style="font-size:11.5px;padding:4px;">
+          </div>
+        </div>
+        <div id="csPayHint" style="font-size:12px;color:var(--mu);margin:8px 0;"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn btn-primary" onclick="salvarBaixaCamisetaSimples()">✅ Confirmar Lançamento</button>
+        </div>
+      `;
+      box.hidden = false;
+      atualizarCamposCamPay();
+    };
+
+    window.salvarBaixaCamisetaSimples = async function() {
+      if (!csSel) return;
       if (!sb || !navigator.onLine) return alert("Conecte-se à internet para salvar.");
-      const famObj = dbData.familias.find(f => f.id === famId);
+      const famObj = dbData.familias.find(f => f.id === csSel.famId);
       if (!famObj || !famObj.dados || !Array.isArray(famObj.dados.membros)) return;
-      const m = famObj.dados.membros[idx];
+      const m = famObj.dados.membros[csSel.idx];
       if (!m) return;
-      const forma = document.getElementById(selId)?.value || "Dinheiro";
-      m.cpg = "P";
+
+      const forma = document.getElementById("csPayForma")?.value || "PIX à Vista";
+      const isPix = /PIX/.test(forma);
+      const isDin = forma === "Dinheiro";
+      const rawV = parseFloat(document.getElementById("csPayVal")?.value || "0");
+      const dataIso = document.getElementById("csPayData")?.value || new Date().toISOString().slice(0, 10);
+      const pagador = isPix ? (document.getElementById("csPayPagador")?.value || "").trim() : "";
+      if (!(rawV > 0)) return alert("Informe um valor maior que zero.");
+
+      const abate = calcCamAbate(rawV, forma);
+      const liq = R(rawV - abate);
+      if (!(liq > 0)) return alert("O valor líquido após o abatimento deve ser maior que zero.");
+
+      let anexo = null;
+      const fl = !isDin ? document.getElementById("csPayFile")?.files?.[0] : null;
+      if (fl) {
+        try {
+          anexo = await lerArquivoNfComoDataUrl(fl);
+        } catch (err) {
+          return alert(err.message || "Erro ao ler comprovante.");
+        }
+      }
+
+      const camCfg = dbData.configMap["camisetas"] || {};
+      const preco = Number(camCfg.preco || 35);
+      if (!Array.isArray(m.cpgPagos)) {
+        m.cpgPagos = [];
+        if (m.cpg === "P") {
+          const vAnt = Number(m.cpgValor) > 0 ? Number(m.cpgValor) : preco;
+          m.cpgPagos.push({ valor: vAnt, centId: Number(m.cpgCentId) || 0, forma: m.cpgForma || "PIX", data: m.cpgData || "", por: m.cpgPor || "Tesouraria", ts: Date.now() });
+        }
+      }
+      m.cpgPagos.push({
+        valor: liq,
+        centId: abate,
+        forma,
+        data: dataIso,
+        pagador,
+        ...(anexo ? { anexo } : {}),
+        por: operador || "Tesouraria",
+        ts: Date.now()
+      });
+      const totPago = R(m.cpgPagos.reduce((a, p) => a + (Number(p.valor) || 0), 0));
+      m.cpgValor = totPago;
+      m.cpg = totPago >= preco - 0.01 ? "P" : "";
       m.cpgForma = forma;
-      m.cpgData = new Date().toISOString().slice(0, 10);
+      m.cpgData = dataIso;
       m.cpgPor = operador || "Tesouraria";
+      if (abate > 0) m.cpgCentId = R((Number(m.cpgCentId) || 0) + abate);
+      if (anexo) m.cpgAnexo = anexo;
+
       try {
         const { error } = await sb.from("familias").upsert({ id: famObj.id, dados: famObj.dados, updated_at: new Date().toISOString() });
         if (error) throw error;
+        fecharCsPayBox();
         await carregarTudo();
         abrirCamisetasSimples();
       } catch (err) {
         alert("Erro ao atualizar camiseta: " + (err.message || err));
       }
+    };
+
+    window.anexarComprovanteCamisetaExistente = async function(famId, idx, inputEl) {
+      const fl = inputEl?.files?.[0];
+      if (!fl) return;
+      if (!sb || !navigator.onLine) return alert("Conecte-se à internet para salvar.");
+      const famObj = dbData.familias.find(f => f.id === famId);
+      if (!famObj || !famObj.dados || !Array.isArray(famObj.dados.membros)) return;
+      const m = famObj.dados.membros[idx];
+      if (!m) return;
+      try {
+        const anexo = await lerArquivoNfComoDataUrl(fl);
+        m.cpgAnexo = anexo;
+        if (Array.isArray(m.cpgPagos) && m.cpgPagos.length > 0) {
+          m.cpgPagos[m.cpgPagos.length - 1].anexo = anexo;
+        }
+        const { error } = await sb.from("familias").upsert({ id: famObj.id, dados: famObj.dados, updated_at: new Date().toISOString() });
+        if (error) throw error;
+        await carregarTudo();
+        abrirCamisetasSimples();
+      } catch (err) {
+        alert("Erro ao anexar comprovante: " + (err.message || err));
+      }
+    };
+
+    window.abrirCamisetasSimples = function() {
+      const cam = calcCamisetasResumo();
+      const qN = csQuery.trim().toLowerCase();
+      const pendentes = cam.lista.filter(c => c.status === "Pend" || c.status === "Parcial");
+      const pagas = cam.lista.filter(c => c.status === "P");
+      const vis = cam.lista.filter(c => {
+        if (csFiltro === "pend" && c.status !== "Pend" && c.status !== "Parcial") return false;
+        if (csFiltro === "pagas" && c.status !== "P") return false;
+        if (qN && !c.nome.toLowerCase().includes(qN) && !c.resp.toLowerCase().includes(qN) && !c.famId.toLowerCase().includes(qN)) return false;
+        return true;
+      });
+      const el = document.getElementById("csConteudo");
+      const pill = (k, lbl) => `<button type="button" class="s-pill ${csFiltro === k ? "active" : ""}" onclick="setCsFiltro('${k}')">${lbl}</button>`;
+      el.innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            ${pill("pend", "⏳ Pendentes / Parciais (" + pendentes.length + ")")}
+            ${pill("pagas", "✅ Pagas (" + pagas.length + ")")}
+            ${pill("todas", "Todas (" + cam.lista.length + ")")}
+          </div>
+          <input type="search" value="${esc(csQuery)}" placeholder="🔎 Buscar participante ou família…" oninput="setCsQuery(this.value)" style="padding:6px 10px;border:1px solid var(--bd);border-radius:8px;min-width:210px;font-size:12.5px;">
+        </div>
+        ${vis.length ? `<table><thead><tr><th>Participante</th><th>Responsável</th><th>Tam.</th><th class="num">Pago / Saldo</th><th>Situação &amp; Histórico</th><th>Comprovante</th><th></th></tr></thead><tbody>
+          ${vis.map(c => {
+            const stBadge = c.status === "P" ? '<span class="tag tag-ok">✅ Paga</span>' : (c.status === "C" ? '<span class="tag">Cortesia</span>' : (c.status === "Parcial" ? '<span class="tag tag-pend">⏳ Parcial (2×/Amort.)</span>' : '<span class="tag tag-pend">Pendente</span>'));
+            const hist = (c.pagosArr || []).map(p => `${fmt(p.valor)} (${esc(p.forma)}${p.centId ? " +" + fmt(p.centId) : ""}${p.data ? " · " + p.data.split("-").reverse().join("/") : ""})`).join("<br>");
+            const compHtml = c.anexo && c.anexo.dataUrl
+              ? `<button type="button" class="btn-xs" onclick="abrirAnexoDataUrl('${esc(c.anexo.dataUrl)}')">📎 Ver</button>`
+              : (c.status !== "C" && !/dinheiro/i.test(c.forma || "") ? `<label class="btn-xs" style="cursor:pointer;display:inline-block;">📎 Anexar<input type="file" accept="image/*,application/pdf" hidden onchange="anexarComprovanteCamisetaExistente('${esc(c.famId)}',${c.idx},this)"></label>` : `<span style="font-size:11px;color:var(--mu)">—</span>`);
+            return `<tr>
+              <td><strong>${esc(c.nome)}</strong><div style="font-size:11px;color:var(--mu)">Plano: ${esc(c.camFormaPlan)}</div></td>
+              <td>${esc(c.resp)} (${esc(c.famId)})</td>
+              <td>${esc(c.tipo)} ${esc(c.tam)}</td>
+              <td class="num"><div><strong style="color:var(--ok)">${fmt(c.pago)}</strong></div>${c.saldo > 0 ? `<div style="font-size:11px;color:var(--warn)">Falta: ${fmt(c.saldo)}</div>` : ""}</td>
+              <td>${stBadge}${hist ? `<div style="font-size:11px;color:var(--mu);margin-top:3px;line-height:1.3">${hist}</div>` : ""}</td>
+              <td>${compHtml}</td>
+              <td>${(c.status === "Pend" || c.status === "Parcial") ? `<button type="button" class="btn-xs" style="background:#16a34a;color:#fff;border-color:#16a34a;font-weight:700;" onclick="abrirLancamentoCamiseta('${esc(c.famId)}', ${c.idx})">💳 Lançar</button>` : ""}</td>
+            </tr>`;
+          }).join("")}
+        </tbody></table>` : `<div class="simples-banner">Nenhuma camiseta encontrada neste filtro.</div>`}
+      `;
+      document.getElementById("modalCamisetasSimples").hidden = false;
     };
 
     window.abrirEntradaSimples = function() {
