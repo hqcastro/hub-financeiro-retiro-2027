@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v42 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v44 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -755,7 +755,7 @@
         <button type="button" class="tab ana-step-card comp-step-card c-wn" data-tab="nfs">
           <div>
             <div class="ana-step-top">
-              <span class="ana-step-num-wrap">🧾 Auditoria de NFs</span>
+              <span class="ana-step-num-wrap">🧾 Contratos, NFs &amp; Recibos</span>
               <span class="ana-step-open">Aberto</span>
             </div>
             <div class="ana-step-desc">Conferência permanente de Notas Fiscais (CNPJ IBCT).</div>
@@ -786,7 +786,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v42 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v42</strong> (14/12/2026 · <code>hub-financeiro-retiro-2027-v42-2026-12-14</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v44 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v44</strong> (14/12/2026 · <code>hub-financeiro-retiro-2027-v44-2026-12-14</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a> · Leitura: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita: <code>retiro_financeiro_extras</code></div>
     <div class="eco-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;width:100%"><b>🔗 Sistemas IBCT:</b> <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span aria-hidden="true">·</span><a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span aria-hidden="true">·</span><a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span aria-hidden="true">·</span><a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span aria-hidden="true">·</span><a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a></div>
   </footer>
@@ -879,26 +879,47 @@
     </div>
   </div>
 
-  <!-- Modal Saída / Despesa Simples -->
+  <!-- Modal Saída / Despesa Simples (v44: PJ/NF, Contrato, Pessoa Física + Recibo PDF + Trava de Assinatura) -->
   <div id="modalDespesaSimples" class="modal-bg" hidden onclick="if(event.target===this)this.hidden=true">
-    <div class="modal" style="max-width:560px;max-height:90vh;overflow-y:auto;">
+    <div class="modal" style="max-width:640px;max-height:92vh;overflow-y:auto;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
         <h2 style="margin:0;" id="dsModalTitle">➖ Registrar Saída / Despesa</h2>
         <button type="button" class="btn-xs" onclick="document.getElementById('modalDespesaSimples').hidden=true">✕ Fechar</button>
       </div>
       <form id="formDespesaSimples">
         <input type="hidden" id="dsId">
+        <div class="row2">
+          <div class="field">
+            <label>Tipo de Prestador / Fornecedor</label>
+            <select id="dsTipoFornecedor" onchange="atualizarModoDespesaSimples()">
+              <option value="pj_nf">🏢 Empresa / PJ (Nota Fiscal)</option>
+              <option value="pj_contrato">📄 Fornecedor com Contrato Formal</option>
+              <option value="pf_recibo">👷 Pessoa Física (Sem Contrato — Recibo Obrigatório)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Categoria da Despesa</label>
+            <select id="dsCategoria">
+              <option value="Despesa do Evento">Despesa do Evento (Geral)</option>
+              <option value="Cantina (Pastéis / Açaí / Insumos)">Cantina (Pastéis / Açaí / Insumos)</option>
+              <option value="Frete / Transporte & Ajudante">Frete / Transporte &amp; Ajudante</option>
+              <option value="Aluguel (Toalhas / Decoração / Estrutura)">Aluguel (Toalhas / Decoração / Estrutura)</option>
+              <option value="Malharia / Gráfica">Malharia / Gráfica</option>
+              <option value="Outros">Outros</option>
+            </select>
+          </div>
+        </div>
         <div class="field" style="margin-bottom:10px;">
-          <label>O que foi pago? (Descrição)</label>
-          <input type="text" id="dsDesc" required placeholder="Ex.: Compra de crachás, Água, Pagamento fornecedor...">
+          <label>O que foi contratado / pago? (Descrição)</label>
+          <input type="text" id="dsDesc" required placeholder="Ex.: Frete caminhão ida/volta, Ajudante de carga, Pastéis Cantina, Aluguel de toalhas...">
         </div>
         <div class="row2">
           <div class="field">
-            <label>Valor pago (R$)</label>
+            <label>Valor (R$)</label>
             <input type="number" step="0.01" min="0.01" id="dsVal" required>
           </div>
           <div class="field">
-            <label>Data</label>
+            <label>Data do pagamento / previsão</label>
             <input type="date" id="dsData" required>
           </div>
         </div>
@@ -912,13 +933,62 @@
               <option value="Cartão">Cartão / Transferência</option>
             </select>
           </div>
-          <div class="field">
-            <label>Nº da Nota Fiscal / Recibo (opcional)</label>
-            <input type="text" id="dsNf" placeholder="Ex.: NF 1234 ou Sem NF">
+          <div class="field" id="dsNfNumWrap">
+            <label>Nº da Nota Fiscal / Cupom (opcional)</label>
+            <input type="text" id="dsNf" placeholder="Ex.: NF 1234 ou Cupom Fiscal">
           </div>
         </div>
-        <div class="field" style="margin-bottom:12px;padding:10px;border:1px dashed var(--bd);border-radius:8px;background:var(--sf2);">
-          <label>🧾 Anexar Nota Fiscal / Comprovante (PDF ou Foto)</label>
+
+        <!-- Bloco Pessoa Física: Dados + Gerador de Recibo PDF + Trava de Assinatura -->
+        <div id="dsPfBox" hidden style="margin-bottom:12px;padding:12px;border:1px solid #f59e0b;border-left:4px solid #d97706;border-radius:10px;background:#fffbeb;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+            <strong style="color:#92400e;font-size:13px;">👷 Pessoa Física (Sem Contrato) — Trava de Assinatura</strong>
+            <button type="button" class="btn-xs" style="background:#1e3a5f;color:#fff;border-color:#1e3a5f;padding:5px 10px;" onclick="gerarReciboPfPdf()">🖨️ Gerar Recibo p/ Assinatura (PDF)</button>
+          </div>
+          <div style="font-size:11.5px;color:#78350f;margin-bottom:8px;">
+            Regra da Tesouraria: preencha os dados abaixo, gere o recibo em PDF para o prestador assinar e <strong>só transfira após anexar o documento assinado</strong>.
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label>Nome completo do prestador (PF)</label>
+              <input type="text" id="dsPfNome" placeholder="Ex.: João da Silva (Motorista)">
+            </div>
+            <div class="field">
+              <label>CPF</label>
+              <input type="text" id="dsPfCpf" placeholder="000.000.000-00">
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label>RG (opcional)</label>
+              <input type="text" id="dsPfRg" placeholder="Ex.: 1.234.567 SSP/DF">
+            </div>
+            <div class="field">
+              <label>Chave PIX / Conta p/ Transferência</label>
+              <input type="text" id="dsPfPix" placeholder="CPF, Celular ou E-mail PIX">
+            </div>
+          </div>
+          <div style="padding:8px 10px;border:1px dashed #d97706;border-radius:8px;background:#fff;margin-bottom:8px;">
+            <label style="font-size:12px;font-weight:700;color:#92400e;display:block;margin-bottom:4px;">✍️ Anexar Recibo Assinado pelo Prestador (Foto ou PDF)</label>
+            <input type="file" id="dsReciboFile" accept="application/pdf,image/*" multiple style="padding:4px;">
+            <div id="dsReciboPreview" style="margin-top:6px;display:flex;flex-direction:column;gap:4px;"></div>
+          </div>
+          <div id="dsPfTravaBox" style="padding:8px 10px;border-radius:8px;font-size:12px;font-weight:700;"></div>
+          <label id="dsPfLibWrap" style="display:flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer;font-size:12.5px;font-weight:700;color:#166534;">
+            <input type="checkbox" id="dsPfAssinadoOk" style="width:auto;" onchange="atualizarTravaPf()">
+            <span>✅ Recibo assinado conferido — Liberar / Confirmar transferência realizada (Pago)</span>
+          </label>
+        </div>
+
+        <!-- Bloco Contrato Formal -->
+        <div id="dsContratoWrap" style="margin-bottom:12px;padding:10px;border:1px dashed #6366f1;border-radius:8px;background:#eef2ff;">
+          <label style="color:#3730a3;font-weight:700;">📄 Anexar Contrato Assinado com Fornecedor (PDF ou Foto — opcional p/ PJ)</label>
+          <input type="file" id="dsContratoFile" accept="application/pdf,image/*" multiple style="padding:6px;background:var(--sf);margin-top:4px;">
+          <div id="dsContratoPreview" style="margin-top:6px;display:flex;flex-direction:column;gap:5px;"></div>
+        </div>
+
+        <div class="field" id="dsNfFileWrap" style="margin-bottom:12px;padding:10px;border:1px dashed var(--bd);border-radius:8px;background:var(--sf2);">
+          <label>🧾 Anexar Nota Fiscal / Comprovante PIX (PDF ou Foto)</label>
           <input type="file" id="dsNfFile" accept="application/pdf,image/*" multiple style="padding:6px;background:var(--sf);">
           <div style="font-size:11.5px;color:var(--mu);margin-top:4px;">Fotos são otimizadas automaticamente; PDFs até 1,5 MB são salvos na nuvem.</div>
           <div id="dsNfPreview" style="margin-top:8px;display:flex;flex-direction:column;gap:5px;"></div>
@@ -932,6 +1002,57 @@
   </div>
 
   <!-- Modal Entrada Avulsa / Oferta Simples -->
+  <!-- Modal Caixa Suspensa: Sítio Quinca Donna & Adiantamento IBCT -->
+  <div id="modalSitioIbct" class="modal-bg" hidden onclick="if(event.target===this)this.hidden=true">
+    <div class="modal" style="max-width:540px;max-height:92vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+        <h2 style="margin:0;" id="msTitulo">🏡 Sítio Quinca Donna &amp; Adiantamento IBCT</h2>
+        <button type="button" class="btn-xs" onclick="document.getElementById('modalSitioIbct').hidden=true">✕ Fechar</button>
+      </div>
+      <form id="formSitioIbct">
+        <div style="background:var(--bg);border:1px solid var(--bd);border-left:4px solid var(--pr);border-radius:10px;padding:10px 12px;margin-bottom:12px;">
+          <div style="font-size:12px;font-weight:800;color:var(--pr);margin-bottom:6px;">1. Adiantamento Pago ao Sítio (Total ou Parcelas)</div>
+          <div class="field" style="margin-bottom:8px;">
+            <label>Valor total adiantado ao Sítio (R$)</label>
+            <input type="number" step="0.01" min="0" id="msValorAdi" placeholder="Ex.: 20000,00" oninput="atualizarPreviewSitioIbct()">
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+            <button type="button" class="btn-xs" onclick="somarCampoSitio('msValorAdi', 10000)">+ R$ 10.000</button>
+            <button type="button" class="btn-xs" onclick="definirCampoSitio('msValorAdi', 20000)">R$ 20.000 (2× 10 mil)</button>
+            <button type="button" class="btn-xs" onclick="definirCampoSitio('msValorAdi', 0)">Zerar</button>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>Origem do dinheiro adiantado</label>
+            <select id="msOrigem" onchange="atualizarPreviewSitioIbct()">
+              <option value="ibct">🏦 Caixa Geral da Igreja (IBCT) — a devolver quando entrarem inscrições</option>
+              <option value="retiro">💵 Caixa próprio do Retiro (sem devolução à IBCT)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="msDevWrap" style="background:var(--bg);border:1px solid var(--bd);border-left:4px solid var(--ok);border-radius:10px;padding:10px 12px;margin-bottom:12px;">
+          <div style="font-size:12px;font-weight:800;color:var(--ok);margin-bottom:6px;">2. Devolução do Adiantamento à Igreja (Total ou Parcial)</div>
+          <div class="field" style="margin-bottom:8px;">
+            <label>Valor já devolvido do Retiro para a IBCT (R$)</label>
+            <input type="number" step="0.01" min="0" id="msDevolvido" placeholder="Ex.: 10000,00" oninput="atualizarPreviewSitioIbct()">
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+            <button type="button" class="btn-xs" onclick="somarCampoSitio('msDevolvido', 10000)">+ R$ 10.000 (Parcial)</button>
+            <button type="button" class="btn-xs" style="background:#dcfce7;border-color:#86efac;color:#166534;" onclick="devolverTudoSitioModal()">✅ Devolução Total</button>
+            <button type="button" class="btn-xs" onclick="definirCampoSitio('msDevolvido', 0)">↩️ Zerar (A devolver)</button>
+          </div>
+        </div>
+
+        <div id="msPreview" style="font-size:12.5px;background:#f8fafc;border:1px solid var(--bd);border-radius:8px;padding:9px 11px;margin-bottom:12px;"></div>
+
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn btn-sec" onclick="document.getElementById('modalSitioIbct').hidden=true">Cancelar</button>
+          <button type="submit" class="btn btn-excel">💾 Salvar Controle Sítio / IBCT</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="modalEntradaSimples" class="modal-bg" hidden onclick="if(event.target===this)this.hidden=true">
     <div class="modal" style="max-width:520px;max-height:90vh;overflow-y:auto;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
@@ -1293,7 +1414,7 @@
         const brq = Number(acertoCfg.brq || 0);
         const out = Number(acertoCfg.out || 0);
         sitioAbatimentos = R(adi + brq + out + cortesiasValor);
-        sitioTotal = insContratado;
+        sitioTotal = R(insContratado + cortesiasValor);
         sitioSaldoAPagar = Math.max(0, R(sitioTotal - sitioAbatimentos));
       }
 
@@ -1315,8 +1436,11 @@
             kanbanPrev = R(kanbanPrev + val);
             kanbanDespPorCat[kCat].prev = R(kanbanDespPorCat[kCat].prev + val);
           }
+          const ct = c.contrato || {};
+          const ctPdfs = Array.isArray(ct.pdfs) ? ct.pdfs : [];
           nfsLista.push({
             cardId: c.id,
+            docTipo: "pj",
             origem: "Kanban (" + (c.fornecedor || c.cat || "Fornecedor") + ")",
             desc: c.titulo,
             valor: val,
@@ -1326,6 +1450,9 @@
             nfOk: !!nf.recebida,
             nfNumero: nf.numero || "-",
             nfPdfs: Array.isArray(nf.pdfs) ? nf.pdfs : [],
+            contratoOk: !!(ct.firmado || ctPdfs.length),
+            contratoObs: ct.obs || "",
+            contratoPdfs: ctPdfs,
             enviadaTesouraria: !!nf.enviadaTesouraria,
             enviadaEm: nf.enviadaEm || "",
             enviadaPor: nf.enviadaPor || ""
@@ -1382,32 +1509,41 @@
         } else if (ex.tipo === "despesa") {
           const chave = ex.cat || "Outras Despesas";
           extraDespMap[chave] = extraDespMap[chave] || { real: 0, prev: 0 };
+          const exAnexos = Array.isArray(ex.nfAnexos) ? ex.nfAnexos : [];
+          const exContratos = Array.isArray(ex.contratoAnexos) ? ex.contratoAnexos : [];
+          const exRecibos = Array.isArray(ex.reciboAnexos) ? ex.reciboAnexos : [];
+          const isPf = ex.tipoFornecedor === "pf_recibo";
+          const exTemNf = isPf ? (exRecibos.length > 0 && !!ex.pfAssinadoOk) : (!!(ex.nf && ex.nf.trim() && ex.nf.trim().toUpperCase() !== "N/A") || exAnexos.length > 0);
           if (ex.status === "realizado") {
             extraDespReal = R(extraDespReal + v);
             extraDespMap[chave].real = R(extraDespMap[chave].real + v);
             dreDespesasCat[chave] = R((dreDespesasCat[chave] || 0) + v);
-            const exAnexos = Array.isArray(ex.nfAnexos) ? ex.nfAnexos : [];
-            const exTemNf = !!(ex.nf && ex.nf.trim() && ex.nf.trim().toUpperCase() !== "N/A") || exAnexos.length > 0;
-            nfsLista.push({
-              origem: "Campo Livre (" + (ex.origem || ex.categoria || ex.cat || "Despesa") + ")",
-              extraId: ex.id || "",
-              desc: ex.desc,
-              valor: v,
-              pago: true,
-              forma: ex.forma || "-",
-              data: ex.data || "-",
-              nfOk: exTemNf,
-              nfNumero: ex.nf || (exAnexos.length ? "Anexo" : "-"),
-              nfPdfs: exAnexos,
-              enviadaTesouraria: false,
-              enviadaEm: "",
-              enviadaPor: ""
-            });
           } else {
             extraDespPrev = R(extraDespPrev + v);
             extraDespMap[chave].prev = R(extraDespMap[chave].prev + v);
             projecaoMeses[ym] = projecaoMeses[ym] || { ins: 0, recExtra: 0, despExtra: 0 };
             projecaoMeses[ym].despExtra = R(projecaoMeses[ym].despExtra + v);
+          }
+          if (ex.status === "realizado" || isPf || exContratos.length > 0) {
+            nfsLista.push({
+              origem: (isPf ? "PF · " + (ex.pfNome || "Prestador") : "Despesa (" + (ex.origem || ex.categoria || ex.cat || "Evento") + ")"),
+              extraId: ex.id || "",
+              docTipo: isPf ? "pf" : "pj",
+              desc: ex.desc,
+              valor: v,
+              pago: ex.status === "realizado",
+              forma: ex.forma || "-",
+              data: ex.data || "-",
+              nfOk: exTemNf,
+              nfNumero: isPf ? (exRecibos.length ? "Recibo Assinado" : "Aguard. Assinatura") : (ex.nf || (exAnexos.length ? "Anexo" : "-")),
+              nfPdfs: isPf ? exRecibos.concat(exAnexos) : exAnexos,
+              contratoOk: exContratos.length > 0,
+              contratoPdfs: exContratos,
+              reciboOk: isPf && exRecibos.length > 0,
+              enviadaTesouraria: false,
+              enviadaEm: "",
+              enviadaPor: ""
+            });
           }
         }
       });
@@ -1457,6 +1593,28 @@
       Object.entries(extraDespMap).forEach(([nome, v]) => {
         despesasDetalhe.push({ conta: nome, fonte: "Campo Livre", realizado: v.real, previsto: v.prev, total: R(v.real + v.prev) });
       });
+
+      const sitioContratos = Array.isArray(ibctCfg.contratos) ? ibctCfg.contratos : [];
+      if (sitioContratos.length > 0 || sitioAdi > 0) {
+        nfsLista.unshift({
+          origem: "Sítio Quinca Donna",
+          sitioDoc: true,
+          docTipo: "contrato",
+          desc: "Contrato de Locação — Retiro Espiritual 2027",
+          valor: sitioTotal,
+          pago: sitioAdi > 0,
+          forma: "IBCT / Sítio",
+          data: (ibctCfg.atualizadoEm || "").slice(0, 10) || "-",
+          nfOk: sitioContratos.length > 0,
+          nfNumero: sitioContratos.length ? `${sitioContratos.length} contrato(s)` : "Sem contrato anexado",
+          nfPdfs: [],
+          contratoOk: sitioContratos.length > 0,
+          contratoPdfs: sitioContratos,
+          enviadaTesouraria: false,
+          enviadaEm: "",
+          enviadaPor: ""
+        });
+      }
 
       const recRealizada = R(insPago + camPagasVal + cantinaPago + extraRecReal + extraParcReal);
       const despRealizada = R(kanbanPago + extraDespReal + adiDevolvido);
@@ -1595,11 +1753,28 @@
       await window.abrirAnexoDataUrl(pdf.dataUrl);
     };
 
-    window.abrirAnexoExtra = async function(exId, idx) {
+    window.abrirAnexoExtra = async function(exId, idx, tipoLista) {
       const ex = dbData.extras.find(x => x.id === exId);
-      const item = ex && Array.isArray(ex.nfAnexos) ? ex.nfAnexos[idx] : null;
+      if (!ex) return;
+      let arr = Array.isArray(ex.nfAnexos) ? ex.nfAnexos : [];
+      if (tipoLista === "contrato") arr = Array.isArray(ex.contratoAnexos) ? ex.contratoAnexos : [];
+      else if (tipoLista === "recibo") arr = Array.isArray(ex.reciboAnexos) ? ex.reciboAnexos : [];
+      else if (tipoLista === "pf_all") arr = (Array.isArray(ex.reciboAnexos) ? ex.reciboAnexos : []).concat(Array.isArray(ex.nfAnexos) ? ex.nfAnexos : []);
+      const item = arr[idx];
       if (!item || !item.dataUrl) return;
       await window.abrirAnexoDataUrl(item.dataUrl);
+    };
+    window.abrirContratoKanban = async function(cardId, idx) {
+      const c = dbData.kanban.find(x => x.id === cardId);
+      const pdf = c && c.contrato && Array.isArray(c.contrato.pdfs) ? c.contrato.pdfs[idx] : null;
+      if (!pdf || !pdf.dataUrl) return;
+      await window.abrirAnexoDataUrl(pdf.dataUrl);
+    };
+    window.abrirContratoSitio = async function(idx) {
+      const cfg = dbData.configMap["hub-sitio-ibct"] || {};
+      const ct = Array.isArray(cfg.contratos) ? cfg.contratos[idx] : null;
+      if (!ct || !ct.dataUrl) return;
+      await window.abrirAnexoDataUrl(ct.dataUrl);
     };
 
     window.setNfFilter = function(f) {
@@ -1986,11 +2161,15 @@
         </div>
       `;
 
-      // TAB 4: Auditoria de NFs
+      // TAB 4: Auditoria de Contratos, NFs & Recibos PF
+      const nfContratosCount = m.nfsLista.filter(n => n.contratoOk).length;
+      const nfPfCount = m.nfsLista.filter(n => n.docTipo === "pf").length;
       const nfsFiltradas = m.nfsLista.filter(n => {
         if (nfFilter === "tes") return n.enviadaTesouraria;
         if (nfFilter === "ok") return n.nfOk;
         if (nfFilter === "pend") return !n.nfOk;
+        if (nfFilter === "contrato") return n.contratoOk;
+        if (nfFilter === "pf") return n.docTipo === "pf";
         return true;
       });
       const nfPctOk = nfTot > 0 ? Math.round(((nfEnv + nfOk) / nfTot) * 100) : 0;
@@ -2000,12 +2179,14 @@
       document.getElementById("tab-nfs").innerHTML = `
         <div class="panel ${nfPend ? "sec-wn" : "sec-ok"}">
           <h2>
-            <span>🧾 Auditoria de Notas Fiscais — CNPJ IBCT 00.108.613/0001-47</span>
+            <span>🧾 Auditoria de Contratos, NFs &amp; Recibos PF — CNPJ IBCT 00.108.613/0001-47</span>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button type="button" class="btn-xs" style="${nfFilter==="todas"?"background:var(--pr);color:#fff;":""}" onclick="setNfFilter('todas')">Todas (${m.nfsLista.length})</button>
-              <button type="button" class="btn-xs" style="${nfFilter==="tes"?"background:#0369a1;color:#fff;":""}" onclick="setNfFilter('tes')">📲 Enviadas p/ Tesouraria (${nfEnv})</button>
-              <button type="button" class="btn-xs" style="${nfFilter==="ok"?"background:var(--ok);color:#fff;":""}" onclick="setNfFilter('ok')">🧾 NF OK (${nfEnv + nfOk})</button>
-              <button type="button" class="btn-xs" style="${nfFilter==="pend"?"background:var(--warn);color:#fff;":""}" onclick="setNfFilter('pend')">⏳ Aguardando NF (${nfPend})</button>
+              <button type="button" class="btn-xs" style="${nfFilter==="contrato"?"background:#4338ca;color:#fff;":""}" onclick="setNfFilter('contrato')">📄 Contratos (${nfContratosCount})</button>
+              <button type="button" class="btn-xs" style="${nfFilter==="pf"?"background:#d97706;color:#fff;":""}" onclick="setNfFilter('pf')">👷 Recibos PF (${nfPfCount})</button>
+              <button type="button" class="btn-xs" style="${nfFilter==="tes"?"background:#0369a1;color:#fff;":""}" onclick="setNfFilter('tes')">📲 Enviadas Tesouraria (${nfEnv})</button>
+              <button type="button" class="btn-xs" style="${nfFilter==="ok"?"background:var(--ok);color:#fff;":""}" onclick="setNfFilter('ok')">✅ Doc. OK (${nfEnv + nfOk})</button>
+              <button type="button" class="btn-xs" style="${nfFilter==="pend"?"background:var(--warn);color:#fff;":""}" onclick="setNfFilter('pend')">⏳ Pendentes (${nfPend})</button>
             </div>
           </h2>
           <div style="margin:6px 0 12px;">
@@ -2016,13 +2197,13 @@
             </div>
             <div class="hub-bar-leg">
               <span><span class="hub-dot" style="background:#0284c7"></span>Enviadas Tesouraria: <b>${nfEnv}</b></span>
-              <span><span class="hub-dot" style="background:var(--ok)"></span>NF OK: <b>${nfOk}</b></span>
-              <span><span class="hub-dot" style="background:#fbbf24"></span>Aguardando NF: <b>${nfPend}</b></span>
+              <span><span class="hub-dot" style="background:var(--ok)"></span>Documentação OK: <b>${nfOk}</b></span>
+              <span><span class="hub-dot" style="background:#fbbf24"></span>Pendente (NF/Recibo/Contrato): <b>${nfPend}</b></span>
               <span>Regularização: <b>${nfPctOk}%</b></span>
             </div>
           </div>
           <table>
-            <thead><tr><th>Origem</th><th>Descrição</th><th>Data / Forma</th><th class="num">Valor</th><th>Status NF &amp; Envio</th><th>Nº / PDFs Anexados (Consulta Permanente)</th></tr></thead>
+            <thead><tr><th>Origem</th><th>Descrição</th><th>Data / Forma</th><th class="num">Valor</th><th>Status Documental</th><th>Contratos / NFs / Recibos Anexados</th></tr></thead>
             <tbody>
               ${nfsFiltradas.length ? nfsFiltradas.map(n => `
                 <tr>
@@ -2031,15 +2212,27 @@
                   <td>${esc(n.data)} · ${esc(n.forma)}</td>
                   <td class="num">${fmt(n.valor)}</td>
                   <td>
-                    ${n.nfOk ? `<span class="tag tag-ok">🧾 NF OK</span>` : `<span class="tag tag-pend">⏳ Pendente NF</span>`}
+                    ${n.docTipo === "pf"
+                      ? (n.nfOk ? `<span class="tag tag-ok">✍️ Recibo Assinado OK</span>` : `<span class="tag tag-pend">🔒 Aguard. Assinatura (Não Transferir)</span>`)
+                      : (n.docTipo === "contrato"
+                          ? (n.contratoOk ? `<span class="tag tag-ok">📄 Contrato OK</span>` : `<span class="tag tag-pend">⏳ Sem Contrato</span>`)
+                          : (n.nfOk ? `<span class="tag tag-ok">🧾 NF OK</span>` : `<span class="tag tag-pend">⏳ Pendente NF</span>`))}
+                    ${n.contratoOk && n.docTipo !== "contrato" ? `<div style="margin-top:3px;"><span class="tag" style="background:#e0e7ff;color:#3730a3;">📄 Contrato OK</span></div>` : ""}
                     ${n.enviadaTesouraria ? `<div style="margin-top:3px;"><span class="tag tag-tes">📲 Tesouraria OK</span><div style="font-size:10.5px;color:var(--mu);">${esc((n.enviadaEm || "").slice(0, 10))} · ${esc(n.enviadaPor || "")}</div></div>` : ""}
                   </td>
                   <td>
                     <div>${esc(n.nfNumero)}</div>
+                    ${(n.contratoPdfs && n.contratoPdfs.length) ? `<div class="nf-pdf-list">${n.contratoPdfs.map((p, pi) => `
+                      <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
+                        <span style="font-size:11px;color:#3730a3;font-weight:600;">📄 ${esc(p.nome)}</span>
+                        <button type="button" class="btn-xs" onclick="${n.sitioDoc ? `abrirContratoSitio(${pi})` : (n.extraId ? `abrirAnexoExtra('${esc(n.extraId)}', ${pi}, 'contrato')` : `abrirContratoKanban('${n.cardId}', ${pi})`)}">👁 Ver</button>
+                        <a class="btn-xs" href="${p.dataUrl}" download="${esc(p.nome)}" style="text-decoration:none;">⬇ Baixar</a>
+                      </div>
+                    `).join("")}</div>` : ""}
                     ${(n.nfPdfs && n.nfPdfs.length) ? `<div class="nf-pdf-list">${n.nfPdfs.map((p, pi) => `
                       <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
                         <span style="font-size:11px;color:#1e3a5f;font-weight:600;">📎 ${esc(p.nome)}</span>
-                        <button type="button" class="btn-xs" onclick="${n.extraId ? `abrirAnexoExtra('${esc(n.extraId)}', ${pi})` : `abrirPdfHub('${n.cardId}', ${pi})`}">👁 Ver</button>
+                        <button type="button" class="btn-xs" onclick="${n.extraId ? `abrirAnexoExtra('${esc(n.extraId)}', ${pi}, '${n.docTipo === "pf" ? "pf_all" : "nf"}')` : `abrirPdfHub('${n.cardId}', ${pi})`}">👁 Ver</button>
                         <a class="btn-xs" href="${p.dataUrl}" download="${esc(p.nome)}" style="text-decoration:none;">⬇ Baixar</a>
                       </div>
                     `).join("")}</div>` : ""}
@@ -3528,14 +3721,19 @@
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
               ${badgeIbct}
+              <label class="btn-xs" style="cursor:pointer;background:#eef2ff;color:#3730a3;border-color:#c7d2fe;">
+                📄 ${((dbData.configMap["hub-sitio-ibct"] || {}).contratos || []).length ? "Anexar + Contrato" : "Anexar Contrato Sítio"}
+                <input type="file" accept="application/pdf,image/*" hidden onchange="anexarContratoSitio(this)">
+              </label>
               <button type="button" class="btn-xs" onclick="editarValorAdiantamentoSitio()">✏️ ${hasAdi ? "Editar Valor Adiantado" : "Informar Adiantamento (ex: 20 mil)"}</button>
             </div>
           </div>
 
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;margin-bottom:10px;">
             <div style="background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;">
-              <div style="font-size:11px;color:var(--mu);font-weight:700;text-transform:uppercase;">Total Base / Sítio</div>
+              <div style="font-size:11px;color:var(--mu);font-weight:700;text-transform:uppercase;">Total Bruto Sítio</div>
               <div style="font-size:16px;font-weight:800;color:var(--pr);">${fmt(m.sitioTotal)}</div>
+              <div style="font-size:10.5px;color:var(--mu);">Inscr. (${fmt(m.insContratado)}) + 6 Cort.</div>
             </div>
             <div style="background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;">
               <div style="font-size:11px;color:var(--mu);font-weight:700;text-transform:uppercase;">(-) 6 Cortesias</div>
@@ -3550,6 +3748,20 @@
               <div style="font-size:16px;font-weight:800;color:var(--er);">${fmt(m.sitioSaldoAPagar)}</div>
             </div>
           </div>
+
+          ${(() => {
+            const cts = ((dbData.configMap["hub-sitio-ibct"] || {}).contratos || []);
+            if (!cts.length) return "";
+            return `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px;padding:7px 10px;border-radius:8px;background:#eef2ff;border:1px solid #c7d2fe;font-size:12px;">
+              <strong style="color:#3730a3;">📄 Contrato(s) do Sítio:</strong>
+              ${cts.map((ct, idx) => `<span style="display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid #c7d2fe;padding:2px 8px;border-radius:6px;">
+                <span>${esc(ct.nome)}</span>
+                <button type="button" class="btn-xs" onclick="abrirContratoSitio(${idx})">👁 Ver</button>
+                <a class="btn-xs" href="${ct.dataUrl}" download="${esc(ct.nome)}" style="text-decoration:none;">⬇</a>
+                <button type="button" class="btn-xs" style="color:var(--er);" onclick="excluirContratoSitio(${idx})">✕</button>
+              </span>`).join("")}
+            </div>`;
+          })()}
 
           ${hasAdi ? `
             <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--bd);background:${quitar ? "#f0fdf4" : "#fffbeb"};">
@@ -3600,24 +3812,116 @@
       }
     }
 
-    window.editarValorAdiantamentoSitio = async function() {
+    window.anexarContratoSitio = async function(inp) {
+      const f = inp && inp.files && inp.files[0];
+      if (!f) return;
+      try {
+        const item = await lerArquivoNfComoDataUrl(f);
+        const cfgAtual = dbData.configMap["hub-sitio-ibct"] || {};
+        const contratos = Array.isArray(cfgAtual.contratos) ? cfgAtual.contratos.slice() : [];
+        contratos.push({ ...item, addedAt: new Date().toISOString() });
+        await salvarConfigSitioIbct({ ...cfgAtual, contratos });
+      } catch (err) {
+        alert(err.message || "Erro ao anexar contrato do Sítio.");
+      } finally {
+        if (inp) inp.value = "";
+      }
+    };
+
+    window.excluirContratoSitio = async function(idx) {
+      if (!confirm("Remover este arquivo de contrato do Sítio?")) return;
+      const cfgAtual = dbData.configMap["hub-sitio-ibct"] || {};
+      const contratos = (Array.isArray(cfgAtual.contratos) ? cfgAtual.contratos : []).filter((_, i) => i !== idx);
+      await salvarConfigSitioIbct({ ...cfgAtual, contratos });
+    };
+
+    window.abrirModalSitioIbct = function(foco) {
       const m = processarConsolidado();
-      const atual = m.sitioAdi > 0 ? String(m.sitioAdi).replace(".", ",") : "20000";
-      const resp = prompt("Informe o valor total adiantado ao Sítio Quinca Donna (ex.: 20000 para R$ 20.000,00):", atual);
-      if (resp === null) return;
-      const val = Math.max(0, R(parseBRL(resp)));
+      const inpAdi = document.getElementById("msValorAdi");
+      const selOrg = document.getElementById("msOrigem");
+      const inpDev = document.getElementById("msDevolvido");
+      if (!inpAdi || !selOrg || !inpDev) return;
+      inpAdi.value = m.sitioAdi > 0 ? m.sitioAdi.toFixed(2) : "20000.00";
+      selOrg.value = m.custeadoPorIbct ? "ibct" : "retiro";
+      inpDev.value = m.adiDevolvido > 0 ? m.adiDevolvido.toFixed(2) : "0.00";
+      document.getElementById("modalSitioIbct").hidden = false;
+      atualizarPreviewSitioIbct();
+      if (foco === "parcial") {
+        inpDev.focus();
+        inpDev.select();
+      } else {
+        inpAdi.focus();
+        inpAdi.select();
+      }
+    };
+
+    window.definirCampoSitio = function(id, val) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.value = Number(val || 0).toFixed(2);
+      atualizarPreviewSitioIbct();
+    };
+
+    window.somarCampoSitio = function(id, delta) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const cur = Math.max(0, R(parseFloat(el.value || "0") || 0));
+      el.value = R(cur + delta).toFixed(2);
+      atualizarPreviewSitioIbct();
+    };
+
+    window.devolverTudoSitioModal = function() {
+      const adi = Math.max(0, R(parseFloat(document.getElementById("msValorAdi")?.value || "0") || 0));
+      definirCampoSitio("msDevolvido", adi);
+    };
+
+    window.atualizarPreviewSitioIbct = function() {
+      const adi = Math.max(0, R(parseFloat(document.getElementById("msValorAdi")?.value || "0") || 0));
+      const isIbct = document.getElementById("msOrigem")?.value === "ibct";
+      const devWrap = document.getElementById("msDevWrap");
+      if (devWrap) devWrap.hidden = !isIbct;
+      const devRaw = Math.max(0, R(parseFloat(document.getElementById("msDevolvido")?.value || "0") || 0));
+      const dev = isIbct ? Math.min(adi, devRaw) : 0;
+      const falta = isIbct ? Math.max(0, R(adi - dev)) : 0;
+      const pv = document.getElementById("msPreview");
+      if (!pv) return;
+      if (!(adi > 0)) {
+        pv.innerHTML = `<span style="color:var(--mu);">Nenhum adiantamento ao Sítio informado.</span>`;
+        return;
+      }
+      pv.innerHTML = isIbct
+        ? `<strong>Resumo:</strong> Adiantado ao Sítio: <strong>${fmt(adi)}</strong> · Devolvido à IBCT: <strong style="color:var(--ok);">${fmt(dev)}</strong> · Falta devolver: <strong style="color:${falta > 0 ? "var(--warn)" : "var(--ok)"};">${fmt(falta)}</strong>`
+        : `<strong>Resumo:</strong> Adiantado ao Sítio: <strong>${fmt(adi)}</strong> saindo direto do caixa do Retiro (sem devolução à IBCT).`;
+    };
+
+    document.getElementById("formSitioIbct").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      const val = Math.max(0, R(parseFloat(document.getElementById("msValorAdi")?.value || "0") || 0));
+      const isIbct = document.getElementById("msOrigem")?.value === "ibct";
+      const devRaw = Math.max(0, R(parseFloat(document.getElementById("msDevolvido")?.value || "0") || 0));
+      const novoDev = isIbct ? Math.min(val, devRaw) : 0;
       const novo = {
         ...(dbData.configMap["hub-sitio-ibct"] || {}),
-        custeadoPorIbct: (dbData.configMap["hub-sitio-ibct"] || {}).custeadoPorIbct !== false,
+        custeadoPorIbct: isIbct,
         valorAdi: val,
-        devolvidoValor: Math.min(val, m.adiDevolvido || 0)
+        devolvidoValor: novoDev,
+        devolvido: isIbct && val > 0 && novoDev >= val - 0.01
       };
+      document.getElementById("modalSitioIbct").hidden = true;
       await salvarConfigSitioIbct(novo, val);
+    });
+
+    window.editarValorAdiantamentoSitio = function() {
+      abrirModalSitioIbct("adi");
     };
 
     window.marcarDevolucaoIbct = async function(modo) {
       const m = processarConsolidado();
       if (!(m.sitioAdi > 0)) return;
+      if (modo === "parcial") {
+        abrirModalSitioIbct("parcial");
+        return;
+      }
       let novoDev = m.adiDevolvido;
       if (modo === "total") {
         if (!confirm(`Confirmar que os ${fmt(m.sitioAdi)} adiantados pela IBCT já foram devolvidos do caixa do Retiro para o caixa da Igreja?`)) return;
@@ -3625,11 +3929,6 @@
       } else if (modo === "zerar") {
         if (!confirm("Voltar o status do adiantamento IBCT para 'A devolver à Igreja'?")) return;
         novoDev = 0;
-      } else if (modo === "parcial") {
-        const sug = m.adiDevolvido > 0 ? String(m.adiDevolvido).replace(".", ",") : String(R(m.sitioAdi / 2)).replace(".", ",");
-        const resp = prompt(`Quanto dos ${fmt(m.sitioAdi)} já foi devolvido à Igreja (IBCT)? (ex.: 10000 para 1ª parcela de 10 mil)`, sug);
-        if (resp === null) return;
-        novoDev = Math.min(m.sitioAdi, Math.max(0, R(parseBRL(resp))));
       }
       const novo = {
         ...(dbData.configMap["hub-sitio-ibct"] || {}),
@@ -3925,28 +4224,53 @@
                     <tbody>
                       ${despManuais.map(e => {
                         const anexos = Array.isArray(e.nfAnexos) ? e.nfAnexos : [];
+                        const contratos = Array.isArray(e.contratoAnexos) ? e.contratoAnexos : [];
+                        const recibos = Array.isArray(e.reciboAnexos) ? e.reciboAnexos : [];
+                        const isPf = e.tipoFornecedor === "pf_recibo";
                         const temNf = !!(e.nf && e.nf.trim() && e.nf.trim().toUpperCase() !== "N/A") || anexos.length > 0;
+                        const travadoPf = isPf && (e.status !== "realizado" || recibos.length === 0 || !e.pfAssinadoOk);
                         return `
                         <tr>
                           <td>${esc(e.data || "-")}</td>
                           <td>
                             <strong>${esc(e.desc || "-")}</strong>
-                            <div style="font-size:11px;color:var(--mu);">${esc(e.forma || "-")} · <span class="badge ${e.status === "realizado" ? "b-ok" : "b-warn"}">${e.status === "realizado" ? "Pago" : "Previsto"}</span></div>
+                            ${isPf ? `<div style="font-size:11px;color:#92400e;font-weight:700;">👷 PF: ${esc(e.pfNome || "-")} ${e.pfCpf ? "· CPF " + esc(e.pfCpf) : ""}</div>` : ""}
+                            ${e.categoria ? `<div style="font-size:10.5px;color:var(--mu);">${esc(e.categoria)}</div>` : ""}
+                            <div style="font-size:11px;color:var(--mu);">${esc(e.forma || "-")} · <span class="badge ${e.status === "realizado" ? "b-ok" : "b-warn"}">${e.status === "realizado" ? "Pago" : (travadoPf ? "🔒 Aguard. Assinatura" : "Previsto")}</span></div>
                           </td>
                           <td>
-                            ${temNf ? `<span class="badge b-ok">🧾 ${esc(e.nf || "NF Anexada")}</span>` : `<span class="badge b-warn">⏳ Sem NF</span>`}
-                            ${anexos.length ? `<div style="display:flex;flex-direction:column;gap:3px;margin-top:4px;">${anexos.map((ax, ai) => `
-                              <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:11px;">
-                                <span style="max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(ax.nome)}">📎 ${esc(ax.nome)}</span>
-                                <button type="button" class="btn-xs" onclick="abrirAnexoExtra('${esc(e.id)}', ${ai})">👁 Ver</button>
+                            ${isPf
+                              ? (recibos.length > 0 && e.pfAssinadoOk
+                                  ? `<span class="badge b-ok">✍️ Recibo Assinado OK</span>`
+                                  : `<span class="badge b-warn">🔒 Aguard. Assinatura (Não Transferir)</span>`)
+                              : (temNf ? `<span class="badge b-ok">🧾 ${esc(e.nf || "NF Anexada")}</span>` : `<span class="badge b-warn">⏳ Sem NF</span>`)}
+                            ${contratos.length ? `<div style="margin-top:3px;"><span class="badge" style="background:#e0e7ff;color:#3730a3;">📄 Contrato (${contratos.length})</span></div>` : ""}
+                            ${contratos.map((ax, ai) => `
+                              <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:11px;margin-top:3px;">
+                                <span style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(ax.nome)}">📄 ${esc(ax.nome)}</span>
+                                <button type="button" class="btn-xs" onclick="abrirAnexoExtra('${esc(e.id)}', ${ai}, 'contrato')">👁</button>
                                 <a class="btn-xs" href="${ax.dataUrl}" download="${esc(ax.nome)}" style="text-decoration:none;">⬇</a>
                               </div>
-                            `).join("")}</div>` : ""}
+                            `).join("")}
+                            ${recibos.map((ax, ai) => `
+                              <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:11px;margin-top:3px;">
+                                <span style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(ax.nome)}">✍️ ${esc(ax.nome)}</span>
+                                <button type="button" class="btn-xs" onclick="abrirAnexoExtra('${esc(e.id)}', ${ai}, 'recibo')">👁</button>
+                                <a class="btn-xs" href="${ax.dataUrl}" download="${esc(ax.nome)}" style="text-decoration:none;">⬇</a>
+                              </div>
+                            `).join("")}
+                            ${anexos.map((ax, ai) => `
+                              <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:11px;margin-top:3px;">
+                                <span style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(ax.nome)}">📎 ${esc(ax.nome)}</span>
+                                <button type="button" class="btn-xs" onclick="abrirAnexoExtra('${esc(e.id)}', ${ai}, 'nf')">👁</button>
+                                <a class="btn-xs" href="${ax.dataUrl}" download="${esc(ax.nome)}" style="text-decoration:none;">⬇</a>
+                              </div>
+                            `).join("")}
                           </td>
-                          <td class="num" style="color:var(--er);font-weight:700;">- ${fmt(e.valor)}</td>
+                          <td class="num" style="color:${e.status === "realizado" ? "var(--er)" : "var(--wn)"};font-weight:700;">${fmt(e.valor)}</td>
                           <td>
-                            <div style="display:flex;gap:4px;flex-wrap:wrap;">
-                              <button type="button" class="btn-xs" onclick="abrirDespesaSimples('${esc(e.id)}')">${anexos.length ? "✏️" : "📎 NF"}</button>
+                            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                              <button type="button" class="btn-xs" onclick="abrirDespesaSimples('${esc(e.id)}')">${isPf ? (recibos.length ? "✏️ / Liberar" : "✍️ Assinar/Anexar") : (anexos.length || contratos.length ? "✏️ Editar" : "📎 Anexar")}</button>
                               <button type="button" class="btn-xs" style="color:var(--er);" onclick="excluirDespesaSimples('${esc(e.id)}')">Excluir</button>
                             </div>
                           </td>
@@ -4630,6 +4954,183 @@
       });
     }
 
+    let dsContratoAnexosTemp = [];
+    let dsReciboAnexosTemp = [];
+
+    function renderListaAnexosTemp(boxId, arr, varName, emptyTxt) {
+      const box = document.getElementById(boxId);
+      if (!box) return;
+      if (!arr.length) {
+        box.innerHTML = `<span style="font-size:11.5px;color:var(--mu);">${emptyTxt}</span>`;
+        return;
+      }
+      box.innerHTML = arr.map((a, idx) => `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;background:var(--sf);border:1px solid var(--bd);border-radius:6px;font-size:12px;">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">📎 ${esc(a.nome)}</span>
+          <span style="display:flex;gap:4px;flex-shrink:0;">
+            <button type="button" class="btn-xs" onclick="abrirAnexoDataUrl('${esc(a.dataUrl)}')">👁 Ver</button>
+            <button type="button" class="btn-xs" style="color:var(--er);" onclick="removerAnexoTemp('${varName}',${idx})">✕</button>
+          </span>
+        </div>
+      `).join("");
+    }
+
+    window.removerAnexoTemp = function(varName, idx) {
+      if (varName === "contrato") {
+        dsContratoAnexosTemp.splice(idx, 1);
+        renderListaAnexosTemp("dsContratoPreview", dsContratoAnexosTemp, "contrato", "Nenhum contrato anexado.");
+      } else if (varName === "recibo") {
+        dsReciboAnexosTemp.splice(idx, 1);
+        renderListaAnexosTemp("dsReciboPreview", dsReciboAnexosTemp, "recibo", "Nenhum recibo assinado anexado.");
+        window.atualizarTravaPf();
+      }
+    };
+
+    window.atualizarTravaPf = function() {
+      const tipo = document.getElementById("dsTipoFornecedor")?.value || "pj_nf";
+      if (tipo !== "pf_recibo") return;
+      const temRecibo = dsReciboAnexosTemp.length > 0;
+      const chk = document.getElementById("dsPfAssinadoOk");
+      const travaBox = document.getElementById("dsPfTravaBox");
+      const btn = document.getElementById("dsSubmitBtn");
+      if (chk) {
+        if (!temRecibo) {
+          chk.checked = false;
+          chk.disabled = true;
+        } else {
+          chk.disabled = false;
+        }
+      }
+      const liberado = temRecibo && !!(chk && chk.checked);
+      if (travaBox) {
+        if (!temRecibo) {
+          travaBox.style.background = "#fef2f2";
+          travaBox.style.color = "#991b1b";
+          travaBox.style.border = "1px solid #fecaca";
+          travaBox.innerHTML = "🔒 TRAVA ATIVA: Anexe o recibo assinado acima para liberar a transferência. Até lá, fica salvo apenas como <u>Previsto (Não Transferir)</u>.";
+        } else if (!liberado) {
+          travaBox.style.background = "#fef9c3";
+          travaBox.style.color = "#854d0e";
+          travaBox.style.border = "1px solid #fde047";
+          travaBox.innerHTML = "✍️ Recibo anexado! Marque a confirmação abaixo se a transferência já foi realizada (Pago).";
+        } else {
+          travaBox.style.background = "#f0fdf4";
+          travaBox.style.color = "#166534";
+          travaBox.style.border = "1px solid #86efac";
+          travaBox.innerHTML = "✅ ASSINATURA CONFERIDA: Pagamento liberado e contabilizado como Despesa Realizada.";
+        }
+      }
+      if (btn) {
+        btn.textContent = liberado ? "✅ Salvar Pagamento Liberado" : "🔒 Salvar como Aguardando Assinatura";
+      }
+    };
+
+    window.atualizarModoDespesaSimples = function() {
+      const tipo = document.getElementById("dsTipoFornecedor")?.value || "pj_nf";
+      const isPf = tipo === "pf_recibo";
+      const isCt = tipo === "pj_contrato";
+      document.getElementById("dsPfBox").hidden = !isPf;
+      document.getElementById("dsContratoWrap").hidden = isPf;
+      document.getElementById("dsNfNumWrap").hidden = isPf;
+      document.getElementById("dsNfFileWrap").querySelector("label").textContent = isPf
+        ? "🧾 Anexar Comprovante de Transferência / PIX (após assinatura, opcional)"
+        : "🧾 Anexar Nota Fiscal / Comprovante PIX (PDF ou Foto)";
+      if (isCt) {
+        document.getElementById("dsContratoWrap").style.borderStyle = "solid";
+      } else {
+        document.getElementById("dsContratoWrap").style.borderStyle = "dashed";
+      }
+      const btn = document.getElementById("dsSubmitBtn");
+      if (!isPf && btn) {
+        const exId = document.getElementById("dsId").value.trim();
+        btn.textContent = exId ? "✅ Atualizar Saída" : "✅ Salvar Saída";
+      }
+      window.atualizarTravaPf();
+    };
+
+    window.gerarReciboPfPdf = function() {
+      if (typeof window.jspdf === "undefined") {
+        return alert("Biblioteca de PDF ainda carregando. Tente novamente em alguns segundos.");
+      }
+      const nome = (document.getElementById("dsPfNome").value || "").trim();
+      const cpf = (document.getElementById("dsPfCpf").value || "").trim();
+      const rg = (document.getElementById("dsPfRg").value || "").trim();
+      const pix = (document.getElementById("dsPfPix").value || "").trim();
+      const desc = (document.getElementById("dsDesc").value || "").trim();
+      const val = R(parseFloat(document.getElementById("dsVal").value || "0"));
+      const dataIso = document.getElementById("dsData").value || new Date().toISOString().slice(0, 10);
+      if (!nome || !(val > 0) || !desc) {
+        return alert("Preencha pelo menos: Descrição do serviço, Valor (R$) e Nome completo do prestador (PF) para gerar o recibo.");
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      doc.setFillColor(30, 58, 95);
+      doc.rect(0, 0, 210, 28, "F");
+      if (typeof IBCT_LOGO_B64 !== "undefined" && IBCT_LOGO_B64) {
+        doc.setFillColor(255, 255, 255);
+        doc.roundedRect(12, 5, 38, 18, 2, 2, "F");
+        doc.addImage(IBCT_LOGO_B64, "PNG", 13.5, 6.3, 35, 14.5);
+      }
+      doc.setTextColor(255, 255, 255);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(13);
+      doc.text("RECIBO DE PRESTAÇÃO DE SERVIÇO (PESSOA FÍSICA)", 55, 13);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9);
+      doc.text("Igreja Batista Central de Taguatinga (IBCT) · CNPJ: 00.108.613/0001-47", 55, 19);
+      doc.text("Retiro Espiritual 2027 — CRÊ SER · Controle Financeiro & Tesouraria", 55, 24);
+
+      let y = 42;
+      doc.setTextColor(30, 41, 59);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(14);
+      doc.text(`VALOR: ${fmt(val)}`, 15, y);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10.5);
+      const dataBr = dataIso.split("-").reverse().join("/");
+      doc.text(`Data prevista / emissão: ${dataBr}`, 130, y);
+
+      y += 12;
+      doc.setFillColor(248, 250, 252);
+      doc.setDrawColor(203, 213, 225);
+      doc.roundedRect(15, y, 180, 46, 3, 3, "FD");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10.5);
+      doc.text("DADOS DO PRESTADOR (PESSOA FÍSICA)", 20, y + 8);
+      doc.setFont("helvetica", "normal");
+      doc.text(`Nome Completo: ${nome}`, 20, y + 16);
+      doc.text(`CPF: ${cpf || "___________________________"}   |   RG: ${rg || "_____________________"}`, 20, y + 24);
+      doc.text(`Chave PIX / Dados Bancários: ${pix || "______________________________________________"}`, 20, y + 32);
+      doc.text(`Serviço / Finalidade: ${desc}`, 20, y + 40);
+
+      y += 58;
+      doc.setFontSize(11);
+      const textoDecl = `Declaro que prestarei / prestei os serviços acima descritos para o Retiro Espiritual 2027 da Igreja Batista Central de Taguatinga (IBCT), no valor combinado de ${fmt(val)}, dando plena e geral quitação após a efetivação do pagamento via ${document.getElementById("dsForma").value || "PIX"} para a chave/conta informada acima.`;
+      const linhas = doc.splitTextToSize(textoDecl, 180);
+      doc.text(linhas, 15, y);
+
+      y += linhas.length * 6 + 18;
+      doc.setDrawColor(100, 116, 139);
+      doc.line(25, y, 115, y);
+      doc.line(130, y, 190, y);
+      doc.setFontSize(9.5);
+      doc.text("Assinatura do Prestador (PF)", 25, y + 6);
+      doc.text("Local e Data", 130, y + 6);
+
+      y += 22;
+      doc.setFillColor(254, 243, 199);
+      doc.roundedRect(15, y, 180, 18, 2, 2, "F");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(9);
+      doc.setTextColor(146, 64, 14);
+      doc.text("USO EXCLUSIVO DA TESOURARIA IBCT:", 20, y + 7);
+      doc.setFont("helvetica", "normal");
+      doc.text("A transferência só deve ser liberada após a assinatura deste documento e anexo no Hub Financeiro.", 20, y + 13);
+
+      const slug = nome.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 28) || "prestador";
+      doc.save(`recibo_pf_${slug}_${dataIso}.pdf`);
+    };
+
     document.getElementById("dsNfFile").addEventListener("change", async function(e) {
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
@@ -4645,19 +5146,63 @@
       renderDsNfPreview();
     });
 
+    document.getElementById("dsContratoFile").addEventListener("change", async function(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      for (const f of files) {
+        try {
+          const item = await lerArquivoNfComoDataUrl(f);
+          dsContratoAnexosTemp.push(item);
+        } catch (err) {
+          alert(err.message || err);
+        }
+      }
+      e.target.value = "";
+      renderListaAnexosTemp("dsContratoPreview", dsContratoAnexosTemp, "contrato", "Nenhum contrato anexado.");
+    });
+
+    document.getElementById("dsReciboFile").addEventListener("change", async function(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      for (const f of files) {
+        try {
+          const item = await lerArquivoNfComoDataUrl(f);
+          dsReciboAnexosTemp.push(item);
+        } catch (err) {
+          alert(err.message || err);
+        }
+      }
+      e.target.value = "";
+      renderListaAnexosTemp("dsReciboPreview", dsReciboAnexosTemp, "recibo", "Nenhum recibo assinado anexado.");
+      window.atualizarTravaPf();
+    });
+
     window.abrirDespesaSimples = function(exId) {
       const ex = exId ? dbData.extras.find(x => x.id === exId) : null;
       document.getElementById("dsId").value = ex ? ex.id : "";
-      document.getElementById("dsModalTitle").textContent = ex ? "✏️ Editar Saída / Anexar Nota Fiscal" : "➖ Registrar Saída / Despesa";
-      document.getElementById("dsSubmitBtn").textContent = ex ? "✅ Atualizar Saída" : "✅ Salvar Saída";
+      document.getElementById("dsModalTitle").textContent = ex ? "✏️ Editar Saída / Documentos" : "➖ Registrar Saída / Despesa";
+      document.getElementById("dsTipoFornecedor").value = ex ? (ex.tipoFornecedor || "pj_nf") : "pj_nf";
+      document.getElementById("dsCategoria").value = ex ? (ex.categoria || "Despesa do Evento") : "Despesa do Evento";
       document.getElementById("dsDesc").value = ex ? (ex.desc || "") : "";
       document.getElementById("dsVal").value = ex ? (ex.valor || "") : "";
       document.getElementById("dsData").value = ex ? (ex.data || new Date().toISOString().slice(0, 10)) : new Date().toISOString().slice(0, 10);
       document.getElementById("dsForma").value = ex ? (ex.forma || "PIX") : "PIX";
       document.getElementById("dsNf").value = ex ? (ex.nf || "") : "";
+      document.getElementById("dsPfNome").value = ex ? (ex.pfNome || "") : "";
+      document.getElementById("dsPfCpf").value = ex ? (ex.pfCpf || "") : "";
+      document.getElementById("dsPfRg").value = ex ? (ex.pfRg || "") : "";
+      document.getElementById("dsPfPix").value = ex ? (ex.pfPix || "") : "";
+      document.getElementById("dsPfAssinadoOk").checked = !!(ex && ex.pfAssinadoOk);
       document.getElementById("dsNfFile").value = "";
+      document.getElementById("dsContratoFile").value = "";
+      document.getElementById("dsReciboFile").value = "";
       dsNfAnexosTemp = ex && Array.isArray(ex.nfAnexos) ? ex.nfAnexos.map(a => ({ ...a })) : [];
+      dsContratoAnexosTemp = ex && Array.isArray(ex.contratoAnexos) ? ex.contratoAnexos.map(a => ({ ...a })) : [];
+      dsReciboAnexosTemp = ex && Array.isArray(ex.reciboAnexos) ? ex.reciboAnexos.map(a => ({ ...a })) : [];
       renderDsNfPreview();
+      renderListaAnexosTemp("dsContratoPreview", dsContratoAnexosTemp, "contrato", "Nenhum contrato anexado.");
+      renderListaAnexosTemp("dsReciboPreview", dsReciboAnexosTemp, "recibo", "Nenhum recibo assinado anexado.");
+      window.atualizarModoDespesaSimples();
       document.getElementById("modalDespesaSimples").hidden = false;
     };
 
@@ -4665,6 +5210,8 @@
       e.preventDefault();
       if (!sb || !navigator.onLine) return alert("Conecte-se à internet para salvar.");
       const exId = document.getElementById("dsId").value.trim();
+      const tipoFornecedor = document.getElementById("dsTipoFornecedor").value;
+      const categoria = document.getElementById("dsCategoria").value;
       const desc = document.getElementById("dsDesc").value.trim();
       const val = R(parseFloat(document.getElementById("dsVal").value));
       const dataIso = document.getElementById("dsData").value;
@@ -4672,20 +5219,39 @@
       const nf = document.getElementById("dsNf").value.trim();
       if (!desc || !(val > 0) || !dataIso) return alert("Preencha descrição, valor e data.");
 
+      const isPf = tipoFornecedor === "pf_recibo";
+      const pfNome = isPf ? document.getElementById("dsPfNome").value.trim() : "";
+      const pfCpf = isPf ? document.getElementById("dsPfCpf").value.trim() : "";
+      const pfRg = isPf ? document.getElementById("dsPfRg").value.trim() : "";
+      const pfPix = isPf ? document.getElementById("dsPfPix").value.trim() : "";
+      if (isPf && !pfNome) return alert("Informe o nome completo do prestador (Pessoa Física).");
+
+      const temRecibo = dsReciboAnexosTemp.length > 0;
+      const pfAssinadoOk = isPf && temRecibo && document.getElementById("dsPfAssinadoOk").checked;
+      const statusFinal = isPf ? (pfAssinadoOk ? "realizado" : "previsto") : "realizado";
+
       const existente = exId ? dbData.extras.find(x => x.id === exId) : null;
       const eid = exId || ("EXT_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6));
       const dados = {
         ...(existente || {}),
         id: eid,
         tipo: "despesa",
-        status: existente?.status || "realizado",
+        status: statusFinal,
+        tipoFornecedor,
         desc,
-        categoria: existente?.categoria || "Despesa do Evento",
+        categoria,
         valor: val,
         data: dataIso,
         forma,
-        nf,
+        nf: isPf ? (pfAssinadoOk ? "Recibo PF Assinado" : "Aguardando Assinatura") : nf,
+        pfNome,
+        pfCpf,
+        pfRg,
+        pfPix,
+        pfAssinadoOk,
         nfAnexos: dsNfAnexosTemp.slice(),
+        contratoAnexos: dsContratoAnexosTemp.slice(),
+        reciboAnexos: dsReciboAnexosTemp.slice(),
         por: operador || "Tesouraria",
         ts: existente?.ts || Date.now(),
         updatedAt: new Date().toISOString()
@@ -4695,7 +5261,11 @@
         if (error) throw error;
         document.getElementById("modalDespesaSimples").hidden = true;
         await carregarTudo();
-        alert(exId ? "✅ Saída / Nota Fiscal atualizada!" : "✅ Saída / Despesa registrada!");
+        if (isPf && !pfAssinadoOk) {
+          alert("🔒 Salvo como Aguardando Assinatura! Lembre-se: só realize a transferência após anexar o recibo assinado e marcar a liberação.");
+        } else {
+          alert(exId ? "✅ Saída / Documentos atualizados!" : "✅ Saída / Despesa registrada!");
+        }
       } catch (err) {
         alert("Erro ao salvar saída: " + (err.message || err));
       }
