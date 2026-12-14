@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v35 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v37 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -375,7 +375,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v35 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v35</strong> (14/12/2026 · <code>hub-financeiro-retiro-2027-v35-2026-12-14</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v37 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v37</strong> (14/12/2026 · <code>hub-financeiro-retiro-2027-v37-2026-12-14</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a> · Leitura: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita: <code>retiro_financeiro_extras</code></div>
     <div class="eco-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;width:100%"><b>🔗 Sistemas IBCT:</b> <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span aria-hidden="true">·</span><a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span aria-hidden="true">·</span><a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span aria-hidden="true">·</span><a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span aria-hidden="true">·</span><a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a></div>
   </footer>
@@ -497,6 +497,7 @@
             <select id="dsForma">
               <option value="PIX">PIX (Conta PagSeguro Retiro)</option>
               <option value="Dinheiro">Dinheiro em Mãos</option>
+              <option value="Cartão Corporativo (PagSeguro / VExpenses)">Cartão Corporativo (PagSeguro / VExpenses)</option>
               <option value="Cartão">Cartão / Transferência</option>
             </select>
           </div>
@@ -660,6 +661,7 @@
             <select id="exForma">
               <option value="PIX">PIX</option>
               <option value="Dinheiro (espécie)">Dinheiro (espécie)</option>
+              <option value="Cartão Corporativo (PagSeguro / VExpenses)">Cartão Corporativo (PagSeguro / VExpenses)</option>
               <option value="Transferência / Orçamento">Transferência / Orçamento</option>
               <option value="Cartão">Cartão</option>
               <option value="Outro">Outro</option>
@@ -1333,6 +1335,10 @@
                 <div class="hbar-bg"><div class="hbar-fill" style="width:${pct}%;background:${d.cor}"></div></div>
               </div>`;
             }).join("")}
+            ${(() => {
+              const sf = calcSaidasPorForma();
+              return sf.vexpenses > 0 ? `<div style="margin-top:10px;padding:7px 10px;border-radius:8px;background:#eff6ff;border:1px solid #bfdbfe;font-size:12px;display:flex;justify-content:space-between;align-items:center;"><span>💳 <strong>Cartão Corporativo (PagSeguro / VExpenses)</strong></span><strong style="color:#1d4ed8;">${fmt(sf.vexpenses)}</strong></div>` : "";
+            })()}
             <div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--bd);">
               <div style="font-size:12px;font-weight:700;color:var(--pr);margin-bottom:6px;">🧾 Auditoria Rápida de Notas Fiscais (${nfTot} itens)</div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:12px;">
@@ -2873,6 +2879,37 @@
       return canais;
     }
 
+    function calcSaidasPorForma() {
+      const saidas = { vexpenses: 0, pix: 0, dinheiro: 0, cartaoOutros: 0, sitio: 0, total: 0 };
+      const addSaida = (forma, val) => {
+        const f = String(forma || "").toLowerCase();
+        const v = Number(val || 0);
+        if (!(v > 0)) return;
+        if (f.includes("vexpenses") || f.includes("corporativo")) saidas.vexpenses = R(saidas.vexpenses + v);
+        else if (f.includes("pix")) saidas.pix = R(saidas.pix + v);
+        else if (f.includes("dinheiro") || f.includes("espécie") || f.includes("especie")) saidas.dinheiro = R(saidas.dinheiro + v);
+        else saidas.cartaoOutros = R(saidas.cartaoOutros + v);
+        saidas.total = R(saidas.total + v);
+      };
+      // Kanban NUCOM pagos
+      dbData.kanban.forEach(c => {
+        const pg = c.pagamento || {};
+        if (pg.pago) addSaida(pg.forma || "PIX", parseBRL(pg.valor));
+      });
+      // Despesas avulsas realizadas (Hub Simples / Completo)
+      dbData.extras.filter(e => e.tipo === "despesa" && e.status === "realizado").forEach(e => {
+        addSaida(e.forma || "PIX", parseBRL(e.valor));
+      });
+      // Adiantamento ao Sítio
+      const acertoCfg = dbData.configMap["acerto_local"] || {};
+      const sitioAdi = Number(acertoCfg.adi || 0);
+      if (sitioAdi > 0) {
+        saidas.sitio = R(sitioAdi);
+        saidas.total = R(saidas.total + sitioAdi);
+      }
+      return saidas;
+    }
+
     function aplicarModoHub() {
       const isSimples = hubModo === "simples";
       const btnModo = document.getElementById("btnModoHub");
@@ -2929,6 +2966,7 @@
     function renderModoSimples(m) {
       const cam = calcCamisetasResumo();
       const canais = calcCanaisCaixa();
+      const saidasForma = calcSaidasPorForma();
       const totalEntradas = R(m.insPago + cam.pagasVal + m.cantinaPago + m.extraRecReal + m.extraParcReal);
       const totalSaidas = R(m.despRealizada);
       const saldoCaixa = R(totalEntradas - totalSaidas);
@@ -3080,10 +3118,11 @@
             <div class="simples-line"><span>Outras entradas / Ofertas / Parcerias</span><strong style="color:var(--ok);">${fmt(R(m.extraRecReal + m.extraParcReal))}</strong></div>
             <div class="simples-line simples-total"><span>Total de Entradas</span><span style="color:var(--ok);">${fmt(totalEntradas)}</span></div>
             <div class="simples-line" style="margin-top:8px;"><span>Saídas / Despesas pagas</span><strong style="color:var(--er);">- ${fmt(totalSaidas)}</strong></div>
+            ${saidasForma.vexpenses > 0 ? `<div class="simples-line" style="font-size:12px;color:var(--mu);padding-left:10px;"><span>↳ Cartão Corporativo (PagSeguro / VExpenses)</span><strong style="color:#1d4ed8;">- ${fmt(saidasForma.vexpenses)}</strong></div>` : ""}
             <div class="simples-line simples-total"><span>Saldo Líquido em Caixa</span><span style="color:var(--pr);">${fmt(saldoCaixa)}</span></div>
           </div>
 
-          <div class="simples-box">
+          <div class="simples-box sec-bl">
             <h3>📱 Conferência por Canal (PagSeguro × Dinheiro)</h3>
             <div class="simples-line"><span>PIX (Conta PagSeguro do Retiro)</span><strong>${fmt(canais.pix)}</strong></div>
             <div class="simples-line"><span>Dinheiro em Mãos</span><strong>${fmt(canais.dinheiro)}</strong></div>
@@ -3092,6 +3131,19 @@
             <div class="simples-line simples-total"><span>Total Conferido</span><span>${fmt(R(canais.pix + canais.dinheiro + canais.cartao + canais.outros))}</span></div>
             <div style="font-size:12px;color:var(--mu);margin-top:8px;">
               Dica: o valor de <strong>PIX</strong> inclui eventuais centavos de identificação (,99 / ,98 / ,97) para bater exato com o extrato do celular do PagSeguro.
+            </div>
+          </div>
+
+          <div class="simples-box sec-er">
+            <h3>💳 Saídas por Forma (incl. VExpenses)</h3>
+            <div class="simples-line"><span><strong>💳 Cartão Corporativo (PagSeguro / VExpenses)</strong></span><strong style="color:#1d4ed8;">${fmt(saidasForma.vexpenses)}</strong></div>
+            <div class="simples-line"><span>PIX (Conta PagSeguro do Retiro)</span><strong>${fmt(saidasForma.pix)}</strong></div>
+            <div class="simples-line"><span>Dinheiro em Mãos</span><strong>${fmt(saidasForma.dinheiro)}</strong></div>
+            <div class="simples-line"><span>Cartão / Transferência / Boleto</span><strong>${fmt(saidasForma.cartaoOutros)}</strong></div>
+            ${saidasForma.sitio > 0 ? `<div class="simples-line"><span>Sítio Quinca Donna (Adiantamento)</span><strong>${fmt(saidasForma.sitio)}</strong></div>` : ""}
+            <div class="simples-line simples-total"><span>Total de Saídas Pagas</span><span style="color:var(--er);">${fmt(saidasForma.total)}</span></div>
+            <div style="font-size:12px;color:var(--mu);margin-top:8px;">
+              Soma automaticamente as despesas avulsas pagas e os pagamentos marcados no Kanban NUCOM para prestação de contas no <strong>VExpenses</strong>.
             </div>
           </div>
         </div>
@@ -4083,6 +4135,7 @@
         const m = processarConsolidado();
         const cam = calcCamisetasResumo();
         const canais = calcCanaisCaixa();
+        const saidasForma = calcSaidasPorForma();
         const totalEntradas = R(m.insPago + cam.pagasVal + m.cantinaPago + m.extraRecReal + m.extraParcReal);
         const totalSaidas = R(m.despRealizada);
         const saldoCaixa = R(totalEntradas - totalSaidas);
@@ -4101,11 +4154,19 @@
           ["TOTAL DE SAÍDAS / DESPESAS PAGAS", totalSaidas],
           ["SALDO LÍQUIDO EM CAIXA", saldoCaixa],
           [],
-          ["2. CONFERÊNCIA POR CANAL", "Valor (R$)"],
+          ["2. CONFERÊNCIA POR CANAL (ENTRADAS)", "Valor (R$)"],
           ["PIX (Conta PagSeguro do Retiro)", canais.pix],
           ["Dinheiro em Mãos", canais.dinheiro],
           ["Cartão (Maquininha)", canais.cartao],
           ["Outros / Transferência", canais.outros],
+          [],
+          ["2B. SAÍDAS POR FORMA DE PAGAMENTO", "Valor (R$)"],
+          ["Cartão Corporativo (PagSeguro / VExpenses)", saidasForma.vexpenses],
+          ["PIX (Conta PagSeguro do Retiro)", saidasForma.pix],
+          ["Dinheiro em Mãos", saidasForma.dinheiro],
+          ["Cartão / Transferência / Boleto", saidasForma.cartaoOutros],
+          ["Sítio Quinca Donna (Adiantamento)", saidasForma.sitio],
+          ["TOTAL DE SAÍDAS PAGAS", saidasForma.total],
           [],
           ["3. VALORES A RECEBER", "Valor (R$)"],
           ["Inscrições a Receber (Parcelas)", m.insAReceber],
