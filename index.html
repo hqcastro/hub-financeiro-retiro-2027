@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v46 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v47 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -786,7 +786,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v46 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v46</strong> (14/12/2026 · <code>hub-financeiro-retiro-2027-v46-2026-12-14</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v47 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v47</strong> (14/12/2026 · <code>hub-financeiro-retiro-2027-v47-2026-12-14</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a> · Leitura: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita: <code>retiro_financeiro_extras</code></div>
     <div class="eco-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;width:100%"><b>🔗 Sistemas IBCT:</b> <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span aria-hidden="true">·</span><a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span aria-hidden="true">·</span><a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span aria-hidden="true">·</span><a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span aria-hidden="true">·</span><a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a></div>
   </footer>
@@ -916,7 +916,7 @@
         <div class="row2">
           <div class="field">
             <label>Valor (R$)</label>
-            <input type="number" step="0.01" min="0.01" id="dsVal" required>
+            <input type="text" inputmode="decimal" id="dsVal" placeholder="Ex.: 500,00" required oninput="atualizarComposicaoRpa()" onblur="formatarInputBrl(this)">
           </div>
           <div class="field">
             <label>Data do pagamento / previsão</label>
@@ -978,9 +978,10 @@
             </div>
             <div class="field">
               <label>INSS calculado pela Contabilidade (R$, opcional)</label>
-              <input type="number" step="0.01" min="0" id="dsPfInss" placeholder="Ex.: 0,00 (pago pela IBCT)">
+              <input type="text" inputmode="decimal" id="dsPfInss" placeholder="Ex.: 0,00 (pago pela IBCT)" oninput="atualizarComposicaoRpa()" onblur="formatarInputBrl(this, true)">
             </div>
           </div>
+          <div id="dsPfCompBox" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 10px;border-radius:8px;background:#fef3c7;border:1px solid #fcd34d;margin-bottom:8px;font-size:12px;color:#78350f;"></div>
           <div style="padding:8px 10px;border:1px dashed #d97706;border-radius:8px;background:#fff;margin-bottom:8px;">
             <label style="font-size:12px;font-weight:700;color:#92400e;display:block;margin-bottom:4px;">✍️ Anexar RPA Emitida pela Contabilidade e Assinada pelo Prestador (Foto ou PDF)</label>
             <input type="file" id="dsReciboFile" accept="application/pdf,image/*" multiple style="padding:4px;">
@@ -1526,16 +1527,18 @@
           const exContratos = Array.isArray(ex.contratoAnexos) ? ex.contratoAnexos : [];
           const exRecibos = Array.isArray(ex.reciboAnexos) ? ex.reciboAnexos : [];
           const isPf = ex.tipoFornecedor === "pf_recibo";
+          const vInss = isPf ? parseBRL(ex.pfInss || 0) : 0;
+          const vTotal = R(v + vInss);
           const exTemNf = isPf ? (exRecibos.length > 0 && !!ex.pfAssinadoOk) : (!!(ex.nf && ex.nf.trim() && ex.nf.trim().toUpperCase() !== "N/A") || exAnexos.length > 0);
           if (ex.status === "realizado") {
-            extraDespReal = R(extraDespReal + v);
-            extraDespMap[chave].real = R(extraDespMap[chave].real + v);
-            dreDespesasCat[chave] = R((dreDespesasCat[chave] || 0) + v);
+            extraDespReal = R(extraDespReal + vTotal);
+            extraDespMap[chave].real = R(extraDespMap[chave].real + vTotal);
+            dreDespesasCat[chave] = R((dreDespesasCat[chave] || 0) + vTotal);
           } else {
-            extraDespPrev = R(extraDespPrev + v);
-            extraDespMap[chave].prev = R(extraDespMap[chave].prev + v);
+            extraDespPrev = R(extraDespPrev + vTotal);
+            extraDespMap[chave].prev = R(extraDespMap[chave].prev + vTotal);
             projecaoMeses[ym] = projecaoMeses[ym] || { ins: 0, recExtra: 0, despExtra: 0 };
-            projecaoMeses[ym].despExtra = R(projecaoMeses[ym].despExtra + v);
+            projecaoMeses[ym].despExtra = R(projecaoMeses[ym].despExtra + vTotal);
           }
           if (ex.status === "realizado" || isPf || exContratos.length > 0) {
             nfsLista.push({
@@ -1543,7 +1546,7 @@
               extraId: ex.id || "",
               docTipo: isPf ? "pf" : "pj",
               desc: ex.desc,
-              valor: v,
+              valor: vTotal,
               pago: ex.status === "realizado",
               forma: ex.forma || "-",
               data: ex.data || "-",
@@ -2165,7 +2168,7 @@
                   <td>${esc(ex.cat)}</td>
                   <td>${esc(ex.origem || "-")}</td>
                   <td>${esc(ex.nf || "-")}</td>
-                  <td class="num"><strong>${fmt(parseBRL(ex.valor))}</strong></td>
+                  <td class="num"><strong>${fmt(R(parseBRL(ex.valor) + (ex.tipo === "despesa" && ex.tipoFornecedor === "pf_recibo" ? parseBRL(ex.pfInss || 0) : 0)))}</strong></td>
                   <td><button type="button" class="btn-xs" onclick="abrirModalExtra('${ex.id}')">Editar</button></td>
                 </tr>`;
               }).join("") : `<tr><td colspan="8" style="color:var(--mu);">Nenhum lançamento extra cadastrado ainda. Clique em <strong>+ Novo Lançamento</strong> ou em <strong>🧪 Gerar Pacote Simulado</strong> para testar os relatórios.</td></tr>`}
@@ -3637,7 +3640,8 @@
       });
       // Despesas avulsas realizadas (Hub Simples / Completo)
       dbData.extras.filter(e => e.tipo === "despesa" && e.status === "realizado").forEach(e => {
-        addSaida(e.forma || "PIX", parseBRL(e.valor));
+        const vTot = R(parseBRL(e.valor) + (e.tipoFornecedor === "pf_recibo" ? parseBRL(e.pfInss || 0) : 0));
+        addSaida(e.forma || "PIX", vTot);
       });
       // Adiantamento ao Sítio (sai do caixa apenas o que já foi devolvido à IBCT ou pago direto pelo Retiro)
       const acertoCfg = dbData.configMap["acerto"] || {};
@@ -4120,7 +4124,7 @@
       const recManuais = dbData.extras.filter(e => e.tipo === "receita");
       const despManuais = dbData.extras.filter(e => e.tipo === "despesa");
       const recManuaisTot = R(recManuais.reduce((a, e) => a + (Number(e.valor) || 0), 0));
-      const despManuaisTot = R(despManuais.reduce((a, e) => a + (Number(e.valor) || 0), 0));
+      const despManuaisTot = R(despManuais.reduce((a, e) => a + parseBRL(e.valor) + (e.tipoFornecedor === "pf_recibo" ? parseBRL(e.pfInss || 0) : 0), 0));
       const despSemNfCount = despManuais.filter(e => !((e.nf && e.nf.trim() && e.nf.trim().toUpperCase() !== "N/A") || (Array.isArray(e.nfAnexos) && e.nfAnexos.length > 0))).length;
       document.getElementById("tab-s-caixa").innerHTML = `
         <div class="simples-banner" style="margin-bottom:14px;">
@@ -4281,7 +4285,10 @@
                               </div>
                             `).join("")}
                           </td>
-                          <td class="num" style="color:${e.status === "realizado" ? "var(--er)" : "var(--wn)"};font-weight:700;">${fmt(e.valor)}</td>
+                          <td class="num" style="color:${e.status === "realizado" ? "var(--er)" : "var(--wn)"};font-weight:700;">
+                            ${fmt(R(parseBRL(e.valor) + (isPf ? parseBRL(e.pfInss || 0) : 0)))}
+                            ${isPf && parseBRL(e.pfInss || 0) > 0 ? `<div style="font-size:10px;color:var(--mu);font-weight:500;">Serv. ${fmt(parseBRL(e.valor))} + INSS ${fmt(parseBRL(e.pfInss))}</div>` : ""}
+                          </td>
                           <td>
                             <div style="display:flex;gap:5px;flex-wrap:wrap;">
                               <button type="button" class="btn-xs" onclick="abrirDespesaSimples('${esc(e.id)}')">${isPf ? (recibos.length ? "✏️ Editar / Liberar" : "✏️ Editar / RPA") : (anexos.length || contratos.length ? "✏️ Editar" : "✏️ Editar / NF")}</button>
@@ -5039,6 +5046,35 @@
       }
     };
 
+    window.formatarInputBrl = function(el, permitirZero) {
+      if (!el) return;
+      const raw = String(el.value || "").trim();
+      if (!raw) {
+        if (typeof window.atualizarComposicaoRpa === "function") window.atualizarComposicaoRpa();
+        return;
+      }
+      const n = R(parseBRL(raw));
+      if (n > 0 || (permitirZero && n === 0)) {
+        el.value = n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+      if (typeof window.atualizarComposicaoRpa === "function") window.atualizarComposicaoRpa();
+    };
+
+    window.atualizarComposicaoRpa = function() {
+      const box = document.getElementById("dsPfCompBox");
+      if (!box) return;
+      const tipo = document.getElementById("dsTipoFornecedor")?.value || "pj_nf";
+      if (tipo !== "pf_recibo") return;
+      const serv = R(parseBRL(document.getElementById("dsVal")?.value || "0"));
+      const inss = R(parseBRL(document.getElementById("dsPfInss")?.value || "0"));
+      const tot = R(serv + inss);
+      box.innerHTML = `
+        <span>💼 Serviço (Prestador): <strong>${fmt(serv)}</strong></span>
+        <span>🏛️ (+) INSS (IBCT): <strong>${fmt(inss)}</strong></span>
+        <span>💰 (=) Total no Caixa: <strong style="color:#92400e;font-size:13px;">${fmt(tot)}</strong></span>
+      `;
+    };
+
     window.copiarDadosRpaContabilidade = async function() {
       const nome = (document.getElementById("dsPfNome")?.value || "").trim();
       const cpf = (document.getElementById("dsPfCpf")?.value || "").trim();
@@ -5048,7 +5084,8 @@
       const desc = (document.getElementById("dsDesc")?.value || "").trim();
       const dataIso = document.getElementById("dsData")?.value || "";
       const dataBr = dataIso ? dataIso.split("-").reverse().join("/") : "";
-      const val = R(parseFloat(document.getElementById("dsVal")?.value || "0"));
+      const val = R(parseBRL(document.getElementById("dsVal")?.value || "0"));
+      const inss = R(parseBRL(document.getElementById("dsPfInss")?.value || "0"));
       if (!nome || !cpf || !desc || !(val > 0)) {
         return alert("Preencha pelo menos Nome completo, CPF, Serviço prestado (descrição) e Valor (R$) antes de copiar para a Contabilidade.");
       }
@@ -5063,7 +5100,8 @@
         `Endereço completo: ${end || "(informar)"}`,
         `Serviço prestado: ${desc}`,
         `Data da prestação do serviço: ${dataBr || "(informar)"}`,
-        `Valor: ${fmt(val)}`
+        `Valor: ${fmt(val)}`,
+        ...(inss > 0 ? [`INSS (IBCT): ${fmt(inss)} · Total Caixa: ${fmt(R(val + inss))}`] : [])
       ].join("\n");
       try {
         await navigator.clipboard.writeText(txt);
@@ -5093,6 +5131,7 @@
         const exId = document.getElementById("dsId").value.trim();
         btn.textContent = exId ? "✅ Atualizar Saída" : "✅ Salvar Saída";
       }
+      window.atualizarComposicaoRpa();
       window.atualizarTravaPf();
     };
 
@@ -5106,9 +5145,9 @@
       const nascBr = nascIso ? nascIso.split("-").reverse().join("/") : "____/____/______";
       const end = (document.getElementById("dsPfEnd").value || "").trim();
       const pix = (document.getElementById("dsPfPix").value || "").trim();
-      const inss = R(parseFloat(document.getElementById("dsPfInss").value || "0"));
+      const inss = R(parseBRL(document.getElementById("dsPfInss").value || "0"));
       const desc = (document.getElementById("dsDesc").value || "").trim();
-      const val = R(parseFloat(document.getElementById("dsVal").value || "0"));
+      const val = R(parseBRL(document.getElementById("dsVal").value || "0"));
       const dataIso = document.getElementById("dsData").value || new Date().toISOString().slice(0, 10);
       if (!nome || !(val > 0) || !desc) {
         return alert("Preencha pelo menos: Serviço prestado (descrição), Valor (R$) e Nome completo do prestador (PF) para gerar a ficha.");
@@ -5228,7 +5267,8 @@
       document.getElementById("dsTipoFornecedor").value = ex ? (ex.tipoFornecedor || "pj_nf") : "pj_nf";
       document.getElementById("dsCategoria").value = ex ? (ex.categoria || "Despesa do Evento") : "Despesa do Evento";
       document.getElementById("dsDesc").value = ex ? (ex.desc || "") : "";
-      document.getElementById("dsVal").value = ex ? (ex.valor || "") : "";
+      const vNum = ex ? R(parseBRL(ex.valor || 0)) : 0;
+      document.getElementById("dsVal").value = (ex && vNum > 0) ? vNum.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "";
       document.getElementById("dsData").value = ex ? (ex.data || new Date().toISOString().slice(0, 10)) : new Date().toISOString().slice(0, 10);
       document.getElementById("dsForma").value = ex ? (ex.forma || "PIX") : "PIX";
       document.getElementById("dsNf").value = ex ? (ex.nf || "") : "";
@@ -5237,7 +5277,8 @@
       document.getElementById("dsPfNasc").value = ex ? (ex.pfNasc || "") : "";
       document.getElementById("dsPfEnd").value = ex ? (ex.pfEnd || "") : "";
       document.getElementById("dsPfPix").value = ex ? (ex.pfPix || "") : "";
-      document.getElementById("dsPfInss").value = ex && ex.pfInss ? ex.pfInss : "";
+      const inssNum = ex ? R(parseBRL(ex.pfInss || 0)) : 0;
+      document.getElementById("dsPfInss").value = (ex && inssNum > 0) ? inssNum.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "";
       document.getElementById("dsPfAssinadoOk").checked = !!(ex && ex.pfAssinadoOk);
       document.getElementById("dsNfFile").value = "";
       document.getElementById("dsContratoFile").value = "";
@@ -5259,7 +5300,7 @@
       const tipoFornecedor = document.getElementById("dsTipoFornecedor").value;
       const categoria = document.getElementById("dsCategoria").value;
       const desc = document.getElementById("dsDesc").value.trim();
-      const val = R(parseFloat(document.getElementById("dsVal").value));
+      const val = R(parseBRL(document.getElementById("dsVal").value));
       const dataIso = document.getElementById("dsData").value;
       const forma = document.getElementById("dsForma").value;
       const nf = document.getElementById("dsNf").value.trim();
@@ -5271,7 +5312,7 @@
       const pfNasc = isPf ? document.getElementById("dsPfNasc").value : "";
       const pfEnd = isPf ? document.getElementById("dsPfEnd").value.trim() : "";
       const pfPix = isPf ? document.getElementById("dsPfPix").value.trim() : "";
-      const pfInss = isPf ? R(parseFloat(document.getElementById("dsPfInss").value || "0")) : 0;
+      const pfInss = isPf ? R(parseBRL(document.getElementById("dsPfInss").value || "0")) : 0;
       if (isPf && !pfNome) return alert("Informe o nome completo do prestador (Pessoa Física).");
 
       const temRecibo = dsReciboAnexosTemp.length > 0;
@@ -5588,7 +5629,8 @@
         });
         dbData.extras.filter(e => e.status === "realizado").forEach(e => {
           const nfTxt = [e.nf || "", (Array.isArray(e.nfAnexos) && e.nfAnexos.length) ? `(${e.nfAnexos.length} anexo)` : ""].filter(Boolean).join(" ");
-          aoaLan.push([e.data || "", e.tipo === "despesa" ? "Despesa" : "Extra/Oferta", e.desc || "", e.forma || "", "", nfTxt, e.tipo === "despesa" ? "Saída" : "Entrada", Number(e.valor || 0)]);
+          const vExTot = R(parseBRL(e.valor) + (e.tipo === "despesa" && e.tipoFornecedor === "pf_recibo" ? parseBRL(e.pfInss || 0) : 0));
+          aoaLan.push([e.data || "", e.tipo === "despesa" ? "Despesa" : "Extra/Oferta", e.desc || "", e.forma || "", "", nfTxt, e.tipo === "despesa" ? "Saída" : "Entrada", vExTot]);
         });
 
         const blob = gerarXlsxNativo([
