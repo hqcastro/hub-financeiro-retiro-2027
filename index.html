@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v32 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v33 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -265,6 +265,39 @@
       .simples-banner { background: #064e3b; border-color: #059669; color: #d1fae5; }
     }
 
+
+    /* === v33: Padrao visual Moderacao das Inscricoes (contornos coloridos + visao grafica rapida) === */
+    :root { --bl: #2563eb; --er: #b91c1c; --wn: #b45309; }
+    .kpi { border-left: 4px solid var(--pr); transition: transform .12s ease, box-shadow .12s ease; }
+    .kpi:hover { box-shadow: 0 4px 12px rgba(15,23,42,0.08); }
+    .kpi.sec-ok, .panel.sec-ok, .chart-card.sec-ok, .simples-box.sec-ok, .card.sec-ok { border-left: 4px solid var(--ok); }
+    .kpi.sec-bl, .panel.sec-bl, .chart-card.sec-bl, .simples-box.sec-bl, .card.sec-bl { border-left: 4px solid var(--bl); }
+    .kpi.sec-wn, .panel.sec-wn, .chart-card.sec-wn, .simples-box.sec-wn, .card.sec-wn { border-left: 4px solid var(--wn); }
+    .kpi.sec-er, .panel.sec-er, .chart-card.sec-er, .simples-box.sec-er, .card.sec-er { border-left: 4px solid var(--er); }
+    .kpi.sec-pr, .panel.sec-pr, .chart-card.sec-pr, .simples-box.sec-pr, .card.sec-pr { border-left: 4px solid var(--pr); }
+    .kpi.sec-ac, .panel.sec-ac, .chart-card.sec-ac, .simples-box.sec-ac, .card.sec-ac { border-left: 4px solid var(--ac); }
+    .simples-banner { border-left: 4px solid var(--ok) !important; }
+    .dre-box { border-left: 4px solid var(--pr); }
+    .dre-box.hoje { border-left-color: var(--bl); }
+    .dre-box.futuro { border-left-color: var(--wn); }
+    .dre-box.total { border-left-color: var(--ok); }
+    .hub-quick-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .hub-quick-card { background: var(--sf); border: 1px solid var(--bd); border-left: 4px solid var(--bl); border-radius: 12px; padding: 12px 15px; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }
+    .hub-quick-card.ok { border-left-color: var(--ok); }
+    .hub-quick-card.wn { border-left-color: var(--wn); }
+    .hub-quick-hdr { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--tx); }
+    .hub-bar-wrap { background: var(--bg); border: 1px solid var(--bd); border-radius: 999px; height: 12px; overflow: hidden; display: flex; margin: 4px 0 6px; }
+    .hub-bar-seg { height: 100%; transition: width .25s ease; }
+    .hub-bar-leg { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11.5px; color: var(--mu); }
+    .hub-dot { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
+    .hub-mini-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .hub-mini-box { background: var(--sf); border: 1px solid var(--bd); border-top: 3px solid var(--bd); border-radius: 10px; padding: 9px 11px; }
+    .hub-mini-box.ok { border-top-color: var(--ok); }
+    .hub-mini-box.bl { border-top-color: var(--bl); }
+    .hub-mini-box.wn { border-top-color: var(--wn); }
+    .hub-mini-box.er { border-top-color: var(--er); }
+    .hub-mini-box b { display: block; font-size: 18px; line-height: 1.2; color: var(--tx); }
+    .hub-mini-box span { font-size: 11.5px; color: var(--mu); font-weight: 600; }
   </style>
 </head>
 <body>
@@ -314,6 +347,7 @@
     <div id="testBanner" class="test-banner no-print" hidden></div>
 
     <div class="kpi-grid" id="kpiGrid"></div>
+    <div id="hubQuickStrip" class="hub-quick-strip no-print"></div>
 
     <div class="tabs no-print" id="tabsBarSimples" hidden>
       <button type="button" class="tab active" data-stab="s-pix">📥 1. Baixa do PagSeguro (PIX)</button>
@@ -341,7 +375,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v32 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v32</strong> (14/12/2026 · <code>hub-financeiro-retiro-2027-v32-2026-12-14</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v33 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v33</strong> (14/12/2026 · <code>hub-financeiro-retiro-2027-v33-2026-12-14</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a> · Leitura: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita: <code>retiro_financeiro_extras</code></div>
     <div class="eco-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;width:100%"><b>🔗 Sistemas IBCT:</b> <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span aria-hidden="true">·</span><a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span aria-hidden="true">·</span><a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span aria-hidden="true">·</span><a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span aria-hidden="true">·</span><a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a></div>
   </footer>
@@ -1125,29 +1159,64 @@
     function renderAll() {
       const m = processarConsolidado();
 
-      // KPIs
+      // KPIs (contornos coloridos padronizados)
       document.getElementById("kpiGrid").innerHTML = `
-        <div class="kpi">
+        <div class="kpi sec-ok">
           <div class="lbl">Receita Realizada (Caixa)</div>
           <div class="val val-ok">${fmt(m.recRealizada)}</div>
           <div class="sub">Inscrições: ${fmt(m.insPago)} · Camisetas: ${fmt(m.camPagasVal)} · Cantina: ${fmt(m.cantinaPago)} · Extras: ${fmt(R(m.extraRecReal + m.extraParcReal))}</div>
         </div>
-        <div class="kpi">
+        <div class="kpi sec-er">
           <div class="lbl">Despesa Realizada (Caixa)</div>
           <div class="val val-red">${fmt(m.despRealizada)}</div>
           <div class="sub">Kanban Fornecedores: ${fmt(m.kanbanPago)} · Avulsas: ${fmt(m.extraDespReal)}</div>
         </div>
-        <div class="kpi">
+        <div class="kpi sec-bl">
           <div class="lbl">Saldo Atual em Caixa</div>
           <div class="val ${m.saldoCaixa >= 0 ? "val-ok" : "val-red"}">${fmt(m.saldoCaixa)}</div>
           <div class="sub">Disponível hoje antes das obrigações futuras</div>
         </div>
-        <div class="kpi">
+        <div class="kpi ${m.saldoProjetado >= 0 ? "sec-ok" : "sec-er"}">
           <div class="lbl">Saldo Projetado Final</div>
           <div class="val ${m.saldoProjetado >= 0 ? "val-ok" : "val-red"}">${fmt(m.saldoProjetado)}</div>
           <div class="sub">A receber (6× + Cantina): +${fmt(R(m.insAReceber + m.cantinaAReceber))} · Sítio a pagar: -${fmt(m.sitioSaldoAPagar)}</div>
         </div>
       `;
+
+      // Faixa de Visao Grafica Rapida da Tesouraria
+      const qStrip = document.getElementById("hubQuickStrip");
+      if (qStrip) {
+        const pInsRec = m.insContratado > 0 ? Math.min(100, Math.round((m.insPago / m.insContratado) * 100)) : 0;
+        const pInsAb = m.insContratado > 0 ? Math.max(0, 100 - pInsRec) : 0;
+        const pCobCaixa = m.despProjetadaTotal > 0 ? Math.min(100, Math.round((m.recRealizada / m.despProjetadaTotal) * 100)) : 0;
+        const pCobFalta = m.despProjetadaTotal > 0 ? Math.max(0, 100 - pCobCaixa) : 0;
+        qStrip.innerHTML = `
+          <div class="hub-quick-card ok">
+            <div class="hub-quick-hdr"><span>💳 Arrecadação das Inscrições</span><span>${pInsRec}% recebido</span></div>
+            <div class="hub-bar-wrap">
+              <div class="hub-bar-seg" style="width:${pInsRec}%;background:var(--ok)"></div>
+              <div class="hub-bar-seg" style="width:${pInsAb}%;background:#fbbf24"></div>
+            </div>
+            <div class="hub-bar-leg">
+              <span><span class="hub-dot" style="background:var(--ok)"></span>Recebido: <b>${fmt(m.insPago)}</b></span>
+              <span><span class="hub-dot" style="background:#fbbf24"></span>A receber: <b>${fmt(m.insAReceber)}</b></span>
+              <span>Total contratado: <b>${fmt(m.insContratado)}</b></span>
+            </div>
+          </div>
+          <div class="hub-quick-card ${pCobCaixa >= 100 ? "ok" : "bl"}">
+            <div class="hub-quick-hdr"><span>🛡️ Cobertura das Despesas Projetadas</span><span>${pCobCaixa}% em caixa</span></div>
+            <div class="hub-bar-wrap">
+              <div class="hub-bar-seg" style="width:${pCobCaixa}%;background:var(--bl)"></div>
+              <div class="hub-bar-seg" style="width:${pCobFalta}%;background:#cbd5e1"></div>
+            </div>
+            <div class="hub-bar-leg">
+              <span><span class="hub-dot" style="background:var(--bl)"></span>Entradas atuais: <b>${fmt(m.recRealizada)}</b></span>
+              <span><span class="hub-dot" style="background:#cbd5e1"></span>Despesas totais: <b>${fmt(m.despProjetadaTotal)}</b></span>
+              <span>Saldo final proj.: <b class="${m.saldoProjetado >= 0 ? "val-ok" : "val-red"}">${fmt(m.saldoProjetado)}</b></span>
+            </div>
+          </div>
+        `;
+      }
 
       // TAB 0: Dashboard Gráfico
       const cobAtual = m.despProjetadaTotal > 0 ? Math.min(100, Math.round((m.recRealizada / m.despProjetadaTotal) * 100)) : 100;
@@ -1179,7 +1248,7 @@
 
       document.getElementById("tab-dash").innerHTML = `
         <div class="dash-grid">
-          <div class="chart-card">
+          <div class="chart-card ${m.saldoProjetado >= 0 ? "sec-ok" : "sec-er"}">
             <h3>
               <span>🩺 Saúde Financeira &amp; Ponto de Equilíbrio</span>
               <span class="health-pill ${healthCls}">${healthTxt}</span>
@@ -1197,12 +1266,12 @@
             </div>
           </div>
 
-          <div class="chart-card">
+          <div class="chart-card sec-bl">
             <h3><span>📊 Receitas × Despesas (Realizado vs. Projetado)</span></h3>
             ${svgCompBars(m)}
           </div>
 
-          <div class="chart-card">
+          <div class="chart-card sec-ok">
             <h3><span>🍩 Composição das Receitas Projetadas</span></h3>
             <div class="donut-wrap">
               ${svgDonut(recComp, recTotComp)}
@@ -1217,7 +1286,7 @@
             </div>
           </div>
 
-          <div class="chart-card">
+          <div class="chart-card sec-er">
             <h3><span>📉 Composição das Despesas</span></h3>
             ${despComp.map(d => {
               const pct = Math.round((d.val / despMax) * 100);
@@ -1237,7 +1306,7 @@
           </div>
         </div>
 
-        <div class="chart-card">
+        <div class="chart-card sec-ac">
           <h3><span>📅 Evolução Mensal — Parcelas a Receber (até 6×) &amp; Saldo Acumulado</span></h3>
           ${svgFluxoMensal(m)}
         </div>
@@ -1274,7 +1343,7 @@
           </div>
         </div>
 
-        <div class="panel">
+        <div class="panel sec-bl">
           <h2>
             <span>Demonstrativo Contábil por Conta — Receitas &amp; Despesas (Atual × Futuro)</span>
             <button type="button" class="btn btn-primary no-print" onclick="abrirModalExtra(null)">+ Lançar Receita / Parceria / Despesa</button>
@@ -1346,8 +1415,8 @@
       const mesesOrd = Object.keys(m.projecaoMeses).sort();
       let acum = m.saldoCaixa;
       document.getElementById("tab-projecao").innerHTML = `
-        <div class="panel">
-          <h2>Projeção de Fluxo de Caixa Mês a Mês (Parcelas até 6× + Previstos)</h2>
+        <div class="panel sec-bl">
+          <h2>📅 Projeção de Fluxo de Caixa Mês a Mês (Parcelas até 6× + Previstos)</h2>
           <p style="font-size:12.5px;color:var(--mu);margin-top:0;">Saldo inicial de partida em caixa hoje: <strong>${fmt(m.saldoCaixa)}</strong>. As parcelas futuras das inscrições são agrupadas automaticamente pelo mês de vencimento.</p>
           <table>
             <thead><tr><th>Mês (AAAA-MM)</th><th class="num">Parcelas Inscrições</th><th class="num">Extras / Parcerias Prev.</th><th class="num">Despesas Prev.</th><th class="num">Saldo do Mês</th><th class="num">Saldo Acumulado</th></tr></thead>
@@ -1380,9 +1449,9 @@
 
       // TAB 3: Lançamentos Livres & Parcerias
       document.getElementById("tab-extras").innerHTML = `
-        <div class="panel">
+        <div class="panel sec-pr">
           <h2>
-            <span>Lançamentos Livres &amp; Parcerias de Ministérios (${dbData.extras.length})</span>
+            <span>📝 Lançamentos Livres &amp; Parcerias de Ministérios (${dbData.extras.length})</span>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button type="button" class="btn" onclick="gerarPacoteTeste()" title="Cria 5 lançamentos simulados marcados como TESTE para testar gráficos, PDF e PPTX">🧪 Gerar Pacote Simulado</button>
               ${testesAtivos.length ? `<button type="button" class="btn" style="color:var(--red);border-color:#fca5a5;" onclick="apagarTodosTestes()">🗑 Apagar todos os testes (${testesAtivos.length})</button>` : ""}
@@ -1419,10 +1488,14 @@
         if (nfFilter === "pend") return !n.nfOk;
         return true;
       });
+      const nfPctOk = nfTot > 0 ? Math.round(((nfEnv + nfOk) / nfTot) * 100) : 0;
+      const nfPctEnv = nfTot > 0 ? Math.round((nfEnv / nfTot) * 100) : 0;
+      const nfPctJustOk = nfTot > 0 ? Math.round((nfOk / nfTot) * 100) : 0;
+      const nfPctPend = Math.max(0, 100 - nfPctEnv - nfPctJustOk);
       document.getElementById("tab-nfs").innerHTML = `
-        <div class="panel">
+        <div class="panel ${nfPend ? "sec-wn" : "sec-ok"}">
           <h2>
-            <span>Auditoria de Notas Fiscais — CNPJ IBCT 00.108.613/0001-47</span>
+            <span>🧾 Auditoria de Notas Fiscais — CNPJ IBCT 00.108.613/0001-47</span>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button type="button" class="btn-xs" style="${nfFilter==="todas"?"background:var(--pr);color:#fff;":""}" onclick="setNfFilter('todas')">Todas (${m.nfsLista.length})</button>
               <button type="button" class="btn-xs" style="${nfFilter==="tes"?"background:#0369a1;color:#fff;":""}" onclick="setNfFilter('tes')">📲 Enviadas p/ Tesouraria (${nfEnv})</button>
@@ -1430,6 +1503,19 @@
               <button type="button" class="btn-xs" style="${nfFilter==="pend"?"background:var(--warn);color:#fff;":""}" onclick="setNfFilter('pend')">⏳ Aguardando NF (${nfPend})</button>
             </div>
           </h2>
+          <div style="margin:6px 0 12px;">
+            <div class="hub-bar-wrap">
+              <div class="hub-bar-seg" style="width:${nfPctEnv}%;background:#0284c7"></div>
+              <div class="hub-bar-seg" style="width:${nfPctJustOk}%;background:var(--ok)"></div>
+              <div class="hub-bar-seg" style="width:${nfPctPend}%;background:#fbbf24"></div>
+            </div>
+            <div class="hub-bar-leg">
+              <span><span class="hub-dot" style="background:#0284c7"></span>Enviadas Tesouraria: <b>${nfEnv}</b></span>
+              <span><span class="hub-dot" style="background:var(--ok)"></span>NF OK: <b>${nfOk}</b></span>
+              <span><span class="hub-dot" style="background:#fbbf24"></span>Aguardando NF: <b>${nfPend}</b></span>
+              <span>Regularização: <b>${nfPctOk}%</b></span>
+            </div>
+          </div>
           <table>
             <thead><tr><th>Origem</th><th>Descrição</th><th>Data / Forma</th><th class="num">Valor</th><th>Status NF &amp; Envio</th><th>Nº / PDFs Anexados (Consulta Permanente)</th></tr></thead>
             <tbody>
@@ -2773,25 +2859,25 @@
       const totalSaidas = R(m.despRealizada);
       const saldoCaixa = R(totalEntradas - totalSaidas);
 
-      // KPIs simplificados
+      // KPIs simplificados (contornos coloridos)
       if (hubModo === "simples") {
         document.getElementById("kpiGrid").innerHTML = `
-          <div class="kpi">
+          <div class="kpi sec-ok">
             <div class="lbl">Total Recebido no Evento</div>
             <div class="val val-ok">${fmt(totalEntradas)}</div>
             <div class="sub">Inscrições: ${fmt(m.insPago)} · Camisetas: ${fmt(cam.pagasVal)} · Cantina: ${fmt(m.cantinaPago)}</div>
           </div>
-          <div class="kpi">
+          <div class="kpi ${m.insAReceber > 0 ? "sec-wn" : "sec-ok"}">
             <div class="lbl">Falta Receber (Inscrições)</div>
             <div class="val val-warn">${fmt(m.insAReceber)}</div>
             <div class="sub">Total contratado em inscrições: ${fmt(m.insContratado)}</div>
           </div>
-          <div class="kpi">
+          <div class="kpi sec-bl">
             <div class="lbl">Camisetas &amp; Cantina (Recebido)</div>
             <div class="val val-pr">${fmt(R(cam.pagasVal + m.cantinaPago))}</div>
             <div class="sub">Camisetas: ${fmt(cam.pagasVal)} (${cam.pagasQtd}/${Math.max(0, cam.totalQtd - cam.cortesiaQtd)} pagas${cam.cortesiaQtd ? `, ${cam.cortesiaQtd} cort.` : ""}) · Cantina: ${fmt(m.cantinaPago)} (${fmt(m.cantinaAReceber)} a receber)</div>
           </div>
-          <div class="kpi">
+          <div class="kpi sec-er">
             <div class="lbl">Saídas / Despesas Pagas</div>
             <div class="val val-red">${fmt(totalSaidas)}</div>
             <div class="sub">Saldo líquido atual em caixa: <strong>${fmt(saldoCaixa)}</strong></div>
@@ -2844,7 +2930,13 @@
             <button type="button" class="btn btn-saida" onclick="abrirDespesaSimples()">➖ Registrar Saída / Despesa</button>
           </div>
         </div>
-        <div class="card">
+        <div class="hub-mini-grid">
+          <div class="hub-mini-box ok"><b>${rowsIns.filter(r => r.sit === "Quitado").length}</b><span>Quitadas</span></div>
+          <div class="hub-mini-box bl"><b>${rowsIns.filter(r => r.sit === "Parcial").length}</b><span>Em dia (Parcial)</span></div>
+          <div class="hub-mini-box wn"><b>${rowsIns.filter(r => r.sit === "Pendente").length}</b><span>A iniciar / Pendente</span></div>
+          <div class="hub-mini-box er"><b>${rowsIns.filter(r => r.sit === "Em atraso").length}</b><span>Em atraso</span></div>
+        </div>
+        <div class="card sec-bl">
           <div class="simples-toolbar">
             <div class="simples-filters">
               <input type="search" id="sListaSearch" value="${esc(sListaQuery)}" placeholder="Buscar nome ou código (ex.: Ana, FAM-001)..." oninput="setSListaQuery(this.value)" style="padding:7px 11px;border:1px solid var(--bd);border-radius:8px;min-width:250px;font-size:13px;">
@@ -2901,7 +2993,7 @@
         </div>
 
         <div class="simples-grid2">
-          <div class="simples-box">
+          <div class="simples-box sec-ok">
             <h3>📥 Fechamento de Caixa — Entradas &amp; Saídas</h3>
             <div class="simples-line"><span>Inscrições recebidas</span><strong style="color:var(--ok);">${fmt(m.insPago)}</strong></div>
             <div class="simples-line"><span>Camisetas pagas (${cam.pagasQtd} un. × ${fmt(cam.preco)})</span><strong style="color:var(--ok);">${fmt(cam.pagasVal)}</strong></div>
