@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v37 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v38 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -298,6 +298,157 @@
     .hub-mini-box.er { border-top-color: var(--er); }
     .hub-mini-box b { display: block; font-size: 18px; line-height: 1.2; color: var(--tx); }
     .hub-mini-box span { font-size: 11.5px; color: var(--mu); font-weight: 600; }
+
+    /* Modo Simples: Diagramação Pensando na Ana */
+    body.modo-simples .container { display: flex; flex-direction: column; }
+    body.modo-simples #avisoSql { order: 1; }
+    body.modo-simples #testBanner { order: 2; }
+    body.modo-simples #tabsBarSimples { order: 3; }
+    body.modo-simples .tab-content { order: 4; }
+    body.modo-simples #hubResumoTitulo { order: 5; display: flex; }
+    body.modo-simples #kpiGrid { order: 6; margin-top: 4px; }
+    body.modo-simples #hubQuickStrip { order: 7; }
+
+    #hubResumoTitulo {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 18px 0 10px;
+      padding: 10px 14px;
+      background: var(--sf);
+      border: 1px solid var(--bd);
+      border-left: 4px solid var(--pr);
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--pr);
+    }
+
+    .ana-steps-wrap {
+      background: linear-gradient(135deg, #f0fdfa 0%, #eff6ff 100%);
+      border: 1px solid #bae6fd;
+      border-radius: 14px;
+      padding: 12px 14px 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.05);
+    }
+    .ana-steps-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .ana-steps-hdr-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--pr);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ana-steps-hdr-sub {
+      font-size: 12px;
+      color: var(--mu);
+      font-weight: 600;
+    }
+    .ana-steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 860px) {
+      .ana-steps-grid { grid-template-columns: 1fr; }
+    }
+    .ana-step-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      background: var(--sf);
+      border: 2px solid var(--bd);
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: all .15s ease;
+      box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+      color: var(--tx);
+    }
+    .ana-step-card:hover {
+      border-color: #0d9488;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(13,148,136,0.10);
+    }
+    .ana-step-card.active {
+      border-color: #0d9488;
+      background: #f0fdfa;
+      box-shadow: 0 4px 12px rgba(13,148,136,0.16);
+    }
+    .ana-step-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .ana-step-num-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--pr);
+    }
+    .ana-step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #1e293b;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .ana-step-card.active .ana-step-num {
+      background: #0d9488;
+      color: #fff;
+    }
+    .ana-step-open {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #0d9488;
+      color: #fff;
+      display: none;
+      text-transform: uppercase;
+    }
+    .ana-step-card.active .ana-step-open {
+      display: inline-block;
+    }
+    .ana-step-desc {
+      font-size: 12px;
+      color: var(--mu);
+      line-height: 1.35;
+      margin-bottom: 8px;
+    }
+    .ana-step-stat {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #0f766e;
+      background: rgba(13,148,136,0.09);
+      padding: 4px 8px;
+      border-radius: 6px;
+      display: inline-block;
+      align-self: flex-start;
+    }
   </style>
 </head>
 <body>
@@ -346,13 +497,52 @@
     <div id="avisoSql" class="alert-sql" hidden></div>
     <div id="testBanner" class="test-banner no-print" hidden></div>
 
+    <div id="hubResumoTitulo" class="no-print">
+      <span>📊 Termômetro Financeiro do Retiro (Resumo Geral &amp; Gráficos)</span>
+      <button type="button" class="btn-xs" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ Voltar para os 3 Passos</button>
+    </div>
     <div class="kpi-grid" id="kpiGrid"></div>
     <div id="hubQuickStrip" class="hub-quick-strip no-print"></div>
 
-    <div class="tabs no-print" id="tabsBarSimples" hidden>
-      <button type="button" class="tab active" data-stab="s-pix">📥 1. Baixa do PagSeguro (PIX)</button>
-      <button type="button" class="tab" data-stab="s-lista">📋 2. Lista &amp; Baixa Manual</button>
-      <button type="button" class="tab" data-stab="s-caixa">💰 3. Caixa &amp; Planilha Excel</button>
+    <div class="ana-steps-wrap no-print" id="tabsBarSimples" hidden>
+      <div class="ana-steps-hdr">
+        <div>
+          <div class="ana-steps-hdr-title">🧭 O que você quer fazer agora? <span class="ana-steps-hdr-sub">(Escolha 1 dos 3 passos abaixo)</span></div>
+        </div>
+        <button type="button" class="btn-xs" onclick="document.getElementById('hubResumoTitulo')?.scrollIntoView({behavior:'smooth'})">📊 Ver Resumo &amp; Gráficos ↓</button>
+      </div>
+      <div class="ana-steps-grid">
+        <button type="button" class="tab ana-step-card active" data-stab="s-pix">
+          <div>
+            <div class="ana-step-top">
+              <span class="ana-step-num-wrap"><span class="ana-step-num">1</span> 📥 Baixa do PagSeguro (PIX)</span>
+              <span class="ana-step-open">Aberto</span>
+            </div>
+            <div class="ana-step-desc">Importar o extrato do banco (.CSV / .OFX) para dar baixa automática nos PIX recebidos.</div>
+          </div>
+          <span class="ana-step-stat" id="stabStatPix">Pronto para importar extrato</span>
+        </button>
+        <button type="button" class="tab ana-step-card" data-stab="s-lista">
+          <div>
+            <div class="ana-step-top">
+              <span class="ana-step-num-wrap"><span class="ana-step-num">2</span> 📋 Lista &amp; Baixa Manual</span>
+              <span class="ana-step-open">Aberto</span>
+            </div>
+            <div class="ana-step-desc">Registrar pagamento em Dinheiro ou Cartão, ver famílias, camisetas e lançar saídas.</div>
+          </div>
+          <span class="ana-step-stat" id="stabStatLista">Carregando pendências...</span>
+        </button>
+        <button type="button" class="tab ana-step-card" data-stab="s-caixa">
+          <div>
+            <div class="ana-step-top">
+              <span class="ana-step-num-wrap"><span class="ana-step-num">3</span> 💰 Caixa &amp; Planilha Excel</span>
+              <span class="ana-step-open">Aberto</span>
+            </div>
+            <div class="ana-step-desc">Conferir saldo em caixa, PIX × Dinheiro × VExpenses, anexar NFs e baixar o Excel.</div>
+          </div>
+          <span class="ana-step-stat" id="stabStatCaixa">Saldo em caixa: R$ 0,00</span>
+        </button>
+      </div>
     </div>
 
     <div class="tabs no-print" id="tabsBar">
@@ -375,7 +565,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v37 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v37</strong> (14/12/2026 · <code>hub-financeiro-retiro-2027-v37-2026-12-14</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v38 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v38</strong> (14/12/2026 · <code>hub-financeiro-retiro-2027-v38-2026-12-14</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a> · Leitura: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita: <code>retiro_financeiro_extras</code></div>
     <div class="eco-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;width:100%"><b>🔗 Sistemas IBCT:</b> <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span aria-hidden="true">·</span><a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span aria-hidden="true">·</span><a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span aria-hidden="true">·</span><a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span aria-hidden="true">·</span><a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a></div>
   </footer>
@@ -2925,11 +3115,12 @@
         }
       });
 
+      document.body.classList.toggle("modo-simples", isSimples);
       const tSimp = document.getElementById("tabsBarSimples");
       const tComp = document.getElementById("tabsBar");
       if (tSimp) {
         tSimp.hidden = !isSimples;
-        tSimp.style.display = isSimples ? "flex" : "none";
+        tSimp.style.display = isSimples ? "block" : "none";
       }
       if (tComp) {
         tComp.hidden = isSimples;
@@ -3029,6 +3220,21 @@
         if (qNorm && !r.id.toLowerCase().includes(qNorm) && !r.resp.toLowerCase().includes(qNorm) && !r.padrinhoNome.toLowerCase().includes(qNorm)) return false;
         return true;
       });
+
+      const stPix = document.getElementById("stabStatPix");
+      if (stPix) {
+        const nConc = (typeof concState !== "undefined" && Array.isArray(concState.items)) ? concState.items.length : 0;
+        stPix.textContent = nConc > 0 ? `📄 ${nConc} lançamento(s) no extrato` : "Pronto para importar extrato";
+      }
+      const stLista = document.getElementById("stabStatLista");
+      if (stLista) {
+        const nPendIns = rowsIns.filter(r => r.saldo > 0.01).length;
+        stLista.textContent = `${nPendIns} c/ saldo · ${cam.pendQtd} cam. pend.`;
+      }
+      const stCaixa = document.getElementById("stabStatCaixa");
+      if (stCaixa) {
+        stCaixa.textContent = `Saldo em caixa: ${fmt(saldoCaixa)}`;
+      }
 
       const pill = (k, lbl) => `<button type="button" class="s-pill ${sListaFiltro === k ? "active" : ""}" onclick="setSListaFiltro('${k}')">${lbl}</button>`;
       const badgeSit = st => {
