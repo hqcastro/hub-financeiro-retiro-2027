@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v54 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v55 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -863,7 +863,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v54 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v54</strong> (23/12/2026 · <code>hub-financeiro-retiro-2027-v54-2026-12-23</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v55 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v55</strong> (23/12/2026 · <code>hub-financeiro-retiro-2027-v55-2026-12-23</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a> · Leitura: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita: <code>retiro_financeiro_extras</code></div>
     <div class="eco-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;width:100%"><b>🔗 Sistemas IBCT:</b> <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span aria-hidden="true">·</span><a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span aria-hidden="true">·</span><a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span aria-hidden="true">·</span><a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span aria-hidden="true">·</span><a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a></div>
   </footer>
@@ -3994,15 +3994,25 @@
             ${m.custeadoPorIbct ? `
               <div class="sitio-block ${quitar ? "ok" : "wn"}">
                 <div class="sitio-block-title">
-                  <span>🏦 Devolução do Empréstimo para a Igreja (IBCT)</span>
+                  <span>🏦 Devolução do Adiantamento para a Igreja (IBCT)</span>
                   <span style="font-size:12px;font-weight:800;color:${quitar ? "#15803d" : "#b45309"};">${pctDev}% devolvido</span>
                 </div>
                 <div class="sitio-dev-stats">
-                  <div class="sitio-dev-stat"><span>Igreja adiantou</span><strong>${fmt(m.sitioAdi)}</strong></div>
+                  <div class="sitio-dev-stat"><span>Igreja adiantou ao Sítio</span><strong>${fmt(m.sitioAdi)}</strong></div>
                   <div class="sitio-dev-stat"><span>Já devolvido à IBCT</span><strong style="color:#15803d;">${fmt(m.adiDevolvido)}</strong></div>
-                  <div class="sitio-dev-stat"><span>Falta devolver</span><strong style="color:${quitar ? "#15803d" : "#b45309"};">${fmt(m.adiADevolver)}</strong></div>
+                  <div class="sitio-dev-stat"><span>Falta devolver à IBCT</span><strong style="color:${quitar ? "#15803d" : "#b45309"};">${fmt(m.adiADevolver)}</strong></div>
+                  <div class="sitio-dev-stat"><span>Saldo atual no Caixa do Retiro</span><strong style="color:${m.saldoCaixa >= m.adiADevolver ? "#15803d" : "var(--pr)"};">${fmt(m.saldoCaixa)}</strong></div>
                 </div>
                 <div class="sitio-prog-bar"><div class="sitio-prog-fill" style="width:${pctDev}%;"></div></div>
+                <div style="font-size:12px;margin-bottom:8px;padding:7px 10px;border-radius:8px;background:var(--sf);border:1px solid var(--bd);color:var(--tx);line-height:1.45;">
+                  ${quitar
+                    ? `✅ <strong>Adiantamento 100% quitado com a Igreja!</strong> As entradas do Retiro seguem compondo o caixa para as demais despesas e saldo final do Sítio.`
+                    : (m.saldoCaixa >= m.adiADevolver
+                        ? `💡 <strong>Saldo suficiente em caixa:</strong> as entradas atuais já cobrem os <strong>${fmt(m.adiADevolver)}</strong> que faltam devolver à IBCT (sobrando <strong>${fmt(R(m.saldoCaixa - m.adiADevolver))}</strong> livre no caixa do Retiro).`
+                        : (m.saldoCaixa > 0.01
+                            ? `⏳ <strong>Compondo saldo de devolução:</strong> há <strong>${fmt(m.saldoCaixa)}</strong> em caixa disponível para amortizar os <strong>${fmt(m.adiADevolver)}</strong> devidos à Igreja; faltam <strong>${fmt(R(m.adiADevolver - m.saldoCaixa))}</strong> em novas entradas para quitar a IBCT.`
+                            : `⏳ <strong>Aguardando entradas:</strong> conforme as inscrições e receitas forem entrando, vão compondo o caixa do Retiro para devolver os <strong>${fmt(m.adiADevolver)}</strong> à Igreja e custear as despesas.`))}
+                </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                   ${m.adiADevolver > 0.01 ? `<button type="button" class="btn-xs" style="background:#15803d;color:#fff;border-color:#15803d;padding:6px 12px;font-weight:700;" onclick="marcarDevolucaoIbct('total')">✅ Marcar Total Devolvido</button>` : ""}
                   <button type="button" class="btn-xs" style="background:#0284c7;color:#fff;border-color:#0284c7;padding:6px 12px;font-weight:700;" onclick="marcarDevolucaoIbct('parcial')">💵 Registrar Devolução Parcial</button>
@@ -4162,6 +4172,7 @@
         custeadoPorIbct: true,
         valorAdi: m.sitioAdi,
         devolvidoValor: novoDev,
+        devolvidoValorIbct: novoDev,
         devolvido: novoDev >= m.sitioAdi - 0.01
       };
       await salvarConfigSitioIbct(novo);
@@ -4171,25 +4182,24 @@
       const m = processarConsolidado();
       const prox = !!ehIbct;
       if (m.custeadoPorIbct === prox) return;
+      const cfgAtual = dbData.configMap["hub-sitio-ibct"] || {};
+      const devSalvoIbct = m.custeadoPorIbct
+        ? (m.adiDevolvido || 0)
+        : (Number(cfgAtual.devolvidoValorIbct || 0) || 0);
       const novo = {
-        ...(dbData.configMap["hub-sitio-ibct"] || {}),
+        ...cfgAtual,
         custeadoPorIbct: prox,
         valorAdi: m.sitioAdi,
-        devolvidoValor: prox ? (m.adiDevolvido || 0) : m.sitioAdi
+        devolvidoValorIbct: m.custeadoPorIbct ? (m.adiDevolvido || 0) : devSalvoIbct,
+        devolvidoValor: prox ? Math.min(m.sitioAdi, Math.max(0, devSalvoIbct)) : 0,
+        devolvido: prox ? (m.sitioAdi > 0 && devSalvoIbct >= m.sitioAdi - 0.01) : false
       };
       await salvarConfigSitioIbct(novo);
     };
 
     window.alternarOrigemAdiantamentoIbct = async function() {
       const m = processarConsolidado();
-      const prox = !m.custeadoPorIbct;
-      const novo = {
-        ...(dbData.configMap["hub-sitio-ibct"] || {}),
-        custeadoPorIbct: prox,
-        valorAdi: m.sitioAdi,
-        devolvidoValor: prox ? (m.adiDevolvido || 0) : m.sitioAdi
-      };
-      await salvarConfigSitioIbct(novo);
+      await window.definirOrigemAdiantamentoIbct(!m.custeadoPorIbct);
     };
 
     function renderModoSimples(m) {
