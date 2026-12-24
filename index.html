@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v56 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v57 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -863,7 +863,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v56 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v56</strong> (23/12/2026 · <code>hub-financeiro-retiro-2027-v56-2026-12-23</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v57 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v57</strong> (23/12/2026 · <code>hub-financeiro-retiro-2027-v57-2026-12-23</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a> · Leitura: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita: <code>retiro_financeiro_extras</code></div>
     <div class="eco-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;width:100%"><b>🔗 Sistemas IBCT:</b> <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span aria-hidden="true">·</span><a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span aria-hidden="true">·</span><a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span aria-hidden="true">·</span><a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span aria-hidden="true">·</span><a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a></div>
   </footer>
@@ -3943,7 +3943,7 @@
             <div class="sitio-kpi bl">
               <div class="sitio-kpi-lbl">3. (-) Adiantamento ao Sítio</div>
               <div class="sitio-kpi-val" style="color:#1d4ed8;">-${fmt(m.sitioAdi)}</div>
-              <div class="sitio-kpi-sub">${hasAdi ? (m.custeadoPorIbct ? "Emprestado pela Igreja" : "Pago pelo Caixa Retiro") : "Nenhum valor lançado"}</div>
+              <div class="sitio-kpi-sub">${hasAdi ? (m.custeadoPorIbct ? "Pago pelo Caixa da Igreja (IBCT)" : "Pago pelo Caixa do Retiro") : "Nenhum valor lançado"}</div>
             </div>
             <div class="sitio-kpi er">
               <div class="sitio-kpi-lbl">4. (=) Saldo a Pagar ao Seu Davi</div>
@@ -3972,22 +3972,22 @@
             <div class="sitio-block">
               <div class="sitio-block-title">
                 <span>💳 Quem pagou este adiantamento de ${fmt(m.sitioAdi)}?</span>
-                <span style="font-size:11.5px;font-weight:600;color:var(--mu);">Clique para escolher a origem</span>
+                <span style="font-size:11.5px;font-weight:600;color:var(--mu);">Padrão: Caixa da Igreja (IBCT) · exige confirmação p/ alterar</span>
               </div>
               <div class="sitio-choice-grid">
-                <button type="button" class="sitio-choice-btn ${!m.custeadoPorIbct ? "active-retiro" : ""}" onclick="definirOrigemAdiantamentoIbct(false)">
-                  <div class="sitio-choice-t">
-                    <span>💵 Caixa do Retiro</span>
-                    <span>${!m.custeadoPorIbct ? "✓ Selecionado" : "Selecionar"}</span>
-                  </div>
-                  <div class="sitio-choice-s">Saiu direto do caixa do Retiro. <strong>Não precisa devolver</strong> nada para a Igreja.</div>
-                </button>
                 <button type="button" class="sitio-choice-btn ${m.custeadoPorIbct ? "active-ibct" : ""}" onclick="definirOrigemAdiantamentoIbct(true)">
                   <div class="sitio-choice-t">
-                    <span>🏦 Igreja adiantou (IBCT)</span>
-                    <span>${m.custeadoPorIbct ? "✓ Selecionado" : "Selecionar"}</span>
+                    <span>🏦 Pago pelo Caixa da Igreja (IBCT)</span>
+                    <span>${m.custeadoPorIbct ? "✓ Padrão ativo" : "Restaurar padrão"}</span>
                   </div>
-                  <div class="sitio-choice-s">A Igreja emprestou o valor antes das inscrições. <strong>Precisa devolver</strong> ao caixa da IBCT.</div>
+                  <div class="sitio-choice-s">A Igreja adiantou o valor antes das inscrições. <strong>Precisa devolver</strong> ao caixa da IBCT.</div>
+                </button>
+                <button type="button" class="sitio-choice-btn ${!m.custeadoPorIbct ? "active-retiro" : ""}" onclick="definirOrigemAdiantamentoIbct(false)">
+                  <div class="sitio-choice-t">
+                    <span>💵 Pago pelo Caixa do Retiro</span>
+                    <span>${!m.custeadoPorIbct ? "✓ Selecionado" : "🔒 Alterar"}</span>
+                  </div>
+                  <div class="sitio-choice-s">Saiu direto do caixa do Retiro. <strong>Não precisa devolver</strong> nada para a Igreja.</div>
                 </button>
               </div>
             </div>
@@ -4183,6 +4183,9 @@
       const m = processarConsolidado();
       const prox = !!ehIbct;
       if (m.custeadoPorIbct === prox) return;
+      if (!prox && !confirm("Atenção: este adiantamento está definido como Pago pelo Caixa da Igreja (IBCT), com devolução prevista pelas inscrições.\n\nTem certeza que deseja alterar para 'Pago pelo Caixa do Retiro' (sem devolução à IBCT)?")) {
+        return;
+      }
       const cfgAtual = dbData.configMap["hub-sitio-ibct"] || {};
       const devSalvoIbct = m.custeadoPorIbct
         ? (m.adiDevolvido || 0)
