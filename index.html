@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v52 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v53 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -276,6 +276,22 @@
     .s-pill.active { background: var(--pr); color: #fff; border-color: var(--pr); }
     .s-row-click { cursor: pointer; }
     .s-row-click:hover td { background: rgba(13, 148, 136, 0.06); }
+    .s-row-atr td { background: rgba(220, 38, 38, 0.06); }
+    .s-row-atr td:first-child { border-left: 4px solid #dc2626; }
+    .s-row-atr:hover td { background: rgba(220, 38, 38, 0.11); }
+    .s-row-atr .s-part-name { color: #b91c1c; font-weight: 700; }
+    .s-row-ok td { background: rgba(22, 163, 74, 0.05); }
+    .s-row-ok td:first-child { border-left: 4px solid #16a34a; }
+    .s-row-ok:hover td { background: rgba(22, 163, 74, 0.10); }
+    .s-row-ok .s-part-name { color: #15803d; font-weight: 700; }
+    @media (prefers-color-scheme: dark) {
+      .s-row-atr td { background: rgba(220, 38, 38, 0.14); }
+      .s-row-atr:hover td { background: rgba(220, 38, 38, 0.22); }
+      .s-row-atr .s-part-name { color: #fca5a5; }
+      .s-row-ok td { background: rgba(22, 163, 74, 0.12); }
+      .s-row-ok:hover td { background: rgba(22, 163, 74, 0.20); }
+      .s-row-ok .s-part-name { color: #86efac; }
+    }
     .btn-excel { background: #16a34a; color: #fff; font-weight: 700; }
     .btn-excel:hover { background: #15803d; }
     .btn-modo { background: #0f766e; color: #fff; font-weight: 700; border: 1px solid rgba(255,255,255,0.22); }
@@ -811,7 +827,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v52 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v52</strong> (23/12/2026 · <code>hub-financeiro-retiro-2027-v52-2026-12-23</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v53 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v53</strong> (23/12/2026 · <code>hub-financeiro-retiro-2027-v53-2026-12-23</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a> · Leitura: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita: <code>retiro_financeiro_extras</code></div>
     <div class="eco-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;width:100%"><b>🔗 Sistemas IBCT:</b> <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span aria-hidden="true">·</span><a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span aria-hidden="true">·</span><a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span aria-hidden="true">·</span><a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span aria-hidden="true">·</span><a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a></div>
   </footer>
@@ -4182,10 +4198,10 @@
 
       const pill = (k, lbl, extraCls = "") => `<button type="button" class="s-pill ${extraCls} ${sListaFiltro === k ? "active" : ""}" onclick="setSListaFiltro('${k}')">${lbl}</button>`;
       const badgeSit = st => {
-        if (st === "Quitado") return '<span class="badge b-ok">Quitado</span>';
-        if (st === "Em atraso") return '<span class="badge b-red">Em atraso</span>';
-        if (st === "Parcial") return '<span class="badge b-warn">Parcial</span>';
-        return '<span class="badge b-mu">Pendente</span>';
+        if (st === "Quitado") return '<span class="badge b-ok">✅ Quitado</span>';
+        if (st === "Em atraso") return '<span class="badge b-red">🔴 Em atraso</span>';
+        if (st === "Parcial") return '<span class="badge b-ok">✅ Em dia (Parcial)</span>';
+        return '<span class="badge b-mu">A iniciar</span>';
       };
 
       const nQuit = rowsIns.filter(r => r.sit === "Quitado").length;
@@ -4216,7 +4232,7 @@
 
           <div class="hub-mini-grid">
             <div class="hub-mini-box ok click ${sListaFiltro === "quit" ? "on" : ""}" onclick="setSListaFiltro('quit')" title="Clique para filtrar Quitadas"><b>${nQuit}</b><span>✅ Quitadas</span></div>
-            <div class="hub-mini-box bl click ${sListaFiltro === "pend" ? "on" : ""}" onclick="setSListaFiltro('pend')" title="Clique para filtrar Com Saldo"><b>${nParc}</b><span>🔵 Em dia (Parcial)</span></div>
+            <div class="hub-mini-box ok click ${sListaFiltro === "pend" ? "on" : ""}" onclick="setSListaFiltro('pend')" title="Clique para filtrar Com Saldo"><b>${nParc}</b><span>🟢 Em dia (Parcial)</span></div>
             <div class="hub-mini-box wn click ${sListaFiltro === "pend" ? "on" : ""}" onclick="setSListaFiltro('pend')" title="Clique para filtrar Com Saldo"><b>${nPend}</b><span>🟡 A iniciar / Pendente</span></div>
             <div class="hub-mini-box er click ${sListaFiltro === "atr" ? "on" : ""}" onclick="setSListaFiltro('atr')" title="Clique para filtrar Em atraso"><b>${nAtr}</b><span>🔴 Em atraso</span></div>
           </div>
@@ -4256,18 +4272,22 @@
                 </tr>
               </thead>
               <tbody>
-                ${rowsFilt.length ? rowsFilt.map(r => `
-                  <tr class="s-row-click" onclick="abrirBaixaSimples('${esc(r.id)}')">
-                    <td><strong>${esc(r.id)}</strong></td>
-                    <td>${esc(r.resp)}${(r.padrinhoNome || r.padrinhoTel) ? `<div style="font-size:11.5px;color:#0f766e;font-weight:600;">🤝 Padrinho: ${esc(r.padrinhoNome || r.padrinhoTel)}</div>` : ""}</td>
+                ${rowsFilt.length ? rowsFilt.map(r => {
+                  const rowCls = r.sit === "Em atraso" ? "s-row-atr" : ((r.sit === "Quitado" || r.sit === "Parcial") ? "s-row-ok" : "");
+                  const saldoClr = r.sit === "Em atraso" ? "var(--er)" : (r.saldo > 0.01 ? "var(--wn)" : "var(--ok)");
+                  return `
+                  <tr class="s-row-click ${rowCls}" onclick="abrirBaixaSimples('${esc(r.id)}')">
+                    <td><strong class="s-part-name">${esc(r.id)}</strong></td>
+                    <td><span class="s-part-name">${esc(r.resp)}</span>${(r.padrinhoNome || r.padrinhoTel) ? `<div style="font-size:11.5px;color:#0f766e;font-weight:600;">🤝 Padrinho: ${esc(r.padrinhoNome || r.padrinhoTel)}</div>` : ""}</td>
                     <td>${esc(r.tipo)}</td>
                     <td class="num">${fmt(r.tot)}</td>
                     <td class="num" style="color:var(--ok);font-weight:600;">${fmt(r.pago)}</td>
-                    <td class="num" style="color:${r.saldo > 0.01 ? "var(--wn)" : "var(--mu)"};font-weight:700;">${fmt(r.saldo)}</td>
+                    <td class="num" style="color:${saldoClr};font-weight:700;">${fmt(r.saldo)}</td>
                     <td>${badgeSit(r.sit)}</td>
                     <td><button type="button" class="btn-xs" style="background:${r.saldo > 0.01 ? "#0d9488;color:#fff;border-color:#0d9488;font-weight:700;" : ""}" onclick="event.stopPropagation();abrirBaixaSimples('${esc(r.id)}')">${r.saldo > 0.01 ? "💰 Dar Baixa" : "👁 Detalhes"}</button></td>
                   </tr>
-                `).join("") : `<tr><td colspan="8" style="color:var(--mu);text-align:center;padding:18px;">Nenhuma inscrição encontrada para este filtro.</td></tr>`}
+                `;
+                }).join("") : `<tr><td colspan="8" style="color:var(--mu);text-align:center;padding:18px;">Nenhuma inscrição encontrada para este filtro.</td></tr>`}
               </tbody>
             </table>
           </div>
