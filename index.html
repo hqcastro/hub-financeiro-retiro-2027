@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v53 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v54 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -352,6 +352,42 @@
     .slista-pill-grp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .slista-grp-lbl { font-size: 11.5px; font-weight: 700; color: var(--mu); text-transform: uppercase; letter-spacing: .03em; margin-right: 2px; }
     .s-pill.er-pill:not(.active) { border-color: #fca5a5; color: #b91c1c; background: #fef2f2; }
+
+    /* === v54: Blocos visuais claros do Controle Sitio & Adiantamento IBCT === */
+    .sitio-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .sitio-kpi { background: var(--bg); border: 1px solid var(--bd); border-top: 3px solid var(--bd); border-radius: 10px; padding: 10px 12px; }
+    .sitio-kpi.pr { border-top-color: var(--pr); }
+    .sitio-kpi.ok { border-top-color: var(--ok); }
+    .sitio-kpi.bl { border-top-color: var(--bl); }
+    .sitio-kpi.er { border-top-color: var(--er); }
+    .sitio-kpi-lbl { font-size: 11px; color: var(--mu); font-weight: 700; text-transform: uppercase; letter-spacing: .3px; }
+    .sitio-kpi-val { font-size: 17px; font-weight: 800; margin-top: 2px; }
+    .sitio-kpi-sub { font-size: 11px; color: var(--mu); margin-top: 2px; }
+    .sitio-block { border: 1px solid var(--bd); border-radius: 10px; padding: 12px 14px; margin-top: 10px; background: var(--bg); }
+    .sitio-block.ok { background: #f0fdf4; border-color: #86efac; }
+    .sitio-block.wn { background: #fffbeb; border-color: #fde68a; }
+    .sitio-block.bl { background: #eff6ff; border-color: #bfdbfe; }
+    .sitio-block-title { font-size: 12.5px; font-weight: 800; color: var(--tx); margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+    .sitio-choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-top: 8px; }
+    .sitio-choice-btn { text-align: left; padding: 10px 12px; border-radius: 9px; border: 2px solid var(--bd); background: var(--sf); color: var(--tx); cursor: pointer; transition: all .15s ease; }
+    .sitio-choice-btn:hover { border-color: var(--pr); }
+    .sitio-choice-btn.active-retiro { border-color: #16a34a; background: #ecfdf5; color: #065f46; }
+    .sitio-choice-btn.active-ibct { border-color: #d97706; background: #fef3c7; color: #78350f; }
+    .sitio-choice-t { font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .sitio-choice-s { font-size: 11.5px; opacity: .88; margin-top: 3px; line-height: 1.35; }
+    .sitio-dev-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 8px 0 10px; }
+    .sitio-dev-stat { background: var(--sf); border: 1px solid var(--bd); border-radius: 8px; padding: 7px 10px; }
+    .sitio-dev-stat span { display: block; font-size: 11px; color: var(--mu); font-weight: 700; }
+    .sitio-dev-stat strong { font-size: 14.5px; }
+    .sitio-prog-bar { height: 8px; border-radius: 999px; background: rgba(15,23,42,0.1); overflow: hidden; margin-bottom: 10px; }
+    .sitio-prog-fill { height: 100%; background: #16a34a; transition: width .25s ease; }
+    @media (prefers-color-scheme: dark) {
+      .sitio-block.ok { background: rgba(22,163,74,0.12); border-color: rgba(134,239,172,0.35); }
+      .sitio-block.wn { background: rgba(217,119,6,0.12); border-color: rgba(253,230,138,0.35); }
+      .sitio-block.bl { background: rgba(37,99,235,0.12); border-color: rgba(191,219,254,0.35); }
+      .sitio-choice-btn.active-retiro { background: rgba(22,163,74,0.2); color: #bbf7d0; }
+      .sitio-choice-btn.active-ibct { background: rgba(217,119,6,0.2); color: #fde68a; }
+    }
 
     /* Modo Simples: Diagramação Pensando na Ana */
     body.modo-simples .container { display: flex; flex-direction: column; }
@@ -827,7 +863,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v53 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v53</strong> (23/12/2026 · <code>hub-financeiro-retiro-2027-v53-2026-12-23</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v54 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v54</strong> (23/12/2026 · <code>hub-financeiro-retiro-2027-v54-2026-12-23</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a> · Leitura: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita: <code>retiro_financeiro_extras</code></div>
     <div class="eco-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;width:100%"><b>🔗 Sistemas IBCT:</b> <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span aria-hidden="true">·</span><a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span aria-hidden="true">·</span><a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span aria-hidden="true">·</span><a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span aria-hidden="true">·</span><a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a></div>
   </footer>
@@ -1089,10 +1125,10 @@
             <button type="button" class="btn-xs" onclick="definirCampoSitio('msValorAdi', 0)">Zerar</button>
           </div>
           <div class="field" style="margin-bottom:0;">
-            <label>Origem do dinheiro adiantado</label>
+            <label>Quem pagou este adiantamento?</label>
             <select id="msOrigem" onchange="atualizarPreviewSitioIbct()">
-              <option value="ibct">🏦 Caixa Geral da Igreja (IBCT) — a devolver quando entrarem inscrições</option>
-              <option value="retiro">💵 Caixa próprio do Retiro (sem devolução à IBCT)</option>
+              <option value="ibct">🏦 Igreja adiantou (precisa devolver ao Caixa Geral IBCT)</option>
+              <option value="retiro">💵 Caixa do Retiro (já pago com recursos do evento, sem devolução)</option>
             </select>
           </div>
         </div>
@@ -3864,22 +3900,23 @@
       const hasAdi = m.sitioAdi > 0.004;
       const quitar = hasAdi && m.custeadoPorIbct && m.adiADevolver <= 0.01;
       const parcial = hasAdi && m.custeadoPorIbct && m.adiDevolvido > 0.01 && m.adiADevolver > 0.01;
+      const pctDev = hasAdi && m.sitioAdi > 0 ? Math.min(100, Math.round((m.adiDevolvido / m.sitioAdi) * 100)) : 0;
       const badgeIbct = !hasAdi
         ? `<span class="badge b-mu">Sem adiantamento informado</span>`
         : (!m.custeadoPorIbct
-            ? `<span class="badge b-ok">Pago direto pelo caixa do Retiro</span>`
+            ? `<span class="badge b-ok">💵 Pago pelo Caixa do Retiro</span>`
             : (quitar
                 ? `<span class="badge b-ok">✅ Devolvido à Igreja (IBCT)</span>`
                 : (parcial
-                    ? `<span class="badge b-warn">⏳ Devolução Parcial (${fmt(m.adiDevolvido)} / ${fmt(m.sitioAdi)})</span>`
-                    : `<span class="badge b-warn">⏳ A devolver à Igreja (IBCT)</span>`)));
+                    ? `<span class="badge b-warn">⏳ Devolução Parcial (${pctDev}%)</span>`
+                    : `<span class="badge b-warn">🏦 Falta devolver à Igreja</span>`)));
       const borderCls = quitar ? "sec-ok" : (hasAdi && m.custeadoPorIbct ? "sec-wn" : "sec-pr");
       return `
         <div class="card ${borderCls}" style="margin-bottom:14px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
             <div>
-              <h3 style="margin:0;color:var(--pr);font-size:15px;">🏡 Controle Sítio Quinca Donna &amp; Adiantamento IBCT</h3>
-              <div style="font-size:12px;color:var(--mu);margin-top:2px;">Separa o que já foi pago ao Sítio pela Igreja (para não negativar o caixa atual) do que ainda precisa voltar para o caixa geral da IBCT.</div>
+              <h3 style="margin:0;color:var(--pr);font-size:15.5px;">🏡 Acerto com o Sítio Quinca Donna</h3>
+              <div style="font-size:12px;color:var(--mu);margin-top:2px;">Resumo do valor do Sítio, adiantamentos pagos e controle caso a Igreja tenha emprestado o valor.</div>
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
               ${badgeIbct}
@@ -3887,72 +3924,100 @@
                 📄 ${((dbData.configMap["hub-sitio-ibct"] || {}).contratos || []).length ? "Anexar + Contrato" : "Anexar Contrato Sítio"}
                 <input type="file" accept="application/pdf,image/*" hidden onchange="anexarContratoSitio(this)">
               </label>
-              <button type="button" class="btn-xs" onclick="editarValorAdiantamentoSitio()">✏️ ${hasAdi ? "Editar Valor Adiantado" : "Informar Adiantamento (ex: 20 mil)"}</button>
+              <button type="button" class="btn-xs" onclick="editarValorAdiantamentoSitio()">✏️ ${hasAdi ? "Editar Adiantamento" : "Informar Adiantamento"}</button>
             </div>
           </div>
 
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;margin-bottom:10px;">
-            <div style="background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;">
-              <div style="font-size:11px;color:var(--mu);font-weight:700;text-transform:uppercase;">Total Bruto Sítio</div>
-              <div style="font-size:16px;font-weight:800;color:var(--pr);">${fmt(m.sitioTotal)}</div>
-              <div style="font-size:10.5px;color:var(--mu);">Inscr. (${fmt(m.insContratado)}) + 6 Cort.</div>
+          <div class="sitio-kpis">
+            <div class="sitio-kpi pr">
+              <div class="sitio-kpi-lbl">1. Total Bruto do Sítio</div>
+              <div class="sitio-kpi-val" style="color:var(--pr);">${fmt(m.sitioTotal)}</div>
+              <div class="sitio-kpi-sub">Inscr. (${fmt(m.insContratado)}) + 6 Cort.</div>
             </div>
-            <div style="background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;">
-              <div style="font-size:11px;color:var(--mu);font-weight:700;text-transform:uppercase;">(-) 6 Cortesias</div>
-              <div style="font-size:16px;font-weight:800;color:var(--ok);">-${fmt(m.cortesiasValor)}</div>
+            <div class="sitio-kpi ok">
+              <div class="sitio-kpi-lbl">2. (-) 6 Cortesias</div>
+              <div class="sitio-kpi-val" style="color:var(--ok);">-${fmt(m.cortesiasValor)}</div>
+              <div class="sitio-kpi-sub">Abatido no contrato</div>
             </div>
-            <div style="background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;">
-              <div style="font-size:11px;color:var(--mu);font-weight:700;text-transform:uppercase;">(-) Adiantamento ao Sítio</div>
-              <div style="font-size:16px;font-weight:800;color:#1d4ed8;">-${fmt(m.sitioAdi)}</div>
+            <div class="sitio-kpi bl">
+              <div class="sitio-kpi-lbl">3. (-) Já Adiantado</div>
+              <div class="sitio-kpi-val" style="color:#1d4ed8;">-${fmt(m.sitioAdi)}</div>
+              <div class="sitio-kpi-sub">${hasAdi ? (m.custeadoPorIbct ? "Emprestado pela Igreja" : "Pago pelo Caixa Retiro") : "Nenhum valor lançado"}</div>
             </div>
-            <div style="background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;">
-              <div style="font-size:11px;color:var(--mu);font-weight:700;text-transform:uppercase;">(=) Saldo a Pagar ao Sítio</div>
-              <div style="font-size:16px;font-weight:800;color:var(--er);">${fmt(m.sitioSaldoAPagar)}</div>
+            <div class="sitio-kpi er">
+              <div class="sitio-kpi-lbl">4. (=) Falta Pagar ao Sítio</div>
+              <div class="sitio-kpi-val" style="color:var(--er);">${fmt(m.sitioSaldoAPagar)}</div>
+              <div class="sitio-kpi-sub">Acerto final no local</div>
             </div>
           </div>
 
           ${(() => {
             const cts = ((dbData.configMap["hub-sitio-ibct"] || {}).contratos || []);
             if (!cts.length) return "";
-            return `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px;padding:7px 10px;border-radius:8px;background:#eef2ff;border:1px solid #c7d2fe;font-size:12px;">
-              <strong style="color:#3730a3;">📄 Contrato(s) do Sítio:</strong>
-              ${cts.map((ct, idx) => `<span style="display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid #c7d2fe;padding:2px 8px;border-radius:6px;">
-                <span>${esc(ct.nome)}</span>
-                <button type="button" class="btn-xs" onclick="abrirContratoSitio(${idx})">👁 Ver</button>
-                <a class="btn-xs" href="${ct.dataUrl}" download="${esc(ct.nome)}" style="text-decoration:none;">⬇</a>
-                <button type="button" class="btn-xs" style="color:var(--er);" onclick="excluirContratoSitio(${idx})">✕</button>
-              </span>`).join("")}
+            return `<div class="sitio-block bl" style="padding:8px 12px;">
+              <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;">
+                <strong style="color:#1e40af;">📄 Contrato(s) do Sítio:</strong>
+                ${cts.map((ct, idx) => `<span style="display:inline-flex;align-items:center;gap:4px;background:var(--sf);border:1px solid #bfdbfe;padding:2px 8px;border-radius:6px;">
+                  <span>${esc(ct.nome)}</span>
+                  <button type="button" class="btn-xs" onclick="abrirContratoSitio(${idx})">👁 Ver</button>
+                  <a class="btn-xs" href="${ct.dataUrl}" download="${esc(ct.nome)}" style="text-decoration:none;">⬇</a>
+                  <button type="button" class="btn-xs" style="color:var(--er);" onclick="excluirContratoSitio(${idx})">✕</button>
+                </span>`).join("")}
+              </div>
             </div>`;
           })()}
 
           ${hasAdi ? `
-            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--bd);background:${quitar ? "#f0fdf4" : "#fffbeb"};">
-              <div style="font-size:12.5px;line-height:1.45;">
-                <strong>🏦 Devolução do Adiantamento à Igreja (IBCT):</strong>
-                ${m.custeadoPorIbct
-                  ? (quitar
-                      ? `<strong>${fmt(m.adiDevolvido)}</strong> já devolvido(s) à conta da IBCT (saiu do caixa do Retiro).`
-                      : `Já devolvido: <strong>${fmt(m.adiDevolvido)}</strong> · <strong style="color:#b45309;">Falta devolver à IBCT: ${fmt(m.adiADevolver)}</strong>`)
-                  : `Marcado como pago diretamente com recursos do caixa do Retiro (sem devolução à IBCT).`}
+            <div class="sitio-block">
+              <div class="sitio-block-title">
+                <span>💳 Quem pagou este adiantamento de ${fmt(m.sitioAdi)}?</span>
+                <span style="font-size:11.5px;font-weight:600;color:var(--mu);">Clique para escolher a origem</span>
               </div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-                ${m.custeadoPorIbct ? `
-                  ${m.adiADevolver > 0.01 ? `<button type="button" class="btn-xs" style="background:#15803d;color:#fff;border-color:#15803d;padding:5px 10px;" onclick="marcarDevolucaoIbct('total')">✅ Marcar Total Devolvido</button>` : ""}
-                  <button type="button" class="btn-xs" style="background:#0284c7;color:#fff;border-color:#0284c7;padding:5px 10px;" onclick="marcarDevolucaoIbct('parcial')">💵 Devolver Parcial</button>
-                  ${m.adiDevolvido > 0.01 ? `<button type="button" class="btn-xs" style="padding:5px 10px;" onclick="marcarDevolucaoIbct('zerar')">↩️ Voltar p/ A Devolver</button>` : ""}
-                ` : ""}
-                <button type="button" class="btn-xs" onclick="alternarOrigemAdiantamentoIbct()">${m.custeadoPorIbct ? "⚙️ Mudar p/ Caixa Retiro" : "🏦 Mudar p/ Caixa Geral IBCT"}</button>
+              <div class="sitio-choice-grid">
+                <button type="button" class="sitio-choice-btn ${!m.custeadoPorIbct ? "active-retiro" : ""}" onclick="definirOrigemAdiantamentoIbct(false)">
+                  <div class="sitio-choice-t">
+                    <span>💵 Caixa do Retiro</span>
+                    <span>${!m.custeadoPorIbct ? "✓ Selecionado" : "Selecionar"}</span>
+                  </div>
+                  <div class="sitio-choice-s">Saiu direto do caixa do Retiro. <strong>Não precisa devolver</strong> nada para a Igreja.</div>
+                </button>
+                <button type="button" class="sitio-choice-btn ${m.custeadoPorIbct ? "active-ibct" : ""}" onclick="definirOrigemAdiantamentoIbct(true)">
+                  <div class="sitio-choice-t">
+                    <span>🏦 Igreja adiantou (IBCT)</span>
+                    <span>${m.custeadoPorIbct ? "✓ Selecionado" : "Selecionar"}</span>
+                  </div>
+                  <div class="sitio-choice-s">A Igreja emprestou o valor antes das inscrições. <strong>Precisa devolver</strong> ao caixa da IBCT.</div>
+                </button>
               </div>
             </div>
+
+            ${m.custeadoPorIbct ? `
+              <div class="sitio-block ${quitar ? "ok" : "wn"}">
+                <div class="sitio-block-title">
+                  <span>🏦 Devolução do Empréstimo para a Igreja (IBCT)</span>
+                  <span style="font-size:12px;font-weight:800;color:${quitar ? "#15803d" : "#b45309"};">${pctDev}% devolvido</span>
+                </div>
+                <div class="sitio-dev-stats">
+                  <div class="sitio-dev-stat"><span>Igreja adiantou</span><strong>${fmt(m.sitioAdi)}</strong></div>
+                  <div class="sitio-dev-stat"><span>Já devolvido à IBCT</span><strong style="color:#15803d;">${fmt(m.adiDevolvido)}</strong></div>
+                  <div class="sitio-dev-stat"><span>Falta devolver</span><strong style="color:${quitar ? "#15803d" : "#b45309"};">${fmt(m.adiADevolver)}</strong></div>
+                </div>
+                <div class="sitio-prog-bar"><div class="sitio-prog-fill" style="width:${pctDev}%;"></div></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                  ${m.adiADevolver > 0.01 ? `<button type="button" class="btn-xs" style="background:#15803d;color:#fff;border-color:#15803d;padding:6px 12px;font-weight:700;" onclick="marcarDevolucaoIbct('total')">✅ Marcar Total Devolvido</button>` : ""}
+                  <button type="button" class="btn-xs" style="background:#0284c7;color:#fff;border-color:#0284c7;padding:6px 12px;font-weight:700;" onclick="marcarDevolucaoIbct('parcial')">💵 Registrar Devolução Parcial</button>
+                  ${m.adiDevolvido > 0.01 ? `<button type="button" class="btn-xs" style="padding:6px 12px;" onclick="marcarDevolucaoIbct('zerar')">↩️ Zerar Devolução</button>` : ""}
+                </div>
+              </div>
+            ` : ""}
           ` : `
-            <div style="font-size:12px;color:var(--mu);padding:6px 2px;">
-              Se a Igreja já adiantou valores para reserva do Sítio (ex.: R$ 20.000,00 em 2× de R$ 10 mil), clique em <strong>Informar Adiantamento</strong> acima para controlar a devolução.
+            <div class="sitio-block" style="font-size:12px;color:var(--mu);">
+              Se já houve algum adiantamento para reservar o Sítio (ex.: R$ 20.000,00 em 2× de R$ 10 mil), clique em <strong>✏️ Informar Adiantamento</strong> acima para registrar quem pagou e controlar a devolução.
             </div>
           `}
         </div>
       `;
     }
-
     async function salvarConfigSitioIbct(novoCfg, novoAdiOpcional) {
       if (!sb || !navigator.onLine) return alert("Conecte-se à internet para salvar no Banco de Dados.");
       try {
@@ -4098,6 +4163,19 @@
         valorAdi: m.sitioAdi,
         devolvidoValor: novoDev,
         devolvido: novoDev >= m.sitioAdi - 0.01
+      };
+      await salvarConfigSitioIbct(novo);
+    };
+
+    window.definirOrigemAdiantamentoIbct = async function(ehIbct) {
+      const m = processarConsolidado();
+      const prox = !!ehIbct;
+      if (m.custeadoPorIbct === prox) return;
+      const novo = {
+        ...(dbData.configMap["hub-sitio-ibct"] || {}),
+        custeadoPorIbct: prox,
+        valorAdi: m.sitioAdi,
+        devolvidoValor: prox ? (m.adiDevolvido || 0) : m.sitioAdi
       };
       await salvarConfigSitioIbct(novo);
     };
