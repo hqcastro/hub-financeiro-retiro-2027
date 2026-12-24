@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v49 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v50 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -611,6 +611,14 @@
       .ana-mov-empty { background: rgba(15,23,42,0.35); }
     }
 
+
+    .ds-file-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+    .ds-file-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 8px; border: 1.5px solid var(--pr); background: var(--pr); color: #fff; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: all .15s ease; }
+    .ds-file-btn:hover { opacity: .92; }
+    .ds-file-btn.has-files { background: var(--sf); color: var(--pr); border-style: dashed; }
+    .ds-file-btn.has-files:hover { background: var(--sf2); }
+    .ds-file-st { font-size: 12px; font-weight: 700; color: var(--mu); }
+    .ds-file-st.ok { color: #15803d; background: #dcfce7; border: 1px solid #86efac; padding: 3px 9px; border-radius: 999px; }
   </style>
 </head>
 <body>
@@ -789,7 +797,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v49 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v49</strong> (23/12/2026 · <code>hub-financeiro-retiro-2027-v49-2026-12-23</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v50 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v50</strong> (23/12/2026 · <code>hub-financeiro-retiro-2027-v50-2026-12-23</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a> · Leitura: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita: <code>retiro_financeiro_extras</code></div>
     <div class="eco-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;width:100%"><b>🔗 Sistemas IBCT:</b> <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span aria-hidden="true">·</span><a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span aria-hidden="true">·</span><a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span aria-hidden="true">·</span><a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span aria-hidden="true">·</span><a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a></div>
   </footer>
@@ -985,10 +993,14 @@
             </div>
           </div>
           <div id="dsPfCompBox" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 10px;border-radius:8px;background:#fef3c7;border:1px solid #fcd34d;margin-bottom:8px;font-size:12px;color:#78350f;"></div>
-          <div style="padding:8px 10px;border:1px dashed #d97706;border-radius:8px;background:#fff;margin-bottom:8px;">
-            <label style="font-size:12px;font-weight:700;color:#92400e;display:block;margin-bottom:4px;">✍️ Anexar RPA Emitida pela Contabilidade e Assinada pelo Prestador (Foto ou PDF)</label>
-            <input type="file" id="dsReciboFile" accept="application/pdf,image/*" multiple style="padding:4px;">
-            <div id="dsReciboPreview" style="margin-top:6px;display:flex;flex-direction:column;gap:4px;"></div>
+          <div id="dsReciboBox" style="padding:10px;border:1.5px dashed #d97706;border-radius:8px;background:#fff;margin-bottom:8px;">
+            <label style="font-size:12px;font-weight:700;color:#92400e;display:block;">✍️ Anexar RPA Emitida pela Contabilidade e Assinada pelo Prestador (Foto ou PDF)</label>
+            <input type="file" id="dsReciboFile" accept="application/pdf,image/*" multiple hidden>
+            <div class="ds-file-bar">
+              <button type="button" id="dsReciboBtn" class="ds-file-btn" onclick="document.getElementById('dsReciboFile').click()">📎 Anexar RPA Assinada</button>
+              <span id="dsReciboStatus" class="ds-file-st">Nenhum arquivo anexado.</span>
+            </div>
+            <div id="dsReciboPreview" style="margin-top:8px;display:flex;flex-direction:column;gap:5px;"></div>
           </div>
           <div id="dsPfTravaBox" style="padding:8px 10px;border-radius:8px;font-size:12px;font-weight:700;"></div>
           <label id="dsPfLibWrap" style="display:flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer;font-size:12.5px;font-weight:700;color:#166534;">
@@ -998,16 +1010,24 @@
         </div>
 
         <!-- Bloco Contrato Formal -->
-        <div id="dsContratoWrap" style="margin-bottom:12px;padding:10px;border:1px dashed #6366f1;border-radius:8px;background:#eef2ff;">
-          <label style="color:#3730a3;font-weight:700;">📄 Anexar Contrato Assinado com Fornecedor (PDF ou Foto — opcional p/ PJ)</label>
-          <input type="file" id="dsContratoFile" accept="application/pdf,image/*" multiple style="padding:6px;background:var(--sf);margin-top:4px;">
-          <div id="dsContratoPreview" style="margin-top:6px;display:flex;flex-direction:column;gap:5px;"></div>
+        <div id="dsContratoWrap" style="margin-bottom:12px;padding:10px;border:1.5px dashed #6366f1;border-radius:8px;background:#eef2ff;">
+          <label style="color:#3730a3;font-weight:700;display:block;">📄 Anexar Contrato Assinado com Fornecedor (PDF ou Foto — opcional p/ PJ)</label>
+          <input type="file" id="dsContratoFile" accept="application/pdf,image/*" multiple hidden>
+          <div class="ds-file-bar">
+            <button type="button" id="dsContratoBtn" class="ds-file-btn" onclick="document.getElementById('dsContratoFile').click()">📎 Anexar Contrato</button>
+            <span id="dsContratoStatus" class="ds-file-st">Nenhum arquivo anexado.</span>
+          </div>
+          <div id="dsContratoPreview" style="margin-top:8px;display:flex;flex-direction:column;gap:5px;"></div>
         </div>
 
-        <div class="field" id="dsNfFileWrap" style="margin-bottom:12px;padding:10px;border:1px dashed var(--bd);border-radius:8px;background:var(--sf2);">
-          <label>🧾 Anexar Nota Fiscal / Comprovante PIX (PDF ou Foto)</label>
-          <input type="file" id="dsNfFile" accept="application/pdf,image/*" multiple style="padding:6px;background:var(--sf);">
-          <div style="font-size:11.5px;color:var(--mu);margin-top:4px;">Fotos são otimizadas automaticamente; PDFs até 1,5 MB são salvos na nuvem.</div>
+        <div class="field" id="dsNfFileWrap" style="margin-bottom:12px;padding:10px;border:1.5px dashed var(--bd);border-radius:8px;background:var(--sf2);">
+          <label style="display:block;">🧾 Anexar Nota Fiscal / Comprovante PIX (PDF ou Foto)</label>
+          <input type="file" id="dsNfFile" accept="application/pdf,image/*" multiple hidden>
+          <div class="ds-file-bar">
+            <button type="button" id="dsNfBtn" class="ds-file-btn" onclick="document.getElementById('dsNfFile').click()">📎 Anexar Nota Fiscal / Comprovante</button>
+            <span id="dsNfStatus" class="ds-file-st">Nenhum arquivo anexado.</span>
+          </div>
+          <div style="font-size:11.5px;color:var(--mu);margin-top:6px;">Fotos são otimizadas automaticamente; PDFs até 1,5 MB são salvos na nuvem.</div>
           <div id="dsNfPreview" style="margin-top:8px;display:flex;flex-direction:column;gap:5px;"></div>
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;">
@@ -4836,19 +4856,49 @@
 
     let dsNfAnexosTemp = [];
 
+    function atualizarEstadoBotaoAnexo(btnId, statusId, wrapId, qtd, lblVazio, lblMais, msgVazio) {
+      const btn = document.getElementById(btnId);
+      const st = document.getElementById(statusId);
+      const wrap = wrapId ? document.getElementById(wrapId) : null;
+      if (btn) {
+        btn.textContent = qtd > 0 ? lblMais : lblVazio;
+        btn.classList.toggle("has-files", qtd > 0);
+      }
+      if (st) {
+        if (qtd > 0) {
+          st.textContent = qtd === 1 ? "✅ 1 arquivo anexado" : `✅ ${qtd} arquivos anexados`;
+          st.classList.add("ok");
+        } else {
+          st.textContent = msgVazio || "Nenhum arquivo anexado.";
+          st.classList.remove("ok");
+        }
+      }
+      if (wrap) {
+        wrap.style.borderColor = qtd > 0 ? "#16a34a" : "";
+      }
+    }
+
     function renderDsNfPreview() {
+      const isPf = (document.getElementById("dsTipoFornecedor")?.value || "pj_nf") === "pf_recibo";
+      atualizarEstadoBotaoAnexo(
+        "dsNfBtn", "dsNfStatus", "dsNfFileWrap",
+        dsNfAnexosTemp.length,
+        isPf ? "📎 Anexar Comprovante PIX" : "📎 Anexar Nota Fiscal / Comprovante",
+        "➕ Deseja anexar outro arquivo?",
+        "Nenhum arquivo anexado."
+      );
       const box = document.getElementById("dsNfPreview");
       if (!box) return;
       if (!dsNfAnexosTemp.length) {
-        box.innerHTML = `<span style="font-size:11.5px;color:var(--mu);">Nenhum arquivo anexado.</span>`;
+        box.innerHTML = "";
         return;
       }
       box.innerHTML = dsNfAnexosTemp.map((a, idx) => `
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;background:var(--sf);border:1px solid var(--bd);border-radius:6px;font-size:12px;">
-          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">📎 <strong>${esc(a.nome)}</strong> <span style="color:var(--mu);">(${Math.max(1, Math.round((a.tamanho || a.dataUrl.length * 0.75) / 1024))} KB)</span></span>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 9px;background:var(--sf);border:1px solid #86efac;border-radius:6px;font-size:12px;">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">✅ <strong>${esc(a.nome)}</strong> <span style="color:var(--mu);">(${Math.max(1, Math.round((a.tamanho || a.dataUrl.length * 0.75) / 1024))} KB)</span></span>
           <span style="display:flex;gap:4px;flex-shrink:0;">
             <button type="button" class="btn-xs" onclick="abrirAnexoDataUrl(dsNfAnexosTemp[${idx}].dataUrl)">👁 Ver</button>
-            <button type="button" class="btn-xs" style="color:var(--er);" onclick="removerDsNfAnexo(${idx})">✕</button>
+            <button type="button" class="btn-xs" style="color:var(--er);" onclick="removerDsNfAnexo(${idx})">✕ Remover</button>
           </span>
         </div>
       `).join("");
@@ -5046,18 +5096,23 @@
     let dsReciboAnexosTemp = [];
 
     function renderListaAnexosTemp(boxId, arr, varName, emptyTxt) {
+      if (varName === "contrato") {
+        atualizarEstadoBotaoAnexo("dsContratoBtn", "dsContratoStatus", "dsContratoWrap", arr.length, "📎 Anexar Contrato", "➕ Deseja anexar outro contrato?", emptyTxt);
+      } else if (varName === "recibo") {
+        atualizarEstadoBotaoAnexo("dsReciboBtn", "dsReciboStatus", "dsReciboBox", arr.length, "📎 Anexar RPA Assinada", "➕ Deseja anexar outra folha/RPA?", emptyTxt);
+      }
       const box = document.getElementById(boxId);
       if (!box) return;
       if (!arr.length) {
-        box.innerHTML = `<span style="font-size:11.5px;color:var(--mu);">${emptyTxt}</span>`;
+        box.innerHTML = "";
         return;
       }
       box.innerHTML = arr.map((a, idx) => `
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;background:var(--sf);border:1px solid var(--bd);border-radius:6px;font-size:12px;">
-          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">📎 ${esc(a.nome)}</span>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 9px;background:var(--sf);border:1px solid #86efac;border-radius:6px;font-size:12px;">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">✅ <strong>${esc(a.nome)}</strong> <span style="color:var(--mu);">(${Math.max(1, Math.round((a.tamanho || (a.dataUrl || '').length * 0.75) / 1024))} KB)</span></span>
           <span style="display:flex;gap:4px;flex-shrink:0;">
             <button type="button" class="btn-xs" onclick="abrirAnexoDataUrl('${esc(a.dataUrl)}')">👁 Ver</button>
-            <button type="button" class="btn-xs" style="color:var(--er);" onclick="removerAnexoTemp('${varName}',${idx})">✕</button>
+            <button type="button" class="btn-xs" style="color:var(--er);" onclick="removerAnexoTemp('${varName}',${idx})">✕ Remover</button>
           </span>
         </div>
       `).join("");
@@ -5188,6 +5243,7 @@
       document.getElementById("dsNfFileWrap").querySelector("label").textContent = isPf
         ? "🧾 Anexar Comprovante de Transferência / PIX (após assinatura, opcional)"
         : "🧾 Anexar Nota Fiscal / Comprovante PIX (PDF ou Foto)";
+      renderDsNfPreview();
       if (isCt) {
         document.getElementById("dsContratoWrap").style.borderStyle = "solid";
       } else {
@@ -5281,50 +5337,42 @@
       doc.save(`ficha_rpa_contabilidade_${slug}_${dataIso}.pdf`);
     };
 
-    document.getElementById("dsNfFile").addEventListener("change", async function(e) {
+    async function processarArquivosAnexoDespesa(e, targetArr, statusId, onDone) {
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
+      const st = document.getElementById(statusId);
+      if (st) { st.textContent = "⏳ Processando arquivo..."; st.classList.remove("ok"); }
       for (const f of files) {
         try {
           const item = await lerArquivoNfComoDataUrl(f);
-          dsNfAnexosTemp.push(item);
+          const dup = targetArr.some(x => x.nome === item.nome && Math.abs((x.tamanho || 0) - (item.tamanho || 0)) < 1024);
+          if (dup && !confirm(`O arquivo "${item.nome}" já está anexado nesta despesa.\n\nDeseja anexar mesmo assim?`)) {
+            continue;
+          }
+          targetArr.push(item);
         } catch (err) {
           alert(err.message || err);
         }
       }
       e.target.value = "";
-      renderDsNfPreview();
+      onDone();
+    }
+
+    document.getElementById("dsNfFile").addEventListener("change", function(e) {
+      processarArquivosAnexoDespesa(e, dsNfAnexosTemp, "dsNfStatus", renderDsNfPreview);
     });
 
-    document.getElementById("dsContratoFile").addEventListener("change", async function(e) {
-      const files = Array.from(e.target.files || []);
-      if (!files.length) return;
-      for (const f of files) {
-        try {
-          const item = await lerArquivoNfComoDataUrl(f);
-          dsContratoAnexosTemp.push(item);
-        } catch (err) {
-          alert(err.message || err);
-        }
-      }
-      e.target.value = "";
-      renderListaAnexosTemp("dsContratoPreview", dsContratoAnexosTemp, "contrato", "Nenhum contrato anexado.");
+    document.getElementById("dsContratoFile").addEventListener("change", function(e) {
+      processarArquivosAnexoDespesa(e, dsContratoAnexosTemp, "dsContratoStatus", () => {
+        renderListaAnexosTemp("dsContratoPreview", dsContratoAnexosTemp, "contrato", "Nenhum contrato anexado.");
+      });
     });
 
-    document.getElementById("dsReciboFile").addEventListener("change", async function(e) {
-      const files = Array.from(e.target.files || []);
-      if (!files.length) return;
-      for (const f of files) {
-        try {
-          const item = await lerArquivoNfComoDataUrl(f);
-          dsReciboAnexosTemp.push(item);
-        } catch (err) {
-          alert(err.message || err);
-        }
-      }
-      e.target.value = "";
-      renderListaAnexosTemp("dsReciboPreview", dsReciboAnexosTemp, "recibo", "Nenhum recibo assinado anexado.");
-      window.atualizarTravaPf();
+    document.getElementById("dsReciboFile").addEventListener("change", function(e) {
+      processarArquivosAnexoDespesa(e, dsReciboAnexosTemp, "dsReciboStatus", () => {
+        renderListaAnexosTemp("dsReciboPreview", dsReciboAnexosTemp, "recibo", "Nenhum recibo assinado anexado.");
+        window.atualizarTravaPf();
+      });
     });
 
     window.abrirDespesaSimples = function(exId) {
