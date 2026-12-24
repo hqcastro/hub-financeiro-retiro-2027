@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v47 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v49 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -222,6 +222,9 @@
     .conc-mod-sel { font-size: 11.5px; font-weight: 700; padding: 4px 6px; border: 1px solid var(--bd); border-radius: 6px; background: var(--sf); color: var(--tx); flex-shrink: 0; }
     .conc-dest-search { font-size: 11.5px; padding: 4px 7px; border: 1px solid var(--bd); border-radius: 6px; background: var(--sf); color: var(--tx); width: 100%; min-width: 110px; }
     .conc-dest-sel { font-size: 11.5px; padding: 4px 6px; border: 1px solid var(--bd); border-radius: 6px; background: var(--sf); color: var(--tx); width: 100%; }
+    .conc-dest-box.missing { border: 2px solid #dc2626; background: rgba(220, 38, 38, 0.06); }
+    .conc-dest-box.missing .conc-dest-sel { border-color: #dc2626; }
+    .conc-missing-msg { font-size: 11px; font-weight: 700; color: #dc2626; margin-top: 3px; }
     .conc-dest-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 10.5px; color: var(--mu); }
     .conc-dest-meta label { display: inline-flex; align-items: center; gap: 3px; cursor: pointer; font-weight: 500; }
     .conc-ext-pills { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -786,7 +789,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v47 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v47</strong> (14/12/2026 · <code>hub-financeiro-retiro-2027-v47-2026-12-14</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v49 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v49</strong> (23/12/2026 · <code>hub-financeiro-retiro-2027-v49-2026-12-23</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a> · Leitura: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita: <code>retiro_financeiro_extras</code></div>
     <div class="eco-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;width:100%"><b>🔗 Sistemas IBCT:</b> <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span aria-hidden="true">·</span><a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span aria-hidden="true">·</span><a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span aria-hidden="true">·</span><a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span aria-hidden="true">·</span><a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a></div>
   </footer>
@@ -841,7 +844,7 @@
               <option value="Cartão de Crédito">Cartão de Crédito (maquininha)</option>
               <option value="Cartão de Débito">Cartão de Débito (maquininha)</option>
               <option value="PIX à Vista">PIX à Vista</option>
-              <option value="PIX Programado">PIX Programado</option>
+              <option value="Parcelamento via PIX">Parcelamento via PIX</option>
               <option value="Transferência">Transferência</option>
             </select>
           </div>
@@ -2489,21 +2492,27 @@
       const camCfg = dbData.configMap["camisetas"] || {};
       const precoCam = Number(camCfg.preco || 35);
       const camisetasPend = [];
+      const camisetasAll = [];
       dbData.familias.forEach(f => {
         ((f.dados && f.dados.membros) || []).forEach((m, idx) => {
-          if (m && m.cam === "S" && m.cpg !== "P" && m.cpg !== "C") {
-            camisetasPend.push({
+          if (m && m.cam === "S") {
+            const quitada = (m.cpg === "P" || m.cpg === "C");
+            const itemCam = {
               famId: f.id,
               idx,
               nome: m.nome || "Participante",
               resp: (f.dados && f.dados.resp) || f.id,
-              preco: precoCam
-            });
+              preco: precoCam,
+              quitada,
+              cpg: m.cpg || ""
+            };
+            camisetasAll.push(itemCam);
+            if (!quitada) camisetasPend.push(itemCam);
           }
         });
       });
 
-      return { inscricoes, cantinaContas, camisetasPend, precoCam };
+      return { inscricoes, cantinaContas, camisetasPend, camisetasAll, precoCam };
     }
 
     function extrairPagadorDeDesc(desc) {
@@ -2535,7 +2544,21 @@
     }
 
     function checarAvisoManual(targetKey, dataIso, val, manData) {
-      if (!targetKey || !targetKey.startsWith("INS:")) return "";
+      if (!targetKey) return "";
+      if (targetKey.startsWith("CAM:")) {
+        const parts = targetKey.split(":");
+        if (parts.length === 3 && parts[1] && parts[2] !== "") {
+          const famObj = dbData.familias.find(f => f.id === parts[1]);
+          const m = famObj && famObj.dados && famObj.dados.membros ? famObj.dados.membros[parseInt(parts[2], 10)] : null;
+          if (m && (m.cpg === "P" || m.cpg === "C")) {
+            return m.cpg === "C"
+              ? "Camiseta já consta como Cortesia no painel (evite baixa em duplicidade)"
+              : "Camiseta já consta como Paga no painel (evite baixa em duplicidade)";
+          }
+        }
+        return "";
+      }
+      if (!targetKey.startsWith("INS:")) return "";
       const famId = targetKey.slice(4);
       if (!famId) return "";
       const tCur = new Date(dataIso + "T12:00:00").getTime();
@@ -2614,8 +2637,9 @@
           }) : [];
           const halfCam = R(opts.precoCam / 2);
           const camMatch = opts.camisetasPend.find(c => {
-            const cn = normConc(c.nome + " " + c.resp);
-            return pagNorm && pagNorm.length >= 4 && cn.includes(pagNorm) && (Math.abs(val - opts.precoCam) <= 1.05 || Math.abs(val - halfCam) <= 1.05);
+            if (!pagNorm || pagNorm.length < 4) return false;
+            const sc = Math.max(scoreConcTokens(pagNorm, normConc(c.nome)), scoreConcTokens(pagNorm, normConc(c.resp)));
+            return sc >= 60 && (Math.abs(val - opts.precoCam) <= 1.05 || Math.abs(val - halfCam) <= 1.05);
           });
           const famValUnico = opts.inscricoes.filter(i => i.saldo > 0.01 && (
             Math.abs(val - i.proxVal) <= 0.05 || Math.abs(val - i.saldo) <= 0.05
@@ -2720,10 +2744,16 @@
               : "Final ,98 (Cantina) — nenhuma conta aberta na Cantina PWA";
           }
         } else if (modulo === "cam") {
-          const matchCam = opts.camisetasPend.find(c => {
-            const cn = normConc(c.nome + " " + c.resp);
-            return pagNorm && cn.includes(pagNorm);
-          });
+          let matchCam = null;
+          if (pagNorm) {
+            const scoredCam = opts.camisetasPend.map(c => ({
+              c,
+              sc: Math.max(scoreConcTokens(pagNorm, normConc(c.nome)), scoreConcTokens(pagNorm, normConc(c.resp)))
+            })).filter(x => x.sc >= 35).sort((a, b) => b.sc - a.sc);
+            if (scoredCam.length === 1 || (scoredCam.length > 1 && scoredCam[0].sc >= 60 && scoredCam[0].sc > scoredCam[1].sc)) {
+              matchCam = scoredCam[0].c;
+            }
+          }
           abate = cents === 97 ? 0.97 : 0;
           if (matchCam) {
             targetKey = `CAM:${matchCam.famId}:${matchCam.idx}`;
@@ -2878,6 +2908,12 @@
       const it = concState.items.find(x => x.uid === uid);
       if (it && it.status !== "dup") it.checked = !!checked;
       renderConciliador();
+      if (it && it.checked && (it.targetKey === "CAN:" || it.targetKey === "INS:" || it.targetKey === "CAM:")) {
+        setTimeout(() => {
+          const sel = document.getElementById("concDestSel_" + uid);
+          if (sel) sel.focus();
+        }, 30);
+      }
     };
 
     window.setConcTarget = function(uid, val) {
@@ -2937,7 +2973,19 @@
 
       const semDestino = selecionados.filter(it => it.targetKey === "CAN:" || it.targetKey === "INS:" || it.targetKey === "CAM:");
       if (semDestino.length) {
-        return alert(`Há ${semDestino.length} lançamento(s) marcado(s) sem destino definido ("— Selecione... —"). Selecione a inscrição, conta da Cantina ou participante em "Módulo & Destino", ou desmarque o item antes de continuar.`);
+        const listaFalta = semDestino.slice(0, 6).map(it => `• ${it.pagador} — ${fmt(it.val)}`).join("\n")
+          + (semDestino.length > 6 ? `\n• ... e mais ${semDestino.length - 6} item(ns)` : "");
+        setTimeout(() => {
+          const el = document.getElementById("concRow_" + semDestino[0].uid) || document.getElementById("concDestSel_" + semDestino[0].uid);
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+          const sel = document.getElementById("concDestSel_" + semDestino[0].uid);
+          if (sel) sel.focus();
+        }, 50);
+        return alert(
+          `Falta escolher o destino de ${semDestino.length} lançamento(s) marcado(s):\n\n` +
+          `${listaFalta}\n\n` +
+          `Selecione o nome/inscrição na caixa destacada em vermelho (ou desmarque a caixinha ✓) antes de continuar.`
+        );
       }
 
       const resumo = { ins: [], can: [], cam: [], ext: [] };
@@ -2960,11 +3008,11 @@
 
       const msgConf =
         `Confirmar gravação no Banco de Dados?\n` +
-        `• Inscrições (pagamentos): ${resumo.ins.length}\n` +
-        `• Cantina PWA (cnt-mov-): ${resumo.can.length}\n` +
-        `• Camisetas (Pago): ${resumo.cam.length}\n` +
-        `• Extras / Ofertas: ${resumo.ext.length}\n\n` +
-        `Os registros incluirão o E2E para evitar duplicidade futura.`;
+        `• Inscrições do Retiro: ${resumo.ins.length}\n` +
+        `• Cantina: ${resumo.can.length}\n` +
+        `• Pedidos de Camisetas: ${resumo.cam.length}\n` +
+        `• Ofertas / Extras: ${resumo.ext.length}\n\n` +
+        `Os registros incluirão o ID da Transação (PIX) para evitar duplicidade futura.`;
       if (!confirm(msgConf)) return;
 
       try {
@@ -3106,8 +3154,9 @@
           const hay = normConc(it.pagador + " " + it.desc + " " + it.e2e + " " + it.dataIso + " " + dtBR + " " + valStr);
           return hay.includes(q);
         }
-        if (concState.filter === "retiro" && it.status === "fora") return false;
-        else if (concState.filter !== "todos" && concState.filter !== "retiro" && it.status !== concState.filter) return false;
+        if (concState.filter === "marcados" && !(it.checked && it.status !== "dup")) return false;
+        else if (concState.filter === "retiro" && it.status === "fora") return false;
+        else if (concState.filter !== "todos" && concState.filter !== "retiro" && concState.filter !== "marcados" && it.status !== concState.filter) return false;
         return true;
       });
     }
@@ -3145,7 +3194,8 @@
         const qVal = (concState.destSearch && concState.destSearch[it.uid]) || "";
         const showQuit = !!(concState.showQuitadas && concState.showQuitadas[it.uid]);
         const info = buildDestOptionsHtml(it, opts);
-        return `<div class="conc-dest-box">
+        const isMissing = !!(it.checked && it.status !== "dup" && (it.targetKey === "CAN:" || it.targetKey === "INS:" || it.targetKey === "CAM:"));
+        return `<div class="conc-dest-box ${isMissing ? "missing" : ""}">
           <div class="conc-dest-top">
             ${modSel}
             <input type="search" class="conc-dest-search" ${dis} value="${esc(qVal)}" placeholder="🔍 Buscar nome/cód..." oninput="setConcDestSearch('${it.uid}', this.value)">
@@ -3153,9 +3203,11 @@
           <select id="concDestSel_${it.uid}" class="conc-dest-sel" ${dis} onchange="setConcTarget('${it.uid}', this.value)">
             ${info.html}
           </select>
+          ${isMissing ? `<div class="conc-missing-msg">⚠️ Falta selecionar o destino acima (ou desmarque ✓)</div>` : ""}
           <div class="conc-dest-meta">
             <span id="concDestCount_${it.uid}">${info.countLabel}</span>
             ${mod === "ins" ? `<label><input type="checkbox" ${dis} ${showQuit?"checked":""} onchange="toggleConcShowQuitadas('${it.uid}', this.checked)"> Incluir quitadas</label>` : ""}
+            ${mod === "cam" ? `<label><input type="checkbox" ${dis} ${showQuit?"checked":""} onchange="toggleConcShowQuitadas('${it.uid}', this.checked)"> Incluir já pagas</label>` : ""}
           </div>
         </div>`;
       };
@@ -3174,15 +3226,30 @@
         return '<span class="conc-mod cm-ext">Extra / Oferta</span>';
       };
 
+      const totalMarcadoVal = R(concState.items.filter(x => x.checked && x.status !== "dup").reduce((a,x)=>a+x.val,0));
+      const actionBarHtml = `
+        <div class="conc-action-bar">
+          <div style="font-size:12.5px;color:var(--tx);">
+            <strong>${qtdMarcados}</strong> entrada(s) marcada(s) para conciliação · Total marcado: <strong style="color:var(--ok);">${fmt(totalMarcadoVal)}</strong>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn" style="background:#0284c7;color:#fff;border-color:#0284c7;" onclick="executarConciliacao(true)">🧪 Simular Baixa (${qtdMarcados})</button>
+            <button type="button" class="btn" style="background:#15803d;color:#fff;border-color:#15803d;" onclick="executarConciliacao(false)">✅ Salvar Banco de Dados (${qtdMarcados})</button>
+          </div>
+        </div>
+      `;
+      const fmtDataBR = iso => (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso)) ? iso.split("-").reverse().join("/") : (iso || "—");
+
       return `
         ${temBuscaGlobal ? `<div style="font-size:12px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;padding:6px 10px;border-radius:8px;margin-bottom:8px;">🔍 <strong>Busca global ativa:</strong> exibindo ${filtrados.length} resultado(s) de <strong>toda a planilha</strong> (incluindo ⚪ Fora do Retiro).</div>` : ""}
-        <div style="overflow-x:auto;">
+        ${actionBarHtml}
+        <div style="overflow-x:auto;margin-top:8px;">
           <table>
             <thead>
               <tr>
                 <th style="width:32px;">✓</th>
                 <th>Status</th>
-                <th>Data / E2E</th>
+                <th>Data / ID da Transação (PIX)</th>
                 <th>Pagador &amp; Descrição</th>
                 <th>Valor</th>
                 <th>Módulo &amp; Destino</th>
@@ -3190,14 +3257,14 @@
             </thead>
             <tbody>
               ${filtrados.length ? filtrados.map(it => `
-                <tr>
+                <tr id="concRow_${it.uid}">
                   <td><input type="checkbox" ${it.checked?"checked":""} ${it.status==="dup"?"disabled":""} onchange="toggleConcItem('${it.uid}', this.checked)"></td>
                   <td>
                     ${badgeStatus(it.status)}
                     <div style="font-size:11px;color:var(--mu);margin-top:3px;">${esc(it.motivo)}</div>
                     ${it.avisoManual ? `<div style="font-size:11px;color:#b45309;font-weight:700;margin-top:3px;background:#fef3c7;padding:3px 6px;border-radius:6px;">⚠️ ${esc(it.avisoManual)}</div>` : ""}
                   </td>
-                  <td><strong>${esc(it.dataIso)}</strong><div style="font-size:11px;color:var(--mu);word-break:break-all;">${esc(it.e2e)}</div></td>
+                  <td><strong>${esc(fmtDataBR(it.dataIso))}</strong><div style="font-size:11px;color:var(--mu);word-break:break-all;">${esc(it.e2e)}</div></td>
                   <td><strong>${esc(it.pagador)}</strong><div style="font-size:11.5px;color:var(--mu);">${esc(it.desc)}</div></td>
                   <td><strong>${fmt(it.val)}</strong>${it.abate > 0 ? `<div style="font-size:11px;color:var(--ok);">Base ${fmt(R(it.val - it.abate))} + ${fmt(it.abate)} ID</div>` : ""}</td>
                   <td><div style="margin-bottom:4px;">${badgeMod(it.modulo)}</div>${buildSelect(it)}</td>
@@ -3207,24 +3274,16 @@
           </table>
         </div>
 
-        <div class="conc-action-bar">
-          <div style="font-size:12.5px;color:var(--tx);">
-            <strong>${qtdMarcados}</strong> entrada(s) marcada(s) para conciliação · Total marcado: <strong style="color:var(--ok);">${fmt(R(concState.items.filter(x => x.checked && x.status !== "dup").reduce((a,x)=>a+x.val,0)))}</strong>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn" style="background:#0284c7;color:#fff;border-color:#0284c7;" onclick="executarConciliacao(true)">🧪 Simular Baixa (${qtdMarcados})</button>
-            <button type="button" class="btn" style="background:#15803d;color:#fff;border-color:#15803d;" onclick="executarConciliacao(false)">✅ Salvar Banco de Dados (${qtdMarcados})</button>
-          </div>
-        </div>
+        ${actionBarHtml}
 
         ${concState.simResult ? `
           <div class="conc-sim-box">
             <strong>🧪 Resultado da Simulação (nenhum dado foi alterado no Banco de Dados):</strong>
             <ul style="margin:6px 0 0 18px;font-size:12.5px;">
-              <li><strong>Inscrições (<code>pagamentos</code>):</strong> ${concState.simResult.ins.length} baixa(s) — ${fmt(concState.simResult.ins.reduce((a,x)=>a+x.val,0))}</li>
-              <li><strong>Cantina PWA (<code>config / cnt-mov-</code>):</strong> ${concState.simResult.can.length} recarga(s)/pagamento(s) — ${fmt(concState.simResult.can.reduce((a,x)=>a+x.val,0))}</li>
-              <li><strong>Camisetas (<code>familias</code>):</strong> ${concState.simResult.cam.length} pedido(s) marcado(s) como Pago — ${fmt(concState.simResult.cam.reduce((a,x)=>a+x.val,0))}</li>
-              <li><strong>Extras / Ofertas (<code>retiro_financeiro_extras</code>):</strong> ${concState.simResult.ext.length} lançamento(s) — ${fmt(concState.simResult.ext.reduce((a,x)=>a+x.val,0))}</li>
+              <li><strong>Inscrições do Retiro:</strong> ${concState.simResult.ins.length} baixa(s) — ${fmt(concState.simResult.ins.reduce((a,x)=>a+x.val,0))}</li>
+              <li><strong>Cantina:</strong> ${concState.simResult.can.length} recarga(s)/pagamento(s) — ${fmt(concState.simResult.can.reduce((a,x)=>a+x.val,0))}</li>
+              <li><strong>Pedidos de Camisetas:</strong> ${concState.simResult.cam.length} pedido(s) marcado(s) como Pago — ${fmt(concState.simResult.cam.reduce((a,x)=>a+x.val,0))}</li>
+              <li><strong>Ofertas / Extras:</strong> ${concState.simResult.ext.length} lançamento(s) — ${fmt(concState.simResult.ext.reduce((a,x)=>a+x.val,0))}</li>
             </ul>
           </div>
         ` : ""}
@@ -3332,21 +3391,28 @@
       }
 
       if (mod === "cam") {
-        let list = opts.camisetasPend.map(c => {
+        const srcCam = (opts.camisetasAll || opts.camisetasPend || []);
+        const totalPendCam = (opts.camisetasPend || []).length;
+        let list = srcCam.map(c => {
           const key = `CAM:${c.famId}:${c.idx}`;
           const isSel = it.targetKey === key;
           const nomeScore = Math.max(scoreConcTokens(pagNorm, normConc(c.nome)), scoreConcTokens(pagNorm, normConc(c.resp)));
-          const tag = nomeScore >= 35 ? "⭐ Nome parecido · " : "";
-          return { c, key, isSel, score: nomeScore, tag };
+          const tag = (nomeScore >= 35 && !c.quitada) ? "⭐ Nome parecido · " : "";
+          const score = nomeScore - (c.quitada ? 50 : 0);
+          return { c, key, isSel, score, tag };
         }).filter(x => {
           if (x.isSel) return true;
+          if (!showQuit && x.c.quitada) return false;
           if (q) return normConc(`${x.c.famId} ${x.c.nome} ${x.c.resp}`).includes(q);
           return true;
         });
         list.sort((a, b) => (b.score - a.score) || a.c.nome.localeCompare(b.c.nome));
         const optsHtml = `<option value="CAM:" ${it.targetKey==="CAM:"?"selected":""}>— Selecione o participante (${list.length}) —</option>`
-          + list.map(({ c, key, isSel, tag }) => `<option value="${esc(key)}" ${isSel?"selected":""}>${tag}${esc(c.nome)} (${esc(c.resp)})</option>`).join("");
-        return { html: optsHtml, countLabel: `${list.length} pendente(s)` };
+          + list.map(({ c, key, isSel, tag }) => {
+            const stCam = c.quitada ? (c.cpg === "C" ? " · CORTESIA" : " · JÁ PAGA") : "";
+            return `<option value="${esc(key)}" ${isSel?"selected":""}>${tag}${esc(c.nome)} (${esc(c.resp)}${stCam})</option>`;
+          }).join("");
+        return { html: optsHtml, countLabel: q ? `${list.length} encontrada(s)` : `${totalPendCam} pendente(s)` };
       }
 
       return { html: "", countLabel: "" };
@@ -3397,7 +3463,7 @@
             </span>
           </h2>
           <div style="font-size:12.5px;color:var(--mu);line-height:1.45;">
-            Classificação automática por centavos (<code>,99</code> Inscrições · <code>,98</code> Cantina · <code>,97</code> Camisetas R$ ${opts.precoCam}), código <code>RET27</code>, identificação inteligente sem centavos e trava por <code>E2E</code> contra duplicidade.
+            Classificação automática por centavos (<code>,99</code> Inscrições · <code>,98</code> Cantina · <code>,97</code> Camisetas R$ ${opts.precoCam}), código <code>RET27</code>, identificação inteligente sem centavos e trava por ID da Transação (PIX) contra duplicidade.
           </div>
         </div>
 
@@ -3415,7 +3481,7 @@
                 📂 Escolher Planilha (.CSV / .OFX)
                 <input type="file" accept=".csv,.txt,.ofx,.tsv" style="display:none;" onchange="onConcFileChange(this)">
               </label>
-              <button type="button" class="btn btn-sec" onclick="carregarExemploExtrato()">🧪 Carregar Exemplo</button>
+              ${(!concState.headers.length || concState.fileName === "extrato_exemplo_pagseguro.csv") ? `<button type="button" class="btn btn-sec" onclick="carregarExemploExtrato()">🧪 Carregar Exemplo</button>` : ""}
             </div>
           </div>
 
@@ -3489,6 +3555,7 @@
               <div class="simples-filters">
                 ${pillConc("todos", "Todas (" + concState.items.length + ")")}
                 ${pillConc("retiro", "🎯 Apenas Retiro (" + concState.items.filter(x=>x.status!=="fora").length + ")")}
+                ${pillConc("marcados", "✓ Marcados (" + concState.items.filter(x => x.checked && x.status !== "dup").length + ")")}
                 ${pillConc("exata", "🟢 Exatas (" + qtdExata + ")")}
                 ${pillConc("revisar", "🟡 Revisar (" + qtdRevisar + ")")}
                 ${pillConc("dup", "🔵 Já Conciliadas (" + qtdDup + ")")}
@@ -4531,7 +4598,7 @@
               ? `💠 Identificação <b>,${String(Math.round(camCentavosId() * 100)).padStart(2, "0")}</b> detectada: será abatido <b>${fmt(abate)}</b> e creditado <b>${fmt(liq)}</b> na camiseta.`
               : `ℹ️ Sem centavos de identificação (${fmt(camCentavosId())}): será creditado o valor integral de <b>${fmt(liq)}</b> na camiseta.`;
           } else {
-            hint.innerHTML = "💳 Cartão de Crédito: sem acréscimo de centavos PIX. Anexe o comprovante da maquininha se desejar.";
+            hint.innerHTML = "💵 Dinheiro em Espécie: pagamento presencial sem acréscimo de centavos PIX.";
           }
         }
       }
@@ -4544,7 +4611,7 @@
       csSel = { famId, idx };
       const box = document.getElementById("csPayBox");
       const hoje = new Date().toISOString().slice(0, 10);
-      const defForma = item.camFormaPlan === "PIX Parcelado (2×)" ? "PIX Parcelado (2×)" : (item.camFormaPlan === "Cartão de Crédito" ? "Cartão de Crédito" : (item.camFormaPlan === "Dinheiro em Espécie" ? "Dinheiro" : "PIX à Vista"));
+      const defForma = item.camFormaPlan === "PIX Parcelado (2×)" ? "PIX Parcelado (2×)" : (item.camFormaPlan === "Dinheiro em Espécie" ? "Dinheiro" : "PIX à Vista");
       box.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
           <div>
@@ -4560,7 +4627,7 @@
               <option value="PIX à Vista" ${defForma === "PIX à Vista" ? "selected" : ""}>PIX à Vista (final ,97)</option>
               <option value="PIX Parcelado (2×)" ${defForma === "PIX Parcelado (2×)" ? "selected" : ""}>PIX Parcelado (2×)</option>
               <option value="Dinheiro" ${defForma === "Dinheiro" ? "selected" : ""}>Dinheiro em Espécie</option>
-              <option value="Cartão de Crédito" ${defForma === "Cartão de Crédito" ? "selected" : ""}>Cartão de Crédito</option>
+              
             </select>
           </div>
           <div class="field" style="margin:0;">
