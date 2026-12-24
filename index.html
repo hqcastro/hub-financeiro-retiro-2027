@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v55 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v56 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -863,7 +863,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v55 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v55</strong> (23/12/2026 · <code>hub-financeiro-retiro-2027-v55-2026-12-23</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v56 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v56</strong> (23/12/2026 · <code>hub-financeiro-retiro-2027-v56-2026-12-23</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a> · Leitura: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita: <code>retiro_financeiro_extras</code></div>
     <div class="eco-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;width:100%"><b>🔗 Sistemas IBCT:</b> <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span aria-hidden="true">·</span><a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span aria-hidden="true">·</span><a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span aria-hidden="true">·</span><a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span aria-hidden="true">·</span><a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a></div>
   </footer>
@@ -1498,7 +1498,8 @@
       const acertoFinal = dbData.configMap["acerto_final"];
       const acertoCfg = dbData.configMap["acerto"] || {};
       const ibctCfg = dbData.configMap["hub-sitio-ibct"] || {};
-      const cortesiasValor = R(6 * 565); // 6 cortesias padrão
+      const tarICheia = Number((acertoCfg.tar && acertoCfg.tar.I && acertoCfg.tar.I.CHEIA) || 565);
+      const cortesiasValor = dbData.familias.length > 0 ? R(6 * tarICheia) : 0; // 6 cortesias contratuais
       const sitioAdi = R(Number(acertoCfg.adi || 0) || Number(ibctCfg.valorAdi || 0));
       const custeadoPorIbct = ibctCfg.custeadoPorIbct !== false;
       const adiDevolvidoRaw = (ibctCfg.devolvidoValor !== undefined && ibctCfg.devolvidoValor !== null)
@@ -1511,13 +1512,13 @@
       if (acertoFinal && acertoFinal.tot !== undefined) {
         sitioTotal = Number(acertoFinal.tot || 0);
         sitioAbatimentos = Number(acertoFinal.ab || cortesiasValor);
-        sitioSaldoAPagar = Number(acertoFinal.saldo || 0);
+        sitioSaldoAPagar = Math.max(0, Number(acertoFinal.saldo || 0));
       } else {
         const adi = sitioAdi;
         const brq = Number(acertoCfg.brq || 0);
         const out = Number(acertoCfg.out || 0);
         sitioAbatimentos = R(adi + brq + out + cortesiasValor);
-        sitioTotal = R(insContratado + cortesiasValor);
+        sitioTotal = R(insContratado);
         sitioSaldoAPagar = Math.max(0, R(sitioTotal - sitioAbatimentos));
       }
 
@@ -3915,8 +3916,8 @@
         <div class="card ${borderCls}" style="margin-bottom:14px;">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
             <div>
-              <h3 style="margin:0;color:var(--pr);font-size:15.5px;">🏡 Acerto com o Sítio Quinca Donna</h3>
-              <div style="font-size:12px;color:var(--mu);margin-top:2px;">Resumo do valor do Sítio, adiantamentos pagos e controle caso a Igreja tenha emprestado o valor.</div>
+              <h3 style="margin:0;color:var(--pr);font-size:15.5px;">🏡 Acerto com o Sítio Quinca Donna (Seu Davi)</h3>
+              <div style="font-size:12px;color:var(--mu);margin-top:2px;">Baseado nos <strong>perfis coletados nas inscrições</strong> (sem controle de refeições): Valor devido − Cortesias − Adiantamento = Saldo a pagar ao Seu Davi.</div>
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
               ${badgeIbct}
@@ -3930,9 +3931,9 @@
 
           <div class="sitio-kpis">
             <div class="sitio-kpi pr">
-              <div class="sitio-kpi-lbl">1. Total Bruto do Sítio</div>
+              <div class="sitio-kpi-lbl">1. Valor Devido (Inscrições)</div>
               <div class="sitio-kpi-val" style="color:var(--pr);">${fmt(m.sitioTotal)}</div>
-              <div class="sitio-kpi-sub">Inscr. (${fmt(m.insContratado)}) + 6 Cort.</div>
+              <div class="sitio-kpi-sub">Perfis Integral + Diaristas</div>
             </div>
             <div class="sitio-kpi ok">
               <div class="sitio-kpi-lbl">2. (-) 6 Cortesias</div>
@@ -3940,12 +3941,12 @@
               <div class="sitio-kpi-sub">Abatido no contrato</div>
             </div>
             <div class="sitio-kpi bl">
-              <div class="sitio-kpi-lbl">3. (-) Já Adiantado</div>
+              <div class="sitio-kpi-lbl">3. (-) Adiantamento ao Sítio</div>
               <div class="sitio-kpi-val" style="color:#1d4ed8;">-${fmt(m.sitioAdi)}</div>
               <div class="sitio-kpi-sub">${hasAdi ? (m.custeadoPorIbct ? "Emprestado pela Igreja" : "Pago pelo Caixa Retiro") : "Nenhum valor lançado"}</div>
             </div>
             <div class="sitio-kpi er">
-              <div class="sitio-kpi-lbl">4. (=) Falta Pagar ao Sítio</div>
+              <div class="sitio-kpi-lbl">4. (=) Saldo a Pagar ao Seu Davi</div>
               <div class="sitio-kpi-val" style="color:var(--er);">${fmt(m.sitioSaldoAPagar)}</div>
               <div class="sitio-kpi-sub">Acerto final no local</div>
             </div>
