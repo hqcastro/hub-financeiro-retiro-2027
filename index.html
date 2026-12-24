@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v51 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v52 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -322,6 +322,20 @@
     .hub-mini-box.er { border-top-color: var(--er); }
     .hub-mini-box b { display: block; font-size: 18px; line-height: 1.2; color: var(--tx); }
     .hub-mini-box span { font-size: 11.5px; color: var(--mu); font-weight: 600; }
+    .hub-mini-box.click { cursor: pointer; transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease; }
+    .hub-mini-box.click:hover { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(15,23,42,0.08); }
+    .hub-mini-box.click.on { box-shadow: 0 0 0 2px var(--pr); }
+    .slista-hdr { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--bd); }
+    .slista-hdr-title { font-size: 16px; font-weight: 800; color: var(--pr); display: flex; align-items: center; gap: 8px; }
+    .slista-hdr-sub { font-size: 12.5px; color: var(--mu); margin-top: 2px; }
+    .slista-count-badge { background: var(--sf2); border: 1px solid var(--bd); color: var(--tx); border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .slista-filter-box { background: var(--sf2); border: 1px solid var(--bd); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 9px; }
+    .slista-search-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .slista-search-row input { flex: 1 1 260px; padding: 8px 12px; border: 1px solid var(--bd); border-radius: 8px; background: var(--sf); color: var(--tx); font-size: 13px; }
+    .slista-pills-row { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+    .slista-pill-grp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .slista-grp-lbl { font-size: 11.5px; font-weight: 700; color: var(--mu); text-transform: uppercase; letter-spacing: .03em; margin-right: 2px; }
+    .s-pill.er-pill:not(.active) { border-color: #fca5a5; color: #b91c1c; background: #fef2f2; }
 
     /* Modo Simples: Diagramação Pensando na Ana */
     body.modo-simples .container { display: flex; flex-direction: column; }
@@ -797,7 +811,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v51 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v51</strong> (23/12/2026 · <code>hub-financeiro-retiro-2027-v51-2026-12-23</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v52 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v52</strong> (23/12/2026 · <code>hub-financeiro-retiro-2027-v52-2026-12-23</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a> · Leitura: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita: <code>retiro_financeiro_extras</code></div>
     <div class="eco-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;width:100%"><b>🔗 Sistemas IBCT:</b> <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span aria-hidden="true">·</span><a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span aria-hidden="true">·</span><a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span aria-hidden="true">·</span><a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span aria-hidden="true">·</span><a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a></div>
   </footer>
@@ -4166,7 +4180,7 @@
         stCaixa.textContent = `Saldo em caixa: ${fmt(saldoCaixa)}`;
       }
 
-      const pill = (k, lbl) => `<button type="button" class="s-pill ${sListaFiltro === k ? "active" : ""}" onclick="setSListaFiltro('${k}')">${lbl}</button>`;
+      const pill = (k, lbl, extraCls = "") => `<button type="button" class="s-pill ${extraCls} ${sListaFiltro === k ? "active" : ""}" onclick="setSListaFiltro('${k}')">${lbl}</button>`;
       const badgeSit = st => {
         if (st === "Quitado") return '<span class="badge b-ok">Quitado</span>';
         if (st === "Em atraso") return '<span class="badge b-red">Em atraso</span>';
@@ -4174,31 +4188,57 @@
         return '<span class="badge b-mu">Pendente</span>';
       };
 
+      const nQuit = rowsIns.filter(r => r.sit === "Quitado").length;
+      const nParc = rowsIns.filter(r => r.sit === "Parcial").length;
+      const nPend = rowsIns.filter(r => r.sit === "Pendente").length;
+      const nAtr = rowsIns.filter(r => r.sit === "Em atraso").length;
+      const nComSaldo = rowsIns.filter(r => r.saldo > 0.01).length;
+      const nFam = rowsIns.filter(r => r.tipo === "Família").length;
+      const nInd = rowsIns.filter(r => r.tipo === "Individual").length;
+
       document.getElementById("tab-s-lista").innerHTML = `
         <div class="simples-banner">
-          <div><strong>📋 Controle Estilo Planilha:</strong> clique em qualquer família ou no botão <strong>Dar Baixa</strong> para registrar pagamento em Dinheiro, Cartão ou PIX avulso.</div>
+          <div><strong>⚡ Ações Rápidas da Tesouraria:</strong> consulte camisetas pendentes ou lance entradas e despesas avulsas.</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn btn-primary" onclick="abrirCamisetasSimples()">👕 Camisetas Pendentes (${cam.pendQtd})</button>
             <button type="button" class="btn btn-primary" style="background:var(--ok);border-color:var(--ok);" onclick="abrirEntradaSimples()">➕ Entrada Avulsa / Oferta</button>
             <button type="button" class="btn btn-saida" onclick="abrirDespesaSimples()">➖ Registrar Saída / Despesa</button>
           </div>
         </div>
-        <div class="hub-mini-grid">
-          <div class="hub-mini-box ok"><b>${rowsIns.filter(r => r.sit === "Quitado").length}</b><span>Quitadas</span></div>
-          <div class="hub-mini-box bl"><b>${rowsIns.filter(r => r.sit === "Parcial").length}</b><span>Em dia (Parcial)</span></div>
-          <div class="hub-mini-box wn"><b>${rowsIns.filter(r => r.sit === "Pendente").length}</b><span>A iniciar / Pendente</span></div>
-          <div class="hub-mini-box er"><b>${rowsIns.filter(r => r.sit === "Em atraso").length}</b><span>Em atraso</span></div>
-        </div>
         <div class="card sec-bl">
-          <div class="simples-toolbar">
-            <div class="simples-filters">
-              <input type="search" id="sListaSearch" value="${esc(sListaQuery)}" placeholder="Buscar nome ou código (ex.: Ana, FAM-001)..." oninput="setSListaQuery(this.value)" style="padding:7px 11px;border:1px solid var(--bd);border-radius:8px;min-width:250px;font-size:13px;">
-              ${pill("todas", "Todas (" + rowsIns.length + ")")}
-              ${pill("pend", "Com Saldo (" + rowsIns.filter(r => r.saldo > 0.01).length + ")")}
-              ${pill("atr", "Em Atraso (" + rowsIns.filter(r => r.atr > 0.01).length + ")")}
-              ${pill("quit", "Quitadas (" + rowsIns.filter(r => r.saldo <= 0.01).length + ")")}
-              ${pill("fam", "Famílias")}
-              ${pill("ind", "Individuais")}
+          <div class="slista-hdr">
+            <div>
+              <div class="slista-hdr-title">📋 Relatório Geral dos Participantes &amp; Inscrições</div>
+              <div class="slista-hdr-sub">Clique em qualquer linha ou em <strong>💰 Dar Baixa</strong> para registrar pagamento em Dinheiro, Cartão ou PIX avulso.</div>
+            </div>
+            <span class="slista-count-badge">Exibindo ${rowsFilt.length} de ${rowsIns.length} inscrição(ões)</span>
+          </div>
+
+          <div class="hub-mini-grid">
+            <div class="hub-mini-box ok click ${sListaFiltro === "quit" ? "on" : ""}" onclick="setSListaFiltro('quit')" title="Clique para filtrar Quitadas"><b>${nQuit}</b><span>✅ Quitadas</span></div>
+            <div class="hub-mini-box bl click ${sListaFiltro === "pend" ? "on" : ""}" onclick="setSListaFiltro('pend')" title="Clique para filtrar Com Saldo"><b>${nParc}</b><span>🔵 Em dia (Parcial)</span></div>
+            <div class="hub-mini-box wn click ${sListaFiltro === "pend" ? "on" : ""}" onclick="setSListaFiltro('pend')" title="Clique para filtrar Com Saldo"><b>${nPend}</b><span>🟡 A iniciar / Pendente</span></div>
+            <div class="hub-mini-box er click ${sListaFiltro === "atr" ? "on" : ""}" onclick="setSListaFiltro('atr')" title="Clique para filtrar Em atraso"><b>${nAtr}</b><span>🔴 Em atraso</span></div>
+          </div>
+
+          <div class="slista-filter-box">
+            <div class="slista-search-row">
+              <input type="search" id="sListaSearch" value="${esc(sListaQuery)}" placeholder="🔍 Buscar participante, responsável, padrinho ou código (ex.: Ana, FAM-001)..." oninput="setSListaQuery(this.value)">
+              ${sListaQuery ? `<button type="button" class="btn-xs" onclick="setSListaQuery('')">✕ Limpar busca</button>` : ""}
+            </div>
+            <div class="slista-pills-row">
+              <div class="slista-pill-grp">
+                <span class="slista-grp-lbl">Situação:</span>
+                ${pill("todas", "Todas (" + rowsIns.length + ")")}
+                ${pill("pend", "Com Saldo (" + nComSaldo + ")")}
+                ${pill("atr", "Em Atraso (" + nAtr + ")", nAtr > 0 ? "er-pill" : "")}
+                ${pill("quit", "Quitadas (" + nQuit + ")")}
+              </div>
+              <div class="slista-pill-grp">
+                <span class="slista-grp-lbl">Tipo:</span>
+                ${pill("fam", "Famílias (" + nFam + ")")}
+                ${pill("ind", "Individuais (" + nInd + ")")}
+              </div>
             </div>
           </div>
           <div style="overflow-x:auto;">
