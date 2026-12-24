@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v50 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v51 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -797,7 +797,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v50 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v50</strong> (23/12/2026 · <code>hub-financeiro-retiro-2027-v50-2026-12-23</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v51 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v51</strong> (23/12/2026 · <code>hub-financeiro-retiro-2027-v51-2026-12-23</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a> · Leitura: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita: <code>retiro_financeiro_extras</code></div>
     <div class="eco-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;width:100%"><b>🔗 Sistemas IBCT:</b> <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span aria-hidden="true">·</span><a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span aria-hidden="true">·</span><a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span aria-hidden="true">·</span><a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span aria-hidden="true">·</span><a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a></div>
   </footer>
@@ -2463,6 +2463,17 @@
       dbData.extras.forEach(ex => {
         if (ex && ex.e2e) set.add(String(ex.e2e).trim().toUpperCase());
       });
+      dbData.familias.forEach(f => {
+        ((f.dados && f.dados.membros) || []).forEach(m => {
+          if (!m) return;
+          if (m.cpgE2e) set.add(String(m.cpgE2e).trim().toUpperCase());
+          if (Array.isArray(m.cpgPagos)) {
+            m.cpgPagos.forEach(cp => {
+              if (cp && cp.e2e) set.add(String(cp.e2e).trim().toUpperCase());
+            });
+          }
+        });
+      });
       return set;
     }
 
@@ -2791,9 +2802,25 @@
           } else {
             targetKey = "CAM:";
             status = isDup ? "dup" : "revisar";
-            motivo = semCentavosMatch
-              ? `Valor R$ ${opts.precoCam} — possível camiseta (selecione o participante)`
-              : "Final ,97 (Camiseta) — selecione o participante";
+            if (isDup) {
+              const dupFam = (opts.camisetasTodas || []).find(c => {
+                const f = dbData.familias.find(x => x.id === c.famId);
+                const m = f && f.dados && f.dados.membros && f.dados.membros[c.idx];
+                if (!m) return false;
+                if (m.cpgE2e && String(m.cpgE2e).trim().toUpperCase() === e2eKey) return true;
+                return Array.isArray(m.cpgPagos) && m.cpgPagos.some(cp => cp && cp.e2e && String(cp.e2e).trim().toUpperCase() === e2eKey);
+              });
+              if (dupFam) {
+                targetKey = `CAM:${dupFam.famId}:${dupFam.idx}`;
+                motivo = `Camiseta (${dupFam.nome}) — já conciliada no banco`;
+              } else {
+                motivo = "Já conciliada anteriormente no banco";
+              }
+            } else {
+              motivo = semCentavosMatch
+                ? `Valor R$ ${opts.precoCam} — possível camiseta (selecione o participante)`
+                : "Final ,97 (Camiseta) — selecione o participante";
+            }
           }
         } else {
           status = isDup ? "dup" : "fora";

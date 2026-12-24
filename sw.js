@@ -1,4 +1,4 @@
-const CACHE_NAME = "hub-financeiro-v50-2026-12-23";
+const CACHE_NAME = "hub-financeiro-v51-2026-12-23";
 const ARQUIVOS_LOCAIS = [
   "./",
   "./index.html",
