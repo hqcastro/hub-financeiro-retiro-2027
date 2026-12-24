@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v57 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v58 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -352,6 +352,26 @@
     .slista-pill-grp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .slista-grp-lbl { font-size: 11.5px; font-weight: 700; color: var(--mu); text-transform: uppercase; letter-spacing: .03em; margin-right: 2px; }
     .s-pill.er-pill:not(.active) { border-color: #fca5a5; color: #b91c1c; background: #fef2f2; }
+
+    /* === v58: Card de Verba de Gastos (Orçamentos IBCT + Almoços/Lanches + Cantina) === */
+    .verba-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .verba-kpi { background: var(--bg); border: 1px solid var(--bd); border-top: 3px solid var(--bd); border-radius: 10px; padding: 10px 12px; }
+    .verba-kpi.ok { border-top-color: var(--ok); }
+    .verba-kpi.bl { border-top-color: var(--bl); }
+    .verba-kpi.wn { border-top-color: var(--wn); }
+    .verba-kpi.er { border-top-color: var(--er); }
+    .verba-kpi.pr { border-top-color: var(--pr); }
+    .verba-kpi-lbl { font-size: 11px; color: var(--mu); font-weight: 700; text-transform: uppercase; letter-spacing: .2px; }
+    .verba-kpi-val { font-size: 18px; font-weight: 800; margin-top: 3px; }
+    .verba-kpi-sub { font-size: 11px; color: var(--mu); margin-top: 2px; line-height: 1.35; }
+    .verba-orc-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .verba-orc-box { background: var(--bg); border: 1px solid var(--bd); border-radius: 10px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .verba-orc-box.lib { border-left: 4px solid var(--ok); background: #f0fdf4; }
+    .verba-orc-box.prev { border-left: 4px solid var(--wn); background: #fffbeb; }
+    @media (prefers-color-scheme: dark) {
+      .verba-orc-box.lib { background: rgba(21, 128, 61, 0.16); }
+      .verba-orc-box.prev { background: rgba(180, 83, 9, 0.16); }
+    }
 
     /* === v54: Blocos visuais claros do Controle Sitio & Adiantamento IBCT === */
     .sitio-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 12px; }
@@ -863,7 +883,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v57 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v57</strong> (23/12/2026 · <code>hub-financeiro-retiro-2027-v57-2026-12-23</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v58 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v58</strong> (23/12/2026 · <code>hub-financeiro-retiro-2027-v58-2026-12-23</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a> · Leitura: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita: <code>retiro_financeiro_extras</code></div>
     <div class="eco-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;width:100%"><b>🔗 Sistemas IBCT:</b> <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span aria-hidden="true">·</span><a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span aria-hidden="true">·</span><a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span aria-hidden="true">·</span><a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span aria-hidden="true">·</span><a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a></div>
   </footer>
@@ -1585,7 +1605,7 @@
         const v = parseBRL(ex.valor);
         const ym = (ex.data || "").slice(0, 7) || "Sem data";
         if (ex.tipo === "receita") {
-          const chave = ex.cat || "Outras Receitas";
+          const chave = ex.cat || ex.categoria || "Outras Receitas";
           extraRecMap[chave] = extraRecMap[chave] || { real: 0, prev: 0 };
           if (ex.status === "realizado") {
             extraRecReal = R(extraRecReal + v);
@@ -1611,7 +1631,7 @@
             projecaoMeses[ym].recExtra = R(projecaoMeses[ym].recExtra + v);
           }
         } else if (ex.tipo === "despesa") {
-          const chave = ex.cat || "Outras Despesas";
+          const chave = ex.cat || ex.categoria || "Outras Despesas";
           extraDespMap[chave] = extraDespMap[chave] || { real: 0, prev: 0 };
           const exAnexos = Array.isArray(ex.nfAnexos) ? ex.nfAnexos : [];
           const exContratos = Array.isArray(ex.contratoAnexos) ? ex.contratoAnexos : [];
@@ -1666,6 +1686,50 @@
       Object.entries(extraParcMap).forEach(([nome, v]) => {
         receitasDetalhe.push({ conta: nome, fonte: "Rateio Ministério", realizado: v.real, previsto: v.prev, total: R(v.real + v.prev) });
       });
+
+      // Orçamentos IBCT (2º Sem/2026 e 1º Sem/2027 destinados para gastos do evento)
+      const orcCfg = dbData.configMap["hub-orcamento-ibct"] || {};
+      const orc2026Val = (orcCfg.orc2026 !== undefined && orcCfg.orc2026 !== null) ? R(Number(orcCfg.orc2026 || 0)) : 3800;
+      const orc2027Val = (orcCfg.orc2027 !== undefined && orcCfg.orc2027 !== null) ? R(Number(orcCfg.orc2027 || 0)) : 3900;
+      const orc2026Lib = orcCfg.lib2026 !== false; // padrão 2º/2026 já liberado (dez/2026)
+      const orc2027Lib = !!orcCfg.lib2027;        // padrão 1º/2027 previsto/a liberar
+      const orcIbctReal = R((orc2026Lib ? orc2026Val : 0) + (orc2027Lib ? orc2027Val : 0));
+      const orcIbctPrev = R((!orc2026Lib ? orc2026Val : 0) + (!orc2027Lib ? orc2027Val : 0));
+      const orcIbctTotal = R(orc2026Val + orc2027Val);
+      if (orc2026Val > 0) {
+        receitasDetalhe.push({
+          conta: "Orçamento IBCT — 2º Sem/2026",
+          fonte: "Orçamento Igreja",
+          realizado: orc2026Lib ? orc2026Val : 0,
+          previsto: orc2026Lib ? 0 : orc2026Val,
+          total: orc2026Val
+        });
+      }
+      if (orc2027Val > 0) {
+        receitasDetalhe.push({
+          conta: "Orçamento IBCT — 1º Sem/2027",
+          fonte: "Orçamento Igreja",
+          realizado: orc2027Lib ? orc2027Val : 0,
+          previsto: orc2027Lib ? 0 : orc2027Val,
+          total: orc2027Val
+        });
+      }
+      if (orcIbctReal > 0) {
+        dreReceitasCat["Orçamento Igreja (IBCT)"] = R((dreReceitasCat["Orçamento Igreja (IBCT)"] || 0) + orcIbctReal);
+      }
+
+      // Almoços & Lanches + Outras Entradas separadas + Verba de Gastos (Almoços/Lanches + Cantina + Orçamentos)
+      const almocosBucket = extraRecMap["Almoços & Lanches"] || { real: 0, prev: 0 };
+      const almocosReal = R(almocosBucket.real || 0);
+      const almocosPrev = R(almocosBucket.prev || 0);
+      const outrasRecSemAlmocosReal = R(Math.max(0, extraRecReal - almocosReal) + extraParcReal);
+      const verbaGastosReal = R(orcIbctReal + almocosReal + cantinaPago);
+      const verbaGastosPrev = R(orcIbctPrev + almocosPrev + cantinaAReceber);
+      const verbaGastosTotal = R(verbaGastosReal + verbaGastosPrev);
+      const despEventoPagas = R(kanbanPago + extraDespReal);
+      const despEventoPrev = R(kanbanPrev + extraDespPrev);
+      const saldoVerbaReal = R(verbaGastosReal - despEventoPagas);
+      const saldoVerbaProjetado = R(verbaGastosTotal - despEventoPagas - despEventoPrev);
 
       const despesasDetalhe = [];
       if (sitioAdi > 0 && custeadoPorIbct) {
@@ -1722,11 +1786,11 @@
         });
       }
 
-      const recRealizada = R(insPago + camPagasVal + cantinaPago + extraRecReal + extraParcReal);
+      const recRealizada = R(insPago + camPagasVal + cantinaPago + extraRecReal + extraParcReal + orcIbctReal);
       const despRealizada = R(kanbanPago + extraDespReal + adiDevolvido);
       const saldoCaixa = R(recRealizada - despRealizada);
 
-      const recProjetadaTotal = R(recRealizada + insAReceber + camPendVal + cantinaAReceber + extraRecPrev + extraParcPrev);
+      const recProjetadaTotal = R(recRealizada + insAReceber + camPendVal + cantinaAReceber + extraRecPrev + extraParcPrev + orcIbctPrev);
       const despProjetadaTotal = R(despRealizada + sitioSaldoAPagar + adiADevolver + kanbanPrev + extraDespPrev);
       const saldoProjetado = R(recProjetadaTotal - despProjetadaTotal);
 
@@ -1736,6 +1800,9 @@
         cantinaConsumido, cantinaPago, cantinaAReceber,
         sitioTotal, sitioAbatimentos, sitioSaldoAPagar, cortesiasValor, acertoCfg,
         sitioAdi, custeadoPorIbct, adiDevolvido, adiADevolver, ibctCfg,
+        orc2026Val, orc2027Val, orc2026Lib, orc2027Lib, orcIbctReal, orcIbctPrev, orcIbctTotal,
+        almocosReal, almocosPrev, outrasRecSemAlmocosReal,
+        verbaGastosReal, verbaGastosPrev, verbaGastosTotal, despEventoPagas, despEventoPrev, saldoVerbaReal, saldoVerbaProjetado,
         kanbanPago, kanbanPrev, extraRecReal, extraRecPrev, extraParcReal, extraParcPrev, extraDespReal, extraDespPrev,
         recRealizada, despRealizada, saldoCaixa,
         recProjetadaTotal, despProjetadaTotal, saldoProjetado,
@@ -3797,8 +3864,14 @@
           addCanal(c.forma, c.pago || c.valor);
         }
       });
-      // Extras receitas realizadas
-      dbData.extras.filter(e => e.tipo === "receita" && e.status === "realizado").forEach(e => addCanal(e.forma || "PIX", e.valor));
+      // Extras receitas realizadas e parcerias realizadas
+      dbData.extras.filter(e => (e.tipo === "receita" || e.tipo === "parceria") && e.status === "realizado").forEach(e => addCanal(e.forma || "PIX", e.valor));
+      // Orçamentos IBCT liberados (2º/2026 e 1º/2027)
+      const orcCfg = dbData.configMap["hub-orcamento-ibct"] || {};
+      const orc2026Val = (orcCfg.orc2026 !== undefined && orcCfg.orc2026 !== null) ? R(Number(orcCfg.orc2026 || 0)) : 3800;
+      const orc2027Val = (orcCfg.orc2027 !== undefined && orcCfg.orc2027 !== null) ? R(Number(orcCfg.orc2027 || 0)) : 3900;
+      if (orcCfg.lib2026 !== false && orc2026Val > 0) addCanal("Orçamento IBCT", orc2026Val);
+      if (!!orcCfg.lib2027 && orc2027Val > 0) addCanal("Orçamento IBCT", orc2027Val);
       return canais;
     }
 
@@ -4206,11 +4279,133 @@
       await window.definirOrigemAdiantamentoIbct(!m.custeadoPorIbct);
     };
 
+    async function salvarConfigOrcamentoIbct(novo) {
+      if (!sb || !navigator.onLine) return alert("Conecte-se à internet para salvar no Banco de Dados.");
+      try {
+        const payload = { ...novo, atualizadoEm: new Date().toISOString(), atualizadoPor: operador || "Tesouraria" };
+        const { error } = await sb.from("config").upsert({ id: "hub-orcamento-ibct", dados: payload, updated_at: new Date().toISOString() });
+        if (error) throw error;
+        await carregarTudo();
+      } catch (err) {
+        alert("Erro ao salvar Orçamento IBCT: " + (err.message || err));
+      }
+    }
+
+    window.alternarLiberacaoOrcamento = async function(ano) {
+      const cfg = dbData.configMap["hub-orcamento-ibct"] || {};
+      const orc2026 = (cfg.orc2026 !== undefined && cfg.orc2026 !== null) ? R(Number(cfg.orc2026 || 0)) : 3800;
+      const orc2027 = (cfg.orc2027 !== undefined && cfg.orc2027 !== null) ? R(Number(cfg.orc2027 || 0)) : 3900;
+      const lib2026 = cfg.lib2026 !== false;
+      const lib2027 = !!cfg.lib2027;
+      const novo = {
+        ...cfg,
+        orc2026,
+        orc2027,
+        lib2026: ano === 2026 ? !lib2026 : lib2026,
+        lib2027: ano === 2027 ? !lib2027 : lib2027
+      };
+      await salvarConfigOrcamentoIbct(novo);
+    };
+
+    window.editarValorOrcamentoIbct = async function(ano) {
+      const cfg = dbData.configMap["hub-orcamento-ibct"] || {};
+      const atual = ano === 2026
+        ? ((cfg.orc2026 !== undefined && cfg.orc2026 !== null) ? Number(cfg.orc2026 || 0) : 3800)
+        : ((cfg.orc2027 !== undefined && cfg.orc2027 !== null) ? Number(cfg.orc2027 || 0) : 3900);
+      const label = ano === 2026 ? "2º Semestre / 2026" : "1º Semestre / 2027";
+      const res = prompt(`Valor do Orçamento IBCT (${label}) destinado para gastos do Retiro (R$):`, atual.toFixed(2).replace(".", ","));
+      if (res === null) return;
+      const val = Math.max(0, R(parseBRL(res)));
+      const novo = {
+        ...cfg,
+        orc2026: ano === 2026 ? val : ((cfg.orc2026 !== undefined && cfg.orc2026 !== null) ? Number(cfg.orc2026 || 0) : 3800),
+        orc2027: ano === 2027 ? val : ((cfg.orc2027 !== undefined && cfg.orc2027 !== null) ? Number(cfg.orc2027 || 0) : 3900),
+        lib2026: cfg.lib2026 !== false,
+        lib2027: !!cfg.lib2027
+      };
+      await salvarConfigOrcamentoIbct(novo);
+    };
+
+    function renderCardVerbaGastos(m) {
+      const pctUsoReal = m.verbaGastosReal > 0 ? Math.min(100, Math.round((m.despEventoPagas / m.verbaGastosReal) * 100)) : (m.despEventoPagas > 0 ? 100 : 0);
+      const totalDespProj = R(m.despEventoPagas + m.despEventoPrev);
+      return `
+        <div class="card ${m.saldoVerbaReal >= 0 ? "sec-ok" : "sec-wn"}" style="margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <div>
+              <h3 style="margin:0;color:var(--pr);font-size:15.5px;">💼 Verba para Despesas do Retiro (Orçamentos IBCT + Almoços/Lanches + Cantina)</h3>
+              <div style="font-size:12px;color:var(--mu);margin-top:2px;">Separa o caixa destinado aos <strong>gastos do evento</strong> (compras, gráficas, frete, insumos) da conta do Sítio (coberta pelas inscrições).</div>
+            </div>
+            <span class="badge ${m.saldoVerbaReal >= 0 ? "b-ok" : "b-warn"}">${m.saldoVerbaReal >= 0 ? "✅ Verba cobre despesas pagas" : "⚠️ Despesas acima da verba já recebida"}</span>
+          </div>
+
+          <div class="verba-orc-row">
+            <div class="verba-orc-box ${m.orc2026Lib ? "lib" : "prev"}">
+              <div>
+                <div style="font-size:11.5px;font-weight:700;color:var(--mu);">🏛️ Orçamento IBCT · 2º Sem/2026</div>
+                <div style="font-size:17px;font-weight:800;color:var(--tx);margin:2px 0;">${fmt(m.orc2026Val)}</div>
+                <div style="font-size:11.5px;font-weight:700;color:${m.orc2026Lib ? "#15803d" : "#b45309"};">${m.orc2026Lib ? "✅ Já liberado no Caixa" : "⏳ Previsto / A liberar"}</div>
+              </div>
+              <div style="display:flex;gap:5px;flex-direction:column;align-items:flex-end;">
+                <button type="button" class="btn-xs" style="font-weight:700;" onclick="alternarLiberacaoOrcamento(2026)">${m.orc2026Lib ? "↩️ Marcar A Liberar" : "✅ Marcar Liberado"}</button>
+                <button type="button" class="btn-xs" onclick="editarValorOrcamentoIbct(2026)">✏️ Editar valor</button>
+              </div>
+            </div>
+
+            <div class="verba-orc-box ${m.orc2027Lib ? "lib" : "prev"}">
+              <div>
+                <div style="font-size:11.5px;font-weight:700;color:var(--mu);">🏛️ Orçamento IBCT · 1º Sem/2027</div>
+                <div style="font-size:17px;font-weight:800;color:var(--tx);margin:2px 0;">${fmt(m.orc2027Val)}</div>
+                <div style="font-size:11.5px;font-weight:700;color:${m.orc2027Lib ? "#15803d" : "#b45309"};">${m.orc2027Lib ? "✅ Já liberado no Caixa" : "⏳ Previsto p/ 2027 (A liberar)"}</div>
+              </div>
+              <div style="display:flex;gap:5px;flex-direction:column;align-items:flex-end;">
+                <button type="button" class="btn-xs" style="font-weight:700;" onclick="alternarLiberacaoOrcamento(2027)">${m.orc2027Lib ? "↩️ Marcar A Liberar" : "✅ Marcar Liberado"}</button>
+                <button type="button" class="btn-xs" onclick="editarValorOrcamentoIbct(2027)">✏️ Editar valor</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="verba-kpis">
+            <div class="verba-kpi bl">
+              <div class="verba-kpi-lbl">1. Orçamentos IBCT</div>
+              <div class="verba-kpi-val" style="color:#1d4ed8;">${fmt(m.orcIbctReal)}</div>
+              <div class="verba-kpi-sub">Total 2026+2027: <strong>${fmt(m.orcIbctTotal)}</strong>${m.orcIbctPrev > 0 ? ` (${fmt(m.orcIbctPrev)} a liberar)` : ""}</div>
+            </div>
+            <div class="verba-kpi ok">
+              <div class="verba-kpi-lbl">2. (+) Almoços &amp; Lanches</div>
+              <div class="verba-kpi-val" style="color:var(--ok);">${fmt(m.almocosReal)}</div>
+              <div class="verba-kpi-sub">${m.almocosPrev > 0 ? `+ ${fmt(m.almocosPrev)} previsto` : "Entradas lançadas"}</div>
+            </div>
+            <div class="verba-kpi ok">
+              <div class="verba-kpi-lbl">3. (+) Cantina Recebida</div>
+              <div class="verba-kpi-val" style="color:var(--ok);">${fmt(m.cantinaPago)}</div>
+              <div class="verba-kpi-sub">${m.cantinaAReceber > 0 ? `+ ${fmt(m.cantinaAReceber)} a receber` : "Movimentos Cantina PWA"}</div>
+            </div>
+            <div class="verba-kpi er">
+              <div class="verba-kpi-lbl">4. (-) Despesas do Evento</div>
+              <div class="verba-kpi-val" style="color:var(--er);">- ${fmt(m.despEventoPagas)}</div>
+              <div class="verba-kpi-sub">${m.despEventoPrev > 0 ? `Previstas / Aguard. RPA: -${fmt(m.despEventoPrev)}` : "Sem despesas pendentes"}</div>
+            </div>
+            <div class="verba-kpi ${m.saldoVerbaReal >= 0 ? "pr" : "wn"}">
+              <div class="verba-kpi-lbl">5. (=) Saldo Verba de Gastos</div>
+              <div class="verba-kpi-val" style="color:${m.saldoVerbaReal >= 0 ? "var(--pr)" : "var(--wn)"};">${fmt(m.saldoVerbaReal)}</div>
+              <div class="verba-kpi-sub">Projetado c/ 1º/2027: <strong>${fmt(m.saldoVerbaProjetado)}</strong></div>
+            </div>
+          </div>
+
+          <div style="font-size:12px;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px 11px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+            <span><strong>Resumo da Verba:</strong> Já no caixa (${fmt(m.verbaGastosReal)}) − Despesas pagas (${fmt(m.despEventoPagas)}) = <strong>${fmt(m.saldoVerbaReal)}</strong> · Projeção total (${fmt(m.verbaGastosTotal)}) − Despesas totais (${fmt(totalDespProj)}) = <strong>${fmt(m.saldoVerbaProjetado)}</strong></span>
+            <span style="color:var(--mu);font-weight:700;">Uso atual: ${pctUsoReal}%</span>
+          </div>
+        </div>
+      `;
+    }
+
     function renderModoSimples(m) {
       const cam = calcCamisetasResumo();
       const canais = calcCanaisCaixa();
       const saidasForma = calcSaidasPorForma();
-      const totalEntradas = R(m.insPago + cam.pagasVal + m.cantinaPago + m.extraRecReal + m.extraParcReal);
+      const totalEntradas = R(m.insPago + cam.pagasVal + m.cantinaPago + m.extraRecReal + m.extraParcReal + m.orcIbctReal);
       const totalSaidas = R(m.despRealizada);
       const saldoCaixa = R(totalEntradas - totalSaidas);
 
@@ -4406,9 +4601,12 @@
             <div class="simples-line"><span>Inscrições recebidas</span><strong style="color:var(--ok);">${fmt(m.insPago)}</strong></div>
             <div class="simples-line"><span>Camisetas pagas (${cam.pagasQtd} un. × ${fmt(cam.preco)})</span><strong style="color:var(--ok);">${fmt(cam.pagasVal)}</strong></div>
             <div class="simples-line"><span>Cantina recebida</span><strong style="color:var(--ok);">${fmt(m.cantinaPago)}</strong></div>
-            <div class="simples-line"><span>Outras entradas / Ofertas / Parcerias</span><strong style="color:var(--ok);">${fmt(R(m.extraRecReal + m.extraParcReal))}</strong></div>
+            <div class="simples-line"><span>Almoços &amp; Lanches recebidos</span><strong style="color:var(--ok);">${fmt(m.almocosReal)}</strong></div>
+            <div class="simples-line"><span>Orçamento IBCT liberado</span><strong style="color:var(--ok);">${fmt(m.orcIbctReal)}</strong></div>
+            <div class="simples-line"><span>Ofertas de Irmãos / Parcerias / Outras</span><strong style="color:var(--ok);">${fmt(m.outrasRecSemAlmocosReal)}</strong></div>
             <div class="simples-line simples-total"><span>Total de Entradas</span><span style="color:var(--ok);">${fmt(totalEntradas)}</span></div>
-            <div class="simples-line" style="margin-top:8px;"><span>Saídas / Despesas pagas</span><strong style="color:var(--er);">- ${fmt(totalSaidas)}</strong></div>
+            <div class="simples-line" style="margin-top:8px;"><span>Despesas do Evento pagas</span><strong style="color:var(--er);">- ${fmt(m.despEventoPagas)}</strong></div>
+            ${m.adiDevolvido > 0 ? `<div class="simples-line"><span>Devolução Adiantamento à IBCT</span><strong style="color:var(--er);">- ${fmt(m.adiDevolvido)}</strong></div>` : ""}
             ${saidasForma.vexpenses > 0 ? `<div class="simples-line" style="font-size:12px;color:var(--mu);padding-left:10px;"><span>↳ Cartão Corporativo (PagSeguro / VExpenses)</span><strong style="color:#1d4ed8;">- ${fmt(saidasForma.vexpenses)}</strong></div>` : ""}
             <div class="simples-line simples-total"><span>Saldo Líquido em Caixa</span><span style="color:var(--pr);">${fmt(saldoCaixa)}</span></div>
           </div>
@@ -4441,6 +4639,8 @@
 
         ${renderCardSitioIbct(m)}
 
+        ${renderCardVerbaGastos(m)}
+
         <div class="ana-mov-wrap">
           <div class="ana-mov-title">
             <span>💵 Movimentações Avulsas — Entradas (Ofertas) &amp; Saídas (Despesas / NFs)</span>
@@ -4467,9 +4667,9 @@
                     <tbody>
                       ${recManuais.map(e => `
                         <tr>
-                          <td>${esc(e.data || "-")}</td>
+                          <td>${esc(e.data ? e.data.split("-").reverse().join("/") : "-")}</td>
                           <td><strong>${esc(e.desc || "-")}</strong></td>
-                          <td><span style="font-size:12px;">${esc(e.categoria || "-")}</span><div style="font-size:11px;color:var(--mu);">${esc(e.forma || "-")}</div></td>
+                          <td><span style="font-size:12px;">${esc(e.cat || e.categoria || "-")}</span><div style="font-size:11px;color:var(--mu);">${esc(e.forma || "-")}</div></td>
                           <td class="num" style="color:var(--ok);font-weight:700;">+ ${fmt(e.valor)}</td>
                           <td><button type="button" class="btn-xs" style="color:var(--er);" onclick="excluirDespesaSimples('${esc(e.id)}')">Excluir</button></td>
                         </tr>
@@ -4515,7 +4715,7 @@
                         const travadoPf = isPf && (e.status !== "realizado" || recibos.length === 0 || !e.pfAssinadoOk);
                         return `
                         <tr>
-                          <td>${esc(e.data || "-")}</td>
+                          <td>${esc(e.data ? e.data.split("-").reverse().join("/") : "-")}</td>
                           <td>
                             <strong>${esc(e.desc || "-")}</strong>
                             ${isPf ? `<div style="font-size:11px;color:#92400e;font-weight:700;">👷 RPA PF: ${esc(e.pfNome || "-")} ${e.pfCpf ? "· CPF " + esc(e.pfCpf) : ""}${Number(e.pfInss) > 0 ? " · INSS: " + fmt(e.pfInss) : ""}</div>` : ""}
@@ -5015,6 +5215,7 @@
         tipo: "receita",
         status: "realizado",
         desc,
+        cat: cat || "Ofertas de Irmãos",
         categoria: cat || "Ofertas de Irmãos",
         valor: val,
         data: dataIso,
@@ -5841,7 +6042,7 @@
         const cam = calcCamisetasResumo();
         const canais = calcCanaisCaixa();
         const saidasForma = calcSaidasPorForma();
-        const totalEntradas = R(m.insPago + cam.pagasVal + m.cantinaPago + m.extraRecReal + m.extraParcReal);
+        const totalEntradas = R(m.insPago + cam.pagasVal + m.cantinaPago + m.extraRecReal + m.extraParcReal + m.orcIbctReal);
         const totalSaidas = R(m.despRealizada);
         const saldoCaixa = R(totalEntradas - totalSaidas);
         const stamp = new Date().toISOString().slice(0, 10);
@@ -5854,7 +6055,9 @@
           ["Inscrições Recebidas", m.insPago],
           [`Camisetas Pagas (${cam.pagasQtd} un.)`, cam.pagasVal],
           ["Cantina Recebida", m.cantinaPago],
-          ["Outras Entradas / Ofertas / Parcerias", R(m.extraRecReal + m.extraParcReal)],
+          ["Almoços & Lanches Recebidos", m.almocosReal],
+          ["Orçamento IBCT Liberado (2º/2026 + 1º/2027)", m.orcIbctReal],
+          ["Ofertas de Irmãos / Parcerias / Outras", m.outrasRecSemAlmocosReal],
           ["TOTAL DE ENTRADAS", totalEntradas],
           ["TOTAL DE SAÍDAS / DESPESAS PAGAS", totalSaidas],
           ["SALDO LÍQUIDO EM CAIXA", saldoCaixa],
