@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v58 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v60 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -119,6 +119,7 @@
     .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
     .modal-btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 14px; }
     .app-footer .eco-links a{color:var(--ac);font-weight:600;text-decoration:none;border-bottom:1px dashed currentColor;padding:1px 2px}.app-footer .eco-links a:hover{text-decoration:underline;opacity:.85}
+    body.auth-locked > header, body.auth-locked > .container, body.auth-locked > footer.app-footer { display: none !important; }
     .app-footer { margin: 16px auto; max-width: 1420px; padding: 10px 14px; background: var(--sf); border: 1px solid var(--bd); border-radius: 10px; font-size: 12px; color: var(--mu); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
 
     body.privacy-blur .kpi .val, body.privacy-blur td.num, body.privacy-blur .val-ok, body.privacy-blur .val-red, body.privacy-blur .val-warn { filter: blur(6px); user-select: none; }
@@ -707,7 +708,7 @@
     .ds-file-st.ok { color: #15803d; background: #dcfce7; border: 1px solid #86efac; padding: 3px 9px; border-radius: 999px; }
   </style>
 </head>
-<body>
+<body class="auth-locked">
   <div id="telaLogin" class="modal-bg">
     <div class="modal" style="max-width:420px;">
       <h2>🔒 Hub Financeiro — Retiro IBCT 2027</h2>
@@ -883,9 +884,8 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v58 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v58</strong> (23/12/2026 · <code>hub-financeiro-retiro-2027-v58-2026-12-23</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
-    <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a> · Leitura: <code>familias</code>, <code>pagamentos</code>, <code>config</code>, <code>nucom_kanban</code> · Escrita: <code>retiro_financeiro_extras</code></div>
-    <div class="eco-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:4px;width:100%"><b>🔗 Sistemas IBCT:</b> <a href="https://retiro2027.ibct.org.br/" target="_blank" rel="noopener">Inscrições (retiro2027)</a><span aria-hidden="true">·</span><a href="https://retiro.ibct.org.br/" target="_blank" rel="noopener">Painel Admin (retiro)</a><span aria-hidden="true">·</span><a href="https://cantina-retiro.ibct.org.br/" target="_blank" rel="noopener">Cantina PWA</a><span aria-hidden="true">·</span><a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener">Hub Financeiro</a><span aria-hidden="true">·</span><a href="https://kb-nucom-retiro.ibct.org.br/" target="_blank" rel="noopener">Kanban NUCOM</a></div>
+    <div><strong>Hub Financeiro v60 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v60</strong> (27/12/2026 · <code>hub-financeiro-retiro-2027-v60-2026-12-27</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a></div>
   </footer>
 
 
@@ -3822,7 +3822,7 @@
               tam: m.ctm || "-",
               status: st,
               forma: m.cpgForma || (m.cpgE2e ? "PIX" : (d.camForma || "PIX à Vista")),
-              camFormaPlan: d.camForma || "PIX à Vista",
+              camFormaPlan: d.camForma === "PIX Parcelado" ? "PIX Parcelado (2×)" : (d.camForma || "PIX à Vista"),
               data: m.cpgData || "",
               valor: isCort ? 0 : (pagoAcum > 0 ? pagoAcum : preco),
               pago: pagoAcum,
@@ -5010,7 +5010,7 @@
       csSel = { famId, idx };
       const box = document.getElementById("csPayBox");
       const hoje = new Date().toISOString().slice(0, 10);
-      const defForma = item.camFormaPlan === "PIX Parcelado (2×)" ? "PIX Parcelado (2×)" : (item.camFormaPlan === "Dinheiro em Espécie" ? "Dinheiro" : "PIX à Vista");
+      const defForma = /PIX Parcelado/i.test(item.camFormaPlan || "") ? "PIX Parcelado (2×)" : (item.camFormaPlan === "Dinheiro em Espécie" ? "Dinheiro" : "PIX à Vista");
       box.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
           <div>
@@ -6699,6 +6699,7 @@ Documento agregado em conformidade com a LGPD (Lei nº 13.709/2018)`, { x: 0.7, 
       sessionStorage.removeItem(OP_KEY);
       operador = "";
       document.getElementById("loginPin").value = "";
+      document.body.classList.add("auth-locked");
       document.getElementById("telaLogin").hidden = false;
       if (motivo) {
         const err = document.getElementById("loginErro");
@@ -6733,6 +6734,7 @@ Documento agregado em conformidade com a LGPD (Lei nº 13.709/2018)`, { x: 0.7, 
       document.getElementById("opLabel").textContent = operador ? `Operador: ${operador}` : "";
     }
     if (sessionStorage.getItem(AUTH_KEY) === "1" && operador) {
+      document.body.classList.remove("auth-locked");
       document.getElementById("telaLogin").hidden = true;
       aplicarOp();
       resetIdleTimer();
@@ -6774,6 +6776,7 @@ Documento agregado em conformidade com a LGPD (Lei nº 13.709/2018)`, { x: 0.7, 
       operador = nome;
       sessionStorage.setItem(OP_KEY, nome);
       sessionStorage.setItem(AUTH_KEY, "1");
+      document.body.classList.remove("auth-locked");
       document.getElementById("telaLogin").hidden = true;
       aplicarOp();
       resetIdleTimer();
