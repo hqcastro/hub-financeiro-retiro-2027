@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v64 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v65 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -707,17 +707,30 @@
     .ds-file-st { font-size: 12px; font-weight: 700; color: var(--mu); }
     .ds-file-st.ok { color: #15803d; background: #dcfce7; border: 1px solid #86efac; padding: 3px 9px; border-radius: 999px; }
   
-    /* === MODO PLANILHA DIRETA (SEÇÃO 2 - v64) === */
-    .sp-sheet-tbl { border-collapse: collapse; width: 100%; font-size: 12.5px; }
-    .sp-sheet-tbl th { background: #1f3864; color: #fff; font-weight: 700; padding: 8px 7px; border: 1px solid #334155; white-space: nowrap; }
-    .sp-sheet-tbl td { padding: 5px 6px; border: 1px solid #cbd5e1; vertical-align: middle; }
-    .sp-sheet-tbl tr.sp-row-marked { background: #eff6ff !important; }
-    .sp-sheet-tbl tr.sp-row-quit { background: #f8fafc; opacity: 0.85; }
-    .sp-cell-in { width: 100%; padding: 5px 7px; border: 1px solid #94a3b8; border-radius: 6px; font-size: 12.5px; background: #fff; color: #0f172a; box-sizing: border-box; }
-    .sp-cell-in:focus { outline: 2px solid #2563eb; border-color: #2563eb; background: #f8fafc; }
-    .sp-cell-val { text-align: right; font-weight: 700; min-width: 96px; }
-    .sp-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: #f0fdf4; border: 1px solid #86efac; margin: 10px 0; }
-    .sp-info-box { padding: 10px 12px; border-radius: 10px; background: #eff6ff; border: 1px solid #bfdbfe; border-left: 5px solid #2563eb; font-size: 12.5px; color: #1e3a8a; margin-bottom: 10px; line-height: 1.45; }
+    /* === MODO PLANILHA DIRETA (SEÇÃO 2 - v65) === */
+    .sp-sheet-wrap { overflow-x: auto; border: 1px solid #cbd5e1; border-radius: 12px; background: #fff; box-shadow: 0 1px 4px rgba(15,23,42,0.06); }
+    .sp-sheet-tbl { border-collapse: collapse; width: 100%; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+    .sp-sheet-tbl thead tr.sp-grp-row th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; padding: 5px 8px; text-align: center; border: 1px solid rgba(255,255,255,0.22); }
+    .sp-sheet-tbl th.sp-grp-id { background: #162a4d; color: #e2e8f0; }
+    .sp-sheet-tbl th.sp-grp-fin { background: #1e3a8a; color: #dbeafe; }
+    .sp-sheet-tbl th.sp-grp-lanc { background: #0f766e; color: #ccfbf1; }
+    .sp-sheet-tbl thead tr.sp-col-row th { background: #1f3864; color: #fff; font-weight: 700; padding: 8px 8px; border: 1px solid #334155; white-space: nowrap; font-size: 12px; }
+    .sp-sheet-tbl thead tr.sp-col-row th.sp-th-lanc { background: #115e59; border-color: #0d9488; }
+    .sp-sheet-tbl tbody tr:nth-child(even) { background: #f8fafc; }
+    .sp-sheet-tbl tbody tr:hover { background: #f1f5f9; }
+    .sp-sheet-tbl td { padding: 6px 8px; border: 1px solid #e2e8f0; vertical-align: middle; }
+    .sp-sheet-tbl td.sp-td-fin { background: rgba(239, 246, 255, 0.45); font-weight: 600; white-space: nowrap; }
+    .sp-sheet-tbl td.sp-td-lanc { background: rgba(240, 253, 250, 0.45); }
+    .sp-sheet-tbl tr.sp-row-marked { background: #dbeafe !important; }
+    .sp-sheet-tbl tr.sp-row-marked td.sp-td-lanc { background: #eff6ff; }
+    .sp-sheet-tbl tr.sp-row-quit { background: #f8fafc; color: #64748b; }
+    .sp-cell-in { width: 100%; padding: 6px 8px; border: 1.5px solid #cbd5e1; border-radius: 7px; font-size: 12.5px; background: #fff; color: #0f172a; box-sizing: border-box; transition: border-color .12s, box-shadow .12s; }
+    .sp-cell-in:focus { outline: none; border-color: #0d9488; box-shadow: 0 0 0 3px rgba(13,148,136,0.16); background: #fff; }
+    .sp-cell-val { text-align: right; font-weight: 700; min-width: 96px; color: #0f172a; }
+    .sp-zap-btn { padding: 5px 7px; border-radius: 6px; border: 1px solid #99f6e4; background: #f0fdfa; color: #0f766e; font-size: 12px; cursor: pointer; font-weight: 700; }
+    .sp-zap-btn:hover { background: #ccfbf1; }
+    .sp-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; background: #f0fdf4; border: 1.5px solid #86efac; margin: 10px 0; }
+    .sp-info-box { padding: 10px 14px; border-radius: 10px; background: #eff6ff; border: 1px solid #bfdbfe; border-left: 5px solid #2563eb; font-size: 12.5px; color: #1e3a8a; margin-bottom: 10px; line-height: 1.45; }
 
   </style>
 </head>
@@ -798,7 +811,7 @@
               <span class="ana-step-num-wrap"><span class="ana-step-num">2</span> 📋 Lista &amp; Baixa Manual</span>
               <span class="ana-step-open">Aberto</span>
             </div>
-            <div class="ana-step-desc">Planilha direta na tela para lançar Dinheiro, Cartão ou PIX avulso, ver famílias e camisetas.</div>
+            <div class="ana-step-desc">Planilha direta na tela para lançar PIX à Vista, PIX Parcelado ou Dinheiro em Espécie, ver famílias e camisetas.</div>
           </div>
           <span class="ana-step-stat" id="stabStatLista">Carregando pendências...</span>
         </button>
@@ -897,7 +910,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v64 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v64</strong> (28/12/2026 · <code>hub-financeiro-retiro-2027-v64-2026-12-28</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v65 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v65</strong> (28/12/2026 · <code>hub-financeiro-retiro-2027-v65-2026-12-28</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a></div>
   </footer>
 
@@ -966,12 +979,9 @@
           <div class="field">
             <label>Forma de pagamento</label>
             <select id="bsForma">
-              <option value="Dinheiro">Dinheiro</option>
-              <option value="Cartão de Crédito">Cartão de Crédito (maquininha)</option>
-              <option value="Cartão de Débito">Cartão de Débito (maquininha)</option>
               <option value="PIX à Vista">PIX à Vista</option>
-              <option value="Parcelamento via PIX">Parcelamento via PIX</option>
-              <option value="Transferência">Transferência</option>
+              <option value="PIX Parcelado">PIX Parcelado</option>
+              <option value="Dinheiro em Espécie">Dinheiro em Espécie</option>
             </select>
           </div>
           <div class="field">
@@ -980,7 +990,7 @@
           </div>
         </div>
         <div class="field" id="bsCompWrap" style="margin-top:6px;">
-          <label>Anexar comprovante PIX / Cartão (opcional — extrai pagador automaticamente)</label>
+          <label>Anexar comprovante PIX (opcional — extrai pagador automaticamente)</label>
           <input type="file" id="bsFile" accept="image/*,application/pdf" style="font-size:12px;padding:4px;" onchange="autoExtrairPagadorComprovante(this,'bsObs','bsOcrSt')">
           <div id="bsOcrSt" style="font-size:11.5px;color:var(--mu);margin-top:4px;"></div>
         </div>
@@ -999,7 +1009,7 @@
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
         <div>
           <h2 style="margin:0;">👕 Camisetas — Quitação, Amortização &amp; Comprovantes</h2>
-          <div style="font-size:12px;color:var(--mu);margin-top:2px;">Aceita <strong>PIX à Vista</strong> (final ,97), <strong>PIX Parcelado (2×)</strong>, <strong>Cartão</strong> ou <strong>Dinheiro</strong>, com amortização parcial e anexo de comprovante.</div>
+          <div style="font-size:12px;color:var(--mu);margin-top:2px;">Aceita <strong>PIX à Vista</strong> (final ,97), <strong>PIX Parcelado (2×)</strong> ou <strong>Dinheiro em Espécie</strong>, com amortização parcial e anexo de comprovante.</div>
         </div>
         <button type="button" class="btn-xs" onclick="document.getElementById('modalCamisetasSimples').hidden=true">✕ Fechar</button>
       </div>
@@ -3733,7 +3743,7 @@
         didDrawPage: (d) => {
           doc.setFontSize(8);
           doc.setTextColor(120, 120, 120);
-          doc.text(`Hub Financeiro v64 (IBCT) · Gerado em ${new Date().toLocaleString("pt-BR")} · Página ${d.pageNumber}`, 12, 203);
+          doc.text(`Hub Financeiro v65 (IBCT) · Gerado em ${new Date().toLocaleString("pt-BR")} · Página ${d.pageNumber}`, 12, 203);
         }
       });
 
@@ -4805,7 +4815,7 @@
           sPlanilhaDraft[r.id] = {
             checked: false,
             val: "",
-            forma: "Dinheiro",
+            forma: "PIX à Vista",
             data: hojeDefault,
             obs: r.proxRef || ""
           };
@@ -4833,24 +4843,29 @@
 
       const spTableHtml = `
         <div class="sp-info-box">
-          💡 <strong>Fonte Única de Verdade:</strong> lance pagamentos em <strong>Dinheiro</strong>, <strong>Cartão</strong> ou <strong>PIX avulso</strong> direto nas células abaixo — <strong>não precisa manter planilha paralela no Excel</strong>. Ao salvar, tudo atualiza automaticamente no Conciliador PIX (Passo 1), no Caixa (Passo 3) e no Painel!
+          💡 <strong>Fonte Única de Verdade:</strong> lance pagamentos em <strong>PIX à Vista</strong>, <strong>PIX Parcelado</strong> ou <strong>Dinheiro em Espécie</strong> direto nas células verdes abaixo — <strong>não precisa manter planilha paralela no Excel</strong>. Clique em ⚡ para preencher a próxima parcela ou marque várias linhas na coluna ✓ e salve em lote!
         </div>
         ${spActionBar}
-        <div style="overflow-x:auto;">
+        <div class="sp-sheet-wrap">
           <table class="sp-sheet-tbl">
             <thead>
-              <tr>
-                <th style="width:32px;text-align:center;">✓</th>
+              <tr class="sp-grp-row">
+                <th colspan="3" class="sp-grp-id">Identificação</th>
+                <th colspan="3" class="sp-grp-fin">Financeiro</th>
+                <th colspan="5" class="sp-grp-lanc">Lançamento na Planilha (Editável)</th>
+              </tr>
+              <tr class="sp-col-row">
+                <th style="width:36px;text-align:center;">✓</th>
                 <th>Código</th>
                 <th>Nome / Responsável</th>
-                <th class="num">Total</th>
-                <th class="num">Pago</th>
-                <th class="num">Saldo</th>
-                <th style="min-width:125px;">Valor a Lançar (R$)</th>
-                <th style="min-width:140px;">Forma</th>
-                <th style="min-width:126px;">Data</th>
-                <th style="min-width:145px;">Pagador / Obs.</th>
-                <th style="min-width:128px;text-align:center;">Ação</th>
+                <th class="num">Total Devido</th>
+                <th class="num">Valor Pago</th>
+                <th class="num">Saldo Devedor</th>
+                <th class="sp-th-lanc" style="min-width:136px;">Valor a Lançar (R$)</th>
+                <th class="sp-th-lanc" style="min-width:155px;">Forma de Pagamento</th>
+                <th class="sp-th-lanc" style="min-width:132px;">Data do Lançamento</th>
+                <th class="sp-th-lanc" style="min-width:155px;">Pagador / OBS</th>
+                <th class="sp-th-lanc" style="min-width:118px;text-align:center;">Ação</th>
               </tr>
             </thead>
             <tbody>
@@ -4865,46 +4880,46 @@
                   <td style="text-align:center;">
                     ${quit ? "✅" : `<input type="checkbox" id="spChk_${esc(r.id)}" ${dr.checked ? "checked" : ""} onchange="onSpChkChange('${esc(r.id)}', this.checked, ${r.proxVal.toFixed(2)})" title="Marcar para preencher próxima parcela (${fmt(r.proxVal)})">`}
                   </td>
-                  <td><strong>${esc(r.id)}</strong><div>${badgeSit(r.sit)}</div></td>
+                  <td style="white-space:nowrap;">
+                    <strong style="color:var(--pr);">${esc(r.id)}</strong>
+                    <div style="margin-top:2px;">${badgeSit(r.sit)}</div>
+                  </td>
                   <td>
-                    <strong>${esc(r.resp)}</strong>
+                    <strong style="font-size:13px;">${esc(r.resp)}</strong>
                     <div style="font-size:11px;color:var(--mu);">${esc(r.tipo)}</div>
                     ${(r.padrinhoNome || r.padrinhoTel) ? `<div style="font-size:11px;color:#0f766e;font-weight:600;">🤝 ${esc(r.padrinhoNome || r.padrinhoTel)}</div>` : ""}
                   </td>
-                  <td class="num">${fmt(r.tot)}</td>
-                  <td class="num" style="color:var(--ok);font-weight:600;">${fmt(r.pago)}</td>
-                  <td class="num" style="color:${saldoClr};font-weight:700;">${fmt(r.saldo)}</td>
+                  <td class="num sp-td-fin">${fmt(r.tot)}</td>
+                  <td class="num sp-td-fin" style="color:var(--ok);">${fmt(r.pago)}</td>
+                  <td class="num sp-td-fin" style="color:${saldoClr};font-weight:700;">${fmt(r.saldo)}</td>
                   ${quit ? `
-                    <td colspan="4" style="text-align:center;color:var(--ok);font-weight:600;">Inscrição quitada ✅</td>
-                    <td style="text-align:center;">
+                    <td colspan="4" class="sp-td-lanc" style="text-align:center;color:var(--ok);font-weight:700;">Inscrição quitada ✅</td>
+                    <td class="sp-td-lanc" style="text-align:center;">
                       <button type="button" class="btn-xs" onclick="abrirBaixaSimples('${esc(r.id)}')">👁 Detalhes</button>
                     </td>
                   ` : `
-                    <td>
-                      <div style="display:flex;gap:3px;align-items:center;">
+                    <td class="sp-td-lanc">
+                      <div style="display:flex;gap:4px;align-items:center;">
                         <input type="number" step="0.01" min="0" id="spVal_${esc(r.id)}" class="sp-cell-in sp-cell-val" value="${esc(dr.val)}" placeholder="${r.proxVal.toFixed(2)}" oninput="onSpCellInput('${esc(r.id)}','val',this.value)">
-                        <button type="button" class="btn-xs" title="Preencher próxima parcela (${fmt(r.proxVal)})" onclick="preencherSpProx('${esc(r.id)}', ${r.proxVal.toFixed(2)})" style="padding:4px 6px;">⚡</button>
+                        <button type="button" class="sp-zap-btn" title="Preencher próxima parcela (${fmt(r.proxVal)})" onclick="preencherSpProx('${esc(r.id)}', ${r.proxVal.toFixed(2)})">⚡</button>
                       </div>
                     </td>
-                    <td>
+                    <td class="sp-td-lanc">
                       <select id="spForma_${esc(r.id)}" class="sp-cell-in" onchange="onSpCellInput('${esc(r.id)}','forma',this.value)">
-                        <option value="Dinheiro" ${dr.forma === "Dinheiro" ? "selected" : ""}>Dinheiro</option>
-                        <option value="Cartão de Crédito" ${dr.forma === "Cartão de Crédito" ? "selected" : ""}>Cartão Crédito</option>
-                        <option value="Cartão de Débito" ${dr.forma === "Cartão de Débito" ? "selected" : ""}>Cartão Débito</option>
                         <option value="PIX à Vista" ${dr.forma === "PIX à Vista" ? "selected" : ""}>PIX à Vista</option>
-                        <option value="Parcelamento via PIX" ${dr.forma === "Parcelamento via PIX" ? "selected" : ""}>Parcelamento PIX</option>
-                        <option value="Transferência" ${dr.forma === "Transferência" ? "selected" : ""}>Transferência</option>
+                        <option value="PIX Parcelado" ${dr.forma === "PIX Parcelado" ? "selected" : ""}>PIX Parcelado</option>
+                        <option value="Dinheiro em Espécie" ${dr.forma === "Dinheiro em Espécie" ? "selected" : ""}>Dinheiro em Espécie</option>
                       </select>
                     </td>
-                    <td>
+                    <td class="sp-td-lanc">
                       <input type="date" id="spData_${esc(r.id)}" class="sp-cell-in" value="${esc(dr.data)}" onchange="onSpCellInput('${esc(r.id)}','data',this.value)">
                     </td>
-                    <td>
-                      <input type="text" id="spObs_${esc(r.id)}" class="sp-cell-in" value="${esc(dr.obs)}" placeholder="Obs. / Pagador" oninput="onSpCellInput('${esc(r.id)}','obs',this.value)">
+                    <td class="sp-td-lanc">
+                      <input type="text" id="spObs_${esc(r.id)}" class="sp-cell-in" value="${esc(dr.obs)}" placeholder="Pagador / OBS" oninput="onSpCellInput('${esc(r.id)}','obs',this.value)">
                     </td>
-                    <td style="text-align:center;white-space:nowrap;">
-                      <button type="button" class="btn-xs" style="background:#0d9488;color:#fff;border-color:#0d9488;font-weight:700;" onclick="salvarLinhaPlanilhaSimples('${esc(r.id)}')">💾 Lançar</button>
-                      <button type="button" class="btn-xs" title="Ver histórico / anexar comprovante" onclick="abrirBaixaSimples('${esc(r.id)}')">👁</button>
+                    <td class="sp-td-lanc" style="text-align:center;white-space:nowrap;">
+                      <button type="button" class="btn-xs" style="background:#0d9488;color:#fff;border-color:#0d9488;font-weight:700;padding:5px 9px;" onclick="salvarLinhaPlanilhaSimples('${esc(r.id)}')">💾 Lançar</button>
+                      <button type="button" class="btn-xs" title="Ver histórico / anexar comprovante" onclick="abrirBaixaSimples('${esc(r.id)}')" style="padding:5px 7px;">👁</button>
                     </td>
                   `}
                 </tr>
@@ -5276,7 +5291,7 @@
       const dr = sPlanilhaDraft[famId];
       const val = R(parseFloat(dr && dr.val));
       const dataIso = (dr && dr.data) || new Date().toISOString().slice(0, 10);
-      const forma = (dr && dr.forma) || "Dinheiro";
+      const forma = (dr && dr.forma) || "PIX à Vista";
       const obs = (dr && dr.obs ? dr.obs : "").trim();
       if (!(val > 0)) return alert("Digite o Valor a Lançar (ou clique no raio ⚡) antes de salvar esta linha.");
       const isDin = /dinheiro/i.test(forma);
@@ -5314,7 +5329,7 @@
       try {
         const nowIso = new Date().toISOString();
         const batch = itens.map(({ famId, dr }, idx) => {
-          const forma = dr.forma || "Dinheiro";
+          const forma = dr.forma || "PIX à Vista";
           const isDin = /dinheiro/i.test(forma);
           const obs = (dr.obs || "").trim();
           return {
