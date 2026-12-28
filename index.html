@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v63 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v64 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -706,6 +706,19 @@
     .ds-file-btn.has-files:hover { background: var(--sf2); }
     .ds-file-st { font-size: 12px; font-weight: 700; color: var(--mu); }
     .ds-file-st.ok { color: #15803d; background: #dcfce7; border: 1px solid #86efac; padding: 3px 9px; border-radius: 999px; }
+  
+    /* === MODO PLANILHA DIRETA (SEÇÃO 2 - v64) === */
+    .sp-sheet-tbl { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+    .sp-sheet-tbl th { background: #1f3864; color: #fff; font-weight: 700; padding: 8px 7px; border: 1px solid #334155; white-space: nowrap; }
+    .sp-sheet-tbl td { padding: 5px 6px; border: 1px solid #cbd5e1; vertical-align: middle; }
+    .sp-sheet-tbl tr.sp-row-marked { background: #eff6ff !important; }
+    .sp-sheet-tbl tr.sp-row-quit { background: #f8fafc; opacity: 0.85; }
+    .sp-cell-in { width: 100%; padding: 5px 7px; border: 1px solid #94a3b8; border-radius: 6px; font-size: 12.5px; background: #fff; color: #0f172a; box-sizing: border-box; }
+    .sp-cell-in:focus { outline: 2px solid #2563eb; border-color: #2563eb; background: #f8fafc; }
+    .sp-cell-val { text-align: right; font-weight: 700; min-width: 96px; }
+    .sp-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: #f0fdf4; border: 1px solid #86efac; margin: 10px 0; }
+    .sp-info-box { padding: 10px 12px; border-radius: 10px; background: #eff6ff; border: 1px solid #bfdbfe; border-left: 5px solid #2563eb; font-size: 12.5px; color: #1e3a8a; margin-bottom: 10px; line-height: 1.45; }
+
   </style>
 </head>
 <body class="auth-locked">
@@ -785,7 +798,7 @@
               <span class="ana-step-num-wrap"><span class="ana-step-num">2</span> 📋 Lista &amp; Baixa Manual</span>
               <span class="ana-step-open">Aberto</span>
             </div>
-            <div class="ana-step-desc">Registrar pagamento em Dinheiro ou Cartão, ver famílias, camisetas e lançar saídas.</div>
+            <div class="ana-step-desc">Planilha direta na tela para lançar Dinheiro, Cartão ou PIX avulso, ver famílias e camisetas.</div>
           </div>
           <span class="ana-step-stat" id="stabStatLista">Carregando pendências...</span>
         </button>
@@ -884,7 +897,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v63 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v63</strong> (28/12/2026 · <code>hub-financeiro-retiro-2027-v63-2026-12-28</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v64 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v64</strong> (28/12/2026 · <code>hub-financeiro-retiro-2027-v64-2026-12-28</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a></div>
   </footer>
 
@@ -1384,6 +1397,8 @@
     let hubModo = localStorage.getItem("retiro27_hub_modo") || "simples";
     let activeSimpleTab = "s-pix";
     let sListaFiltro = "todas";
+    let sListaModo = "planilha"; // "planilha" | "lista"
+    const sPlanilhaDraft = {}; // famId -> { checked, val, forma, data, obs }
     let sListaQuery = "";
     let nfFilter = "todas";
 
@@ -3718,7 +3733,7 @@
         didDrawPage: (d) => {
           doc.setFontSize(8);
           doc.setTextColor(120, 120, 120);
-          doc.text(`Hub Financeiro v63 (IBCT) · Gerado em ${new Date().toLocaleString("pt-BR")} · Página ${d.pageNumber}`, 12, 203);
+          doc.text(`Hub Financeiro v64 (IBCT) · Gerado em ${new Date().toLocaleString("pt-BR")} · Página ${d.pageNumber}`, 12, 203);
         }
       });
 
@@ -4736,7 +4751,10 @@
         const atr = c.cron.filter(k => k.sd > 0.01 && k.d && k.d < hojeIso).reduce((a, k) => R(a + k.sd), 0);
         const tipo = (d.tipo === "I" || (d.membros && d.membros.filter(mm => !isMembroExcluido(d, mm)).length === 1)) ? "Individual" : "Família";
         const sit = c.saldo <= 0.01 ? "Quitado" : (atr > 0.01 ? "Em atraso" : (c.pago > 0.01 ? "Parcial" : "Pendente"));
-        return { id: f.id, resp: d.resp || f.id, padrinhoNome: d.padrinhoNome || "", padrinhoTel: d.padrinhoTel || "", tipo, tot: c.tot, pago: c.pago, saldo: c.saldo, atr, sit };
+        const abertas = c.cron.filter(k => k.sd > 0.01);
+        const proxVal = abertas.length ? R(abertas[0].sd) : R(c.saldo);
+        const proxRef = abertas.length ? `Parcela ${abertas[0].k}/${c.cron.length}` : (c.saldo > 0.01 ? "Quitação" : "");
+        return { id: f.id, resp: d.resp || f.id, padrinhoNome: d.padrinhoNome || "", padrinhoTel: d.padrinhoTel || "", tipo, tot: c.tot, pago: c.pago, saldo: c.saldo, atr, sit, proxVal, proxRef };
       }).sort((a, b) => a.id.localeCompare(b.id));
 
       const qNorm = sListaQuery.trim().toLowerCase();
@@ -4781,6 +4799,160 @@
       const nFam = rowsIns.filter(r => r.tipo === "Família").length;
       const nInd = rowsIns.filter(r => r.tipo === "Individual").length;
 
+      const hojeDefault = new Date().toISOString().slice(0, 10);
+      const getDraft = (r) => {
+        if (!sPlanilhaDraft[r.id]) {
+          sPlanilhaDraft[r.id] = {
+            checked: false,
+            val: "",
+            forma: "Dinheiro",
+            data: hojeDefault,
+            obs: r.proxRef || ""
+          };
+        }
+        return sPlanilhaDraft[r.id];
+      };
+      const marcadosPlan = rowsIns.filter(r => {
+        if (r.saldo <= 0.01) return false;
+        const dr = sPlanilhaDraft[r.id];
+        return dr && dr.checked && parseFloat(dr.val) > 0;
+      });
+      const totalLotePlan = R(marcadosPlan.reduce((a, r) => a + (parseFloat(sPlanilhaDraft[r.id].val) || 0), 0));
+
+      const spActionBar = sListaModo === "planilha" ? `
+        <div class="sp-bar">
+          <div style="font-size:12.5px;color:#14532d;">
+            <strong>📊 Lançamento em Planilha:</strong> <strong id="spCountLbl">${marcadosPlan.length}</strong> linha(s) pronta(s) · Total a gravar: <strong id="spTotalLbl">${fmt(totalLotePlan)}</strong>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sec" style="padding:6px 11px;font-size:12px;" onclick="limparPlanilhaSimples()">🧹 Limpar Células</button>
+            <button type="button" id="btnSalvarLotePlan" class="btn btn-primary" style="background:#15803d;border-color:#15803d;" ${marcadosPlan.length ? "" : "disabled"} onclick="salvarLotePlanilhaSimples()">💾 Salvar Lote Marcado (${marcadosPlan.length})</button>
+          </div>
+        </div>
+      ` : "";
+
+      const spTableHtml = `
+        <div class="sp-info-box">
+          💡 <strong>Fonte Única de Verdade:</strong> lance pagamentos em <strong>Dinheiro</strong>, <strong>Cartão</strong> ou <strong>PIX avulso</strong> direto nas células abaixo — <strong>não precisa manter planilha paralela no Excel</strong>. Ao salvar, tudo atualiza automaticamente no Conciliador PIX (Passo 1), no Caixa (Passo 3) e no Painel!
+        </div>
+        ${spActionBar}
+        <div style="overflow-x:auto;">
+          <table class="sp-sheet-tbl">
+            <thead>
+              <tr>
+                <th style="width:32px;text-align:center;">✓</th>
+                <th>Código</th>
+                <th>Nome / Responsável</th>
+                <th class="num">Total</th>
+                <th class="num">Pago</th>
+                <th class="num">Saldo</th>
+                <th style="min-width:125px;">Valor a Lançar (R$)</th>
+                <th style="min-width:140px;">Forma</th>
+                <th style="min-width:126px;">Data</th>
+                <th style="min-width:145px;">Pagador / Obs.</th>
+                <th style="min-width:128px;text-align:center;">Ação</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsFilt.length ? rowsFilt.map(r => {
+                const quit = r.saldo <= 0.01;
+                const dr = getDraft(r);
+                const isMarked = !quit && dr.checked && parseFloat(dr.val) > 0;
+                const rowCls = quit ? "sp-row-quit" : (isMarked ? "sp-row-marked" : "");
+                const saldoClr = r.sit === "Em atraso" ? "var(--er)" : (r.saldo > 0.01 ? "var(--wn)" : "var(--ok)");
+                return `
+                <tr id="spRow_${esc(r.id)}" class="${rowCls}">
+                  <td style="text-align:center;">
+                    ${quit ? "✅" : `<input type="checkbox" id="spChk_${esc(r.id)}" ${dr.checked ? "checked" : ""} onchange="onSpChkChange('${esc(r.id)}', this.checked, ${r.proxVal.toFixed(2)})" title="Marcar para preencher próxima parcela (${fmt(r.proxVal)})">`}
+                  </td>
+                  <td><strong>${esc(r.id)}</strong><div>${badgeSit(r.sit)}</div></td>
+                  <td>
+                    <strong>${esc(r.resp)}</strong>
+                    <div style="font-size:11px;color:var(--mu);">${esc(r.tipo)}</div>
+                    ${(r.padrinhoNome || r.padrinhoTel) ? `<div style="font-size:11px;color:#0f766e;font-weight:600;">🤝 ${esc(r.padrinhoNome || r.padrinhoTel)}</div>` : ""}
+                  </td>
+                  <td class="num">${fmt(r.tot)}</td>
+                  <td class="num" style="color:var(--ok);font-weight:600;">${fmt(r.pago)}</td>
+                  <td class="num" style="color:${saldoClr};font-weight:700;">${fmt(r.saldo)}</td>
+                  ${quit ? `
+                    <td colspan="4" style="text-align:center;color:var(--ok);font-weight:600;">Inscrição quitada ✅</td>
+                    <td style="text-align:center;">
+                      <button type="button" class="btn-xs" onclick="abrirBaixaSimples('${esc(r.id)}')">👁 Detalhes</button>
+                    </td>
+                  ` : `
+                    <td>
+                      <div style="display:flex;gap:3px;align-items:center;">
+                        <input type="number" step="0.01" min="0" id="spVal_${esc(r.id)}" class="sp-cell-in sp-cell-val" value="${esc(dr.val)}" placeholder="${r.proxVal.toFixed(2)}" oninput="onSpCellInput('${esc(r.id)}','val',this.value)">
+                        <button type="button" class="btn-xs" title="Preencher próxima parcela (${fmt(r.proxVal)})" onclick="preencherSpProx('${esc(r.id)}', ${r.proxVal.toFixed(2)})" style="padding:4px 6px;">⚡</button>
+                      </div>
+                    </td>
+                    <td>
+                      <select id="spForma_${esc(r.id)}" class="sp-cell-in" onchange="onSpCellInput('${esc(r.id)}','forma',this.value)">
+                        <option value="Dinheiro" ${dr.forma === "Dinheiro" ? "selected" : ""}>Dinheiro</option>
+                        <option value="Cartão de Crédito" ${dr.forma === "Cartão de Crédito" ? "selected" : ""}>Cartão Crédito</option>
+                        <option value="Cartão de Débito" ${dr.forma === "Cartão de Débito" ? "selected" : ""}>Cartão Débito</option>
+                        <option value="PIX à Vista" ${dr.forma === "PIX à Vista" ? "selected" : ""}>PIX à Vista</option>
+                        <option value="Parcelamento via PIX" ${dr.forma === "Parcelamento via PIX" ? "selected" : ""}>Parcelamento PIX</option>
+                        <option value="Transferência" ${dr.forma === "Transferência" ? "selected" : ""}>Transferência</option>
+                      </select>
+                    </td>
+                    <td>
+                      <input type="date" id="spData_${esc(r.id)}" class="sp-cell-in" value="${esc(dr.data)}" onchange="onSpCellInput('${esc(r.id)}','data',this.value)">
+                    </td>
+                    <td>
+                      <input type="text" id="spObs_${esc(r.id)}" class="sp-cell-in" value="${esc(dr.obs)}" placeholder="Obs. / Pagador" oninput="onSpCellInput('${esc(r.id)}','obs',this.value)">
+                    </td>
+                    <td style="text-align:center;white-space:nowrap;">
+                      <button type="button" class="btn-xs" style="background:#0d9488;color:#fff;border-color:#0d9488;font-weight:700;" onclick="salvarLinhaPlanilhaSimples('${esc(r.id)}')">💾 Lançar</button>
+                      <button type="button" class="btn-xs" title="Ver histórico / anexar comprovante" onclick="abrirBaixaSimples('${esc(r.id)}')">👁</button>
+                    </td>
+                  `}
+                </tr>
+              `;
+              }).join("") : `<tr><td colspan="11" style="color:var(--mu);text-align:center;padding:18px;">Nenhuma inscrição encontrada para este filtro.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+        ${spActionBar}
+      `;
+
+      const listaClassicHtml = `
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Nome / Responsável</th>
+                <th>Tipo</th>
+                <th class="num">Total</th>
+                <th class="num">Pago</th>
+                <th class="num">Saldo</th>
+                <th>Situação</th>
+                <th style="width:130px;">Ação</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsFilt.length ? rowsFilt.map(r => {
+                const rowCls = r.sit === "Em atraso" ? "s-row-atr" : ((r.sit === "Quitado" || r.sit === "Parcial") ? "s-row-ok" : "");
+                const saldoClr = r.sit === "Em atraso" ? "var(--er)" : (r.saldo > 0.01 ? "var(--wn)" : "var(--ok)");
+                return `
+                <tr class="s-row-click ${rowCls}" onclick="abrirBaixaSimples('${esc(r.id)}')">
+                  <td><strong class="s-part-name">${esc(r.id)}</strong></td>
+                  <td><span class="s-part-name">${esc(r.resp)}</span>${(r.padrinhoNome || r.padrinhoTel) ? `<div style="font-size:11.5px;color:#0f766e;font-weight:600;">🤝 Padrinho: ${esc(r.padrinhoNome || r.padrinhoTel)}</div>` : ""}</td>
+                  <td>${esc(r.tipo)}</td>
+                  <td class="num">${fmt(r.tot)}</td>
+                  <td class="num" style="color:var(--ok);font-weight:600;">${fmt(r.pago)}</td>
+                  <td class="num" style="color:${saldoClr};font-weight:700;">${fmt(r.saldo)}</td>
+                  <td>${badgeSit(r.sit)}</td>
+                  <td><button type="button" class="btn-xs" style="background:${r.saldo > 0.01 ? "#0d9488;color:#fff;border-color:#0d9488;font-weight:700;" : ""}" onclick="event.stopPropagation();abrirBaixaSimples('${esc(r.id)}')">${r.saldo > 0.01 ? "💰 Dar Baixa" : "👁 Detalhes"}</button></td>
+                </tr>
+              `;
+              }).join("") : `<tr><td colspan="8" style="color:var(--mu);text-align:center;padding:18px;">Nenhuma inscrição encontrada para este filtro.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      `;
+
       document.getElementById("tab-s-lista").innerHTML = `
         <div class="simples-banner">
           <div><strong>⚡ Ações Rápidas da Tesouraria:</strong> consulte camisetas pendentes ou lance entradas e despesas avulsas.</div>
@@ -4793,10 +4965,14 @@
         <div class="card sec-bl">
           <div class="slista-hdr">
             <div>
-              <div class="slista-hdr-title">📋 Relatório Geral dos Participantes &amp; Inscrições</div>
-              <div class="slista-hdr-sub">Clique em qualquer linha ou em <strong>💰 Dar Baixa</strong> para registrar pagamento em Dinheiro, Cartão ou PIX avulso.</div>
+              <div class="slista-hdr-title">📋 Planilha &amp; Lista Geral dos Participantes</div>
+              <div class="slista-hdr-sub">Preencha direto na planilha para dar baixa em lote, ou alterne para Lista Compacta se preferir.</div>
             </div>
-            <span class="slista-count-badge">Exibindo ${rowsFilt.length} de ${rowsIns.length} inscrição(ões)</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button type="button" class="s-pill ${sListaModo === "planilha" ? "active" : ""}" onclick="setSListaModo('planilha')">📊 Modo Planilha</button>
+              <button type="button" class="s-pill ${sListaModo === "lista" ? "active" : ""}" onclick="setSListaModo('lista')">📋 Lista Compacta</button>
+              <span class="slista-count-badge">Exibindo ${rowsFilt.length} de ${rowsIns.length}</span>
+            </div>
           </div>
 
           <div class="hub-mini-grid">
@@ -4826,40 +5002,7 @@
               </div>
             </div>
           </div>
-          <div style="overflow-x:auto;">
-            <table>
-              <thead>
-                <tr>
-                  <th>Código</th>
-                  <th>Nome / Responsável</th>
-                  <th>Tipo</th>
-                  <th class="num">Total</th>
-                  <th class="num">Pago</th>
-                  <th class="num">Saldo</th>
-                  <th>Situação</th>
-                  <th style="width:130px;">Ação</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${rowsFilt.length ? rowsFilt.map(r => {
-                  const rowCls = r.sit === "Em atraso" ? "s-row-atr" : ((r.sit === "Quitado" || r.sit === "Parcial") ? "s-row-ok" : "");
-                  const saldoClr = r.sit === "Em atraso" ? "var(--er)" : (r.saldo > 0.01 ? "var(--wn)" : "var(--ok)");
-                  return `
-                  <tr class="s-row-click ${rowCls}" onclick="abrirBaixaSimples('${esc(r.id)}')">
-                    <td><strong class="s-part-name">${esc(r.id)}</strong></td>
-                    <td><span class="s-part-name">${esc(r.resp)}</span>${(r.padrinhoNome || r.padrinhoTel) ? `<div style="font-size:11.5px;color:#0f766e;font-weight:600;">🤝 Padrinho: ${esc(r.padrinhoNome || r.padrinhoTel)}</div>` : ""}</td>
-                    <td>${esc(r.tipo)}</td>
-                    <td class="num">${fmt(r.tot)}</td>
-                    <td class="num" style="color:var(--ok);font-weight:600;">${fmt(r.pago)}</td>
-                    <td class="num" style="color:${saldoClr};font-weight:700;">${fmt(r.saldo)}</td>
-                    <td>${badgeSit(r.sit)}</td>
-                    <td><button type="button" class="btn-xs" style="background:${r.saldo > 0.01 ? "#0d9488;color:#fff;border-color:#0d9488;font-weight:700;" : ""}" onclick="event.stopPropagation();abrirBaixaSimples('${esc(r.id)}')">${r.saldo > 0.01 ? "💰 Dar Baixa" : "👁 Detalhes"}</button></td>
-                  </tr>
-                `;
-                }).join("") : `<tr><td colspan="8" style="color:var(--mu);text-align:center;padding:18px;">Nenhuma inscrição encontrada para este filtro.</td></tr>`}
-              </tbody>
-            </table>
-          </div>
+          ${sListaModo === "planilha" ? spTableHtml : listaClassicHtml}
         </div>
       `;
 
@@ -4872,7 +5015,7 @@
       document.getElementById("tab-s-caixa").innerHTML = `
         <div class="simples-banner" style="margin-bottom:14px;">
           <div>
-            <strong>📊 Sua Planilha de Conferência (Excel):</strong> baixe toda semana com um clique para guardar na pasta do seu computador e conferir com o extrato do PagSeguro.
+            <strong>📊 Cópia de Conferência (Excel):</strong> baixe quando quiser guardar uma cópia de segurança no computador. Todos os lançamentos devem ser feitos aqui no Hub (Passo 1 ou Passo 2) para manter tudo sincronizado.
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-primary" onclick="abrirCamisetasSimples()">👕 Camisetas (${cam.pendQtd} pend.)</button><button type="button" class="btn btn-excel" onclick="exportarExcelSimples()">📊 Baixar Planilha Excel (.xlsx)</button></div>
         </div>
@@ -5066,6 +5209,139 @@
     }
 
     window.setSListaFiltro = function(f) { sListaFiltro = f; renderModoSimples(processarConsolidado()); };
+    window.setSListaModo = function(m) { sListaModo = m === "lista" ? "lista" : "planilha"; renderModoSimples(processarConsolidado()); };
+
+    function atualizarResumoLotePlanilha() {
+      let qtd = 0, tot = 0;
+      Object.entries(sPlanilhaDraft).forEach(([fid, dr]) => {
+        if (dr && dr.checked && parseFloat(dr.val) > 0) {
+          qtd++;
+          tot = R(tot + parseFloat(dr.val));
+        }
+        const rowEl = document.getElementById("spRow_" + fid);
+        if (rowEl && !rowEl.classList.contains("sp-row-quit")) {
+          rowEl.classList.toggle("sp-row-marked", !!(dr && dr.checked && parseFloat(dr.val) > 0));
+        }
+      });
+      document.querySelectorAll("#spCountLbl").forEach(el => { el.textContent = String(qtd); });
+      document.querySelectorAll("#spTotalLbl").forEach(el => { el.textContent = fmt(tot); });
+      document.querySelectorAll("#btnSalvarLotePlan").forEach(btn => {
+        btn.disabled = qtd === 0;
+        btn.textContent = `💾 Salvar Lote Marcado (${qtd})`;
+      });
+    }
+
+    window.onSpChkChange = function(famId, checked, proxVal) {
+      if (!sPlanilhaDraft[famId]) return;
+      sPlanilhaDraft[famId].checked = !!checked;
+      if (checked && !(parseFloat(sPlanilhaDraft[famId].val) > 0) && proxVal > 0) {
+        sPlanilhaDraft[famId].val = Number(proxVal).toFixed(2);
+        const valIn = document.getElementById("spVal_" + famId);
+        if (valIn) valIn.value = sPlanilhaDraft[famId].val;
+      }
+      atualizarResumoLotePlanilha();
+    };
+
+    window.preencherSpProx = function(famId, proxVal) {
+      if (!sPlanilhaDraft[famId]) return;
+      const vStr = Number(proxVal).toFixed(2);
+      sPlanilhaDraft[famId].val = vStr;
+      sPlanilhaDraft[famId].checked = true;
+      const valIn = document.getElementById("spVal_" + famId);
+      const chkIn = document.getElementById("spChk_" + famId);
+      if (valIn) valIn.value = vStr;
+      if (chkIn) chkIn.checked = true;
+      atualizarResumoLotePlanilha();
+    };
+
+    window.onSpCellInput = function(famId, field, value) {
+      if (!sPlanilhaDraft[famId]) return;
+      sPlanilhaDraft[famId][field] = value;
+      if (field === "val") {
+        const num = parseFloat(value);
+        sPlanilhaDraft[famId].checked = !!(num > 0);
+        const chkIn = document.getElementById("spChk_" + famId);
+        if (chkIn) chkIn.checked = sPlanilhaDraft[famId].checked;
+      }
+      atualizarResumoLotePlanilha();
+    };
+
+    window.limparPlanilhaSimples = function() {
+      Object.keys(sPlanilhaDraft).forEach(k => { delete sPlanilhaDraft[k]; });
+      renderModoSimples(processarConsolidado());
+    };
+
+    window.salvarLinhaPlanilhaSimples = async function(famId) {
+      if (!sb || !navigator.onLine) return alert("Conecte-se à internet para salvar no Banco de Dados.");
+      const dr = sPlanilhaDraft[famId];
+      const val = R(parseFloat(dr && dr.val));
+      const dataIso = (dr && dr.data) || new Date().toISOString().slice(0, 10);
+      const forma = (dr && dr.forma) || "Dinheiro";
+      const obs = (dr && dr.obs ? dr.obs : "").trim();
+      if (!(val > 0)) return alert("Digite o Valor a Lançar (ou clique no raio ⚡) antes de salvar esta linha.");
+      const isDin = /dinheiro/i.test(forma);
+      const pid = "PAG_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+      const dados = {
+        fam: famId,
+        data: dataIso,
+        forma,
+        valor: val,
+        ref: obs || "Planilha Direta (Hub Simples)",
+        ...(/pix/i.test(forma) && obs ? { pagador: obs } : {}),
+        por: operador || "Tesouraria",
+        comp: isDin ? "Não" : "Sim",
+        ts: Date.now()
+      };
+      try {
+        const { error } = await sb.from("pagamentos").upsert({ id: pid, dados, updated_at: new Date().toISOString() });
+        if (error) throw error;
+        delete sPlanilhaDraft[famId];
+        await carregarTudo();
+        alert(`✅ Pagamento de ${fmt(val)} registrado em ${famId}!`);
+      } catch (err) {
+        alert("Erro ao salvar linha: " + (err.message || err));
+      }
+    };
+
+    window.salvarLotePlanilhaSimples = async function() {
+      if (!sb || !navigator.onLine) return alert("Conecte-se à internet para salvar no Banco de Dados.");
+      const itens = Object.entries(sPlanilhaDraft)
+        .filter(([, dr]) => dr && dr.checked && parseFloat(dr.val) > 0)
+        .map(([famId, dr]) => ({ famId, dr }));
+      if (!itens.length) return alert("Nenhuma linha marcada com valor maior que zero.");
+      const tot = R(itens.reduce((a, x) => a + R(parseFloat(x.dr.val)), 0));
+      if (!confirm(`Confirmar lançamento em lote de ${itens.length} pagamento(s) totalizando ${fmt(tot)}?`)) return;
+      try {
+        const nowIso = new Date().toISOString();
+        const batch = itens.map(({ famId, dr }, idx) => {
+          const forma = dr.forma || "Dinheiro";
+          const isDin = /dinheiro/i.test(forma);
+          const obs = (dr.obs || "").trim();
+          return {
+            id: "PAG_" + Date.now().toString(36) + "_" + idx + "_" + Math.random().toString(36).slice(2, 5),
+            dados: {
+              fam: famId,
+              data: dr.data || nowIso.slice(0, 10),
+              forma,
+              valor: R(parseFloat(dr.val)),
+              ref: obs || "Planilha Direta em Lote (Hub Simples)",
+              ...(/pix/i.test(forma) && obs ? { pagador: obs } : {}),
+              por: operador || "Tesouraria",
+              comp: isDin ? "Não" : "Sim",
+              ts: Date.now() + idx
+            },
+            updated_at: nowIso
+          };
+        });
+        const { error } = await sb.from("pagamentos").upsert(batch);
+        if (error) throw error;
+        itens.forEach(({ famId }) => { delete sPlanilhaDraft[famId]; });
+        await carregarTudo();
+        alert(`✅ ${batch.length} pagamento(s) salvos no Banco de Dados (${fmt(tot)})!`);
+      } catch (err) {
+        alert("Erro ao salvar lote: " + (err.message || err));
+      }
+    };
     window.setSListaQuery = function(q) {
       sListaQuery = q;
       renderModoSimples(processarConsolidado());
