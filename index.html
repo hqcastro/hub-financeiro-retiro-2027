@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v60 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v61 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -884,10 +884,29 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v60 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v60</strong> (27/12/2026 · <code>hub-financeiro-retiro-2027-v60-2026-12-27</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v61 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v61</strong> (28/12/2026 · <code>hub-financeiro-retiro-2027-v61-2026-12-28</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a></div>
   </footer>
 
+
+  <!-- Modal Enviar Conciliação Filtrada para Ana -->
+  <div id="modalConcAna" class="modal-bg" hidden onclick="if(event.target===this)this.hidden=true">
+    <div class="modal" style="max-width:680px;max-height:90vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+        <h2 style="margin:0;">📤 Enviar Conferência PIX para a Ana</h2>
+        <button type="button" class="btn-xs" onclick="document.getElementById('modalConcAna').hidden=true">✕ Fechar</button>
+      </div>
+      <div id="concAnaResumo" style="background:#f8fafc;border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px;"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+        <button type="button" class="btn btn-primary" onclick="baixarPdfConcAna()">📄 Baixar PDF p/ Ana</button>
+        <a id="btnConcAnaWa" class="btn" style="background:#15803d;color:#fff;border-color:#15803d;text-decoration:none;" href="#" target="_blank" rel="noopener">📲 Enviar Resumo no WhatsApp</a>
+        <button type="button" class="btn btn-sec" id="btnConcAnaCopy" onclick="copiarTextoConcAna()">📋 Copiar Texto</button>
+        <button type="button" class="btn btn-sec" onclick="baixarCsvConcAna()">📊 Baixar Planilha (.CSV)</button>
+      </div>
+      <div style="font-size:12px;font-weight:700;color:var(--mu);margin-bottom:4px;">Prévia do resumo em texto (WhatsApp):</div>
+      <pre id="concAnaPreview" style="white-space:pre-wrap;font-family:inherit;font-size:12px;line-height:1.45;background:#f8fafc;border:1px solid var(--bd);border-radius:8px;padding:10px;max-height:280px;overflow-y:auto;margin:0;"></pre>
+    </div>
+  </div>
 
   <!-- Modal Baixa Manual Simples (Inscrição) -->
   <div id="modalBaixaSimples" class="modal-bg" hidden onclick="if(event.target===this)this.hidden=true">
@@ -3414,6 +3433,7 @@
             <strong>${qtdMarcados}</strong> entrada(s) marcada(s) para conciliação · Total marcado: <strong style="color:var(--ok);">${fmt(totalMarcadoVal)}</strong>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn" style="background:#7c3aed;color:#fff;border-color:#7c3aed;" ${filtrados.length ? "" : "disabled"} onclick="abrirModalConcAna()">📤 Enviar p/ Ana (${filtrados.length})</button>
             <button type="button" class="btn" style="background:#0284c7;color:#fff;border-color:#0284c7;" onclick="executarConciliacao(true)">🧪 Simular Baixa (${qtdMarcados})</button>
             <button type="button" class="btn" style="background:#15803d;color:#fff;border-color:#15803d;" onclick="executarConciliacao(false)">✅ Salvar Banco de Dados (${qtdMarcados})</button>
           </div>
@@ -3470,6 +3490,240 @@
         ` : ""}
       `;
     }
+
+    function resolveConcDestinoNome(it, opts) {
+      const tk = String(it.targetKey || "");
+      if (tk.startsWith("INS:")) {
+        const id = tk.slice(4);
+        if (!id) return "A definir (Inscrição)";
+        const found = (opts.inscricoes || []).find(i => i.id === id);
+        return found ? `${found.resp} (${found.id})` : id;
+      }
+      if (tk.startsWith("CAN:")) {
+        const id = tk.slice(4);
+        if (!id) return "A definir (Cantina)";
+        const found = (opts.cantinaContas || []).find(c => c.id === id);
+        return found ? `Cantina: ${found.nome}` : `Cantina (${id})`;
+      }
+      if (tk.startsWith("CAM:")) {
+        const parts = tk.split(":");
+        if (parts.length === 3 && parts[1] && parts[2] !== "") {
+          const idx = parseInt(parts[2], 10);
+          const found = (opts.camisetasAll || []).find(c => c.famId === parts[1] && c.idx === idx);
+          return found ? `Camiseta: ${found.nome} (${found.resp})` : `Camiseta (${parts[1]})`;
+        }
+        return "A definir (Camiseta)";
+      }
+      if (tk.startsWith("EXT:")) return tk.slice(4) || "Extra / Oferta";
+      return "—";
+    }
+
+    function getConcFilterLabel() {
+      const q = (concState.search || "").trim();
+      if (q) return `Busca "${q}"`;
+      const mapLbl = {
+        todos: "Todas as entradas",
+        retiro: "Apenas Retiro",
+        marcados: "Marcados",
+        exata: "Exatas (Prontas)",
+        revisar: "A Revisar",
+        dup: "Já Conciliadas",
+        fora: "Fora do Retiro"
+      };
+      return mapLbl[concState.filter] || "Filtro atual";
+    }
+
+    function buildConcAnaData() {
+      const opts = montarOpcoesDestino();
+      const lista = getConcFiltrados();
+      const fmtDataBR = iso => (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso)) ? iso.split("-").reverse().join("/") : (iso || "—");
+      const stLbl = { exata: "Pronta", revisar: "Revisar", dup: "Já Conciliada", fora: "Fora do Retiro" };
+      const stEmo = { exata: "🟢", revisar: "🟡", dup: "🔵", fora: "⚪" };
+      const modLbl = { ins: "Inscrição", can: "Cantina", cam: "Camiseta", extra: "Extra/Oferta" };
+
+      const rows = lista.map((it, idx) => ({
+        num: idx + 1,
+        data: fmtDataBR(it.dataIso),
+        dataIso: it.dataIso || "",
+        status: it.status,
+        statusTxt: stLbl[it.status] || it.status,
+        statusEmo: stEmo[it.status] || "•",
+        pagador: it.pagador || "Não informado",
+        desc: it.desc || "",
+        val: it.val,
+        abate: it.abate || 0,
+        modulo: modLbl[it.modulo] || it.modulo,
+        destino: resolveConcDestinoNome(it, opts),
+        motivo: it.motivo || "",
+        aviso: it.avisoManual || "",
+        e2e: it.e2e || ""
+      }));
+
+      const totalVal = R(rows.reduce((a, r) => a + r.val, 0));
+      const ex = rows.filter(r => r.status === "exata");
+      const rv = rows.filter(r => r.status === "revisar");
+      const dp = rows.filter(r => r.status === "dup");
+      const fr = rows.filter(r => r.status === "fora");
+      const filterLabel = getConcFilterLabel();
+      const datas = rows.map(r => r.dataIso).filter(Boolean).sort();
+      const periodo = datas.length
+        ? (datas[0] === datas[datas.length - 1] ? fmtDataBR(datas[0]) : `${fmtDataBR(datas[0])} a ${fmtDataBR(datas[datas.length - 1])}`)
+        : "—";
+
+      const lines = [
+        `*CONFERÊNCIA PIX — RETIRO ESPIRITUAL 2027 (IBCT)*`,
+        `Filtro: *${filterLabel}* | Registros: *${rows.length}* | Total: *${fmt(totalVal)}*`,
+        `Período: ${periodo}${concState.fileName ? ` | Arquivo: ${concState.fileName}` : ""}`,
+        ``,
+        `📊 *Resumo:* 🟢 Prontas: ${ex.length} (${fmt(R(ex.reduce((a,x)=>a+x.val,0)))}) · 🟡 Revisar: ${rv.length} (${fmt(R(rv.reduce((a,x)=>a+x.val,0)))}) · 🔵 Já conciliadas: ${dp.length} (${fmt(R(dp.reduce((a,x)=>a+x.val,0)))})`,
+        ``
+      ];
+
+      rows.forEach(r => {
+        lines.push(`${r.num}. ${r.statusEmo} *${r.data}* — *${fmt(r.val)}* | ${r.pagador}`);
+        lines.push(`   ↳ ${r.modulo}: *${r.destino}* (${r.statusTxt})${r.aviso ? ` · ⚠️ ${r.aviso}` : ""}`);
+      });
+
+      lines.push(``);
+      lines.push(`_Gerado no Hub Financeiro (Retiro IBCT 2027)_`);
+      return { rows, totalVal, ex, rv, dp, fr, filterLabel, periodo, waText: lines.join("\n") };
+    }
+
+    window.abrirModalConcAna = function() {
+      const data = buildConcAnaData();
+      if (!data.rows.length) {
+        alert("Nenhum lançamento no filtro atual para enviar.");
+        return;
+      }
+      const resEl = document.getElementById("concAnaResumo");
+      const preEl = document.getElementById("concAnaPreview");
+      const waEl = document.getElementById("btnConcAnaWa");
+      if (resEl) {
+        resEl.innerHTML = `
+          <div><strong>Filtro selecionado:</strong> ${esc(data.filterLabel)} · <strong>${data.rows.length}</strong> registro(s) · <strong>Total: <span style="color:var(--ok);">${fmt(data.totalVal)}</span></strong></div>
+          <div style="font-size:12px;color:var(--mu);margin-top:4px;">
+            Período: ${esc(data.periodo)} · 🟢 Prontas: <b>${data.ex.length}</b> · 🟡 Revisar: <b>${data.rv.length}</b> · 🔵 Já conciliadas: <b>${data.dp.length}</b>${data.fr.length ? ` · ⚪ Fora: <b>${data.fr.length}</b>` : ""}
+          </div>
+        `;
+      }
+      if (preEl) preEl.textContent = data.waText;
+      if (waEl) {
+        waEl.href = "https://wa.me/?text=" + encodeURIComponent(data.waText);
+      }
+      const modal = document.getElementById("modalConcAna");
+      if (modal) modal.hidden = false;
+    };
+
+    window.copiarTextoConcAna = async function() {
+      const data = buildConcAnaData();
+      const btn = document.getElementById("btnConcAnaCopy");
+      try {
+        await navigator.clipboard.writeText(data.waText);
+        if (btn) {
+          const orig = btn.textContent;
+          btn.textContent = "✅ Texto Copiado!";
+          setTimeout(() => { btn.textContent = orig; }, 2200);
+        }
+      } catch (_) {
+        const pre = document.getElementById("concAnaPreview");
+        if (pre) {
+          const range = document.createRange();
+          range.selectNodeContents(pre);
+          const sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+        alert("Texto selecionado! Pressione Ctrl+C (ou Copiar) para colar no WhatsApp da Ana.");
+      }
+    };
+
+    window.baixarPdfConcAna = function() {
+      const data = buildConcAnaData();
+      if (!data.rows.length) return;
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert("Biblioteca PDF ainda carregando. Tente novamente em alguns segundos ou use o botão Copiar / CSV.");
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+      doc.setFillColor(106, 22, 9);
+      doc.rect(0, 0, 297, 22, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(14);
+      doc.text("Conferência PIX — Retiro Espiritual 2027 (IBCT)", 12, 10);
+      doc.setFontSize(9.5);
+      doc.text(`Filtro: ${data.filterLabel}  |  Registros: ${data.rows.length}  |  Total: ${fmt(data.totalVal)}  |  Período: ${data.periodo}`, 12, 17);
+
+      doc.setTextColor(40, 40, 40);
+      doc.setFontSize(9);
+      const sumLine = `Resumo: Prontas: ${data.ex.length} (${fmt(R(data.ex.reduce((a,x)=>a+x.val,0)))})  |  Revisar: ${data.rv.length} (${fmt(R(data.rv.reduce((a,x)=>a+x.val,0)))})  |  Já Conciliadas: ${data.dp.length} (${fmt(R(data.dp.reduce((a,x)=>a+x.val,0)))})`;
+      doc.text(sumLine, 12, 29);
+
+      const body = data.rows.map(r => [
+        String(r.num),
+        r.data,
+        r.statusTxt,
+        r.pagador + (r.desc ? "\n" + r.desc.slice(0, 55) : ""),
+        fmt(r.val),
+        r.modulo,
+        r.destino + (r.aviso ? "\nATENÇÃO: " + r.aviso : "")
+      ]);
+
+      doc.autoTable({
+        startY: 33,
+        head: [["#", "Data", "Situação", "Pagador / Descrição", "Valor", "Categoria", "Destino Identificado"]],
+        body,
+        theme: "grid",
+        styles: { fontSize: 8.5, cellPadding: 2.2, valign: "middle", overflow: "linebreak" },
+        headStyles: { fillColor: [30, 58, 95], textColor: 255, fontStyle: "bold" },
+        alternateRowStyles: { fillColor: [248, 250, 252] },
+        columnStyles: {
+          0: { cellWidth: 10, halign: "center" },
+          1: { cellWidth: 22 },
+          2: { cellWidth: 26 },
+          3: { cellWidth: 78 },
+          4: { cellWidth: 25, halign: "right", fontStyle: "bold" },
+          5: { cellWidth: 24 },
+          6: { cellWidth: 88 }
+        },
+        margin: { left: 12, right: 12, bottom: 14 },
+        didDrawPage: (d) => {
+          doc.setFontSize(8);
+          doc.setTextColor(120, 120, 120);
+          doc.text(`Hub Financeiro v61 (IBCT) · Gerado em ${new Date().toLocaleString("pt-BR")} · Página ${d.pageNumber}`, 12, 203);
+        }
+      });
+
+      const hoje = new Date().toISOString().slice(0, 10);
+      doc.save(`conferencia_pix_ana_${hoje}.pdf`);
+    };
+
+    window.baixarCsvConcAna = function() {
+      const data = buildConcAnaData();
+      if (!data.rows.length) return;
+      const escCsv = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const header = ["#", "Data", "Situação", "Pagador", "Descrição", "Valor (R$)", "Categoria", "Destino Identificado", "Observação / Aviso", "ID Transação"];
+      const lines = [
+        header.map(escCsv).join(";"),
+        ...data.rows.map(r => [
+          r.num,
+          r.data,
+          r.statusTxt,
+          r.pagador,
+          r.desc,
+          r.val.toFixed(2).replace(".", ","),
+          r.modulo,
+          r.destino,
+          r.aviso || r.motivo,
+          r.e2e
+        ].map(escCsv).join(";"))
+      ];
+      const csv = "\uFEFF" + lines.join("\r\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = `conferencia_pix_ana_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    };
 
     window.onConcSearchInput = function(val) {
       concState.search = val;
