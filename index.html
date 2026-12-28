@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v65 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v66 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -28,6 +28,8 @@
       --ok: #15803d;
       --warn: #b45309;
       --red: #b91c1c;
+      --sf2: #f8fafc;
+      color-scheme: light;
     }
     * { box-sizing: border-box; }
     body { margin: 0; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--tx); }
@@ -44,8 +46,8 @@
     .btn-dark:hover { background: rgba(255,255,255,0.25); }
     .btn-sec { background: #f1f5f9; color: #1e293b; border-color: #cbd5e1; font-weight: 600; }
     .btn-sec:hover { background: #e2e8f0; }
-    .btn-saida { background: #fef2f2; color: #b91c1c; border-color: #fecaca; font-weight: 700; }
-    .btn-saida:hover { background: #fee2e2; }
+    .btn-saida { background: #b91c1c; color: #ffffff; border-color: #991b1b; font-weight: 700; }
+    .btn-saida:hover { background: #991b1b; }
     .container .btn-dark, .modal .btn-dark { background: #f1f5f9; color: #1e293b; border-color: #cbd5e1; }
     .container .btn-dark:hover, .modal .btn-dark:hover { background: #e2e8f0; }
     [hidden], .tabs[hidden], .tab-content[hidden] { display: none !important; }
@@ -80,7 +82,7 @@
 
     .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .tag-rec { background: #dcfce7; color: #166534; }
-    .tag-desp { background: #fee2e2; color: #991b1b; }
+    .tag-desp { background: #b91c1c; color: #ffffff; }
     .tag-parc { background: #ede9fe; color: #5b21b6; }
     .tag-prev { background: #fef3c7; color: #92400e; }
     .tag-ok { background: #dcfce7; color: #166534; }
@@ -256,17 +258,7 @@
       padding: 12px 14px;
       margin-top: 12px;
     }
-    @media (prefers-color-scheme: dark) {
-      .cb-exata { background: #14532d; color: #bbf7d0; }
-      .cb-revisar { background: #713f12; color: #fef08a; }
-      .cb-dup { background: #1e3a8a; color: #bfdbfe; }
-      .cb-fora { background: #334155; color: #cbd5e1; }
-      .cm-ins { background: #0c4a6e; color: #bae6fd; }
-      .cm-can { background: #831843; color: #fbcfe8; }
-      .cm-cam { background: #4c1d95; color: #ddd6fe; }
-      .cm-ext { background: #334155; color: #cbd5e1; }
-      .conc-sim-box { background: #0c4a6e; color: #e0f2fe; border-color: #38bdf8; }
-    }
+    
 
 
     /* === MODO TESOURARIA SIMPLES === */
@@ -277,22 +269,15 @@
     .s-pill.active { background: var(--pr); color: #fff; border-color: var(--pr); }
     .s-row-click { cursor: pointer; }
     .s-row-click:hover td { background: rgba(13, 148, 136, 0.06); }
-    .s-row-atr td { background: rgba(220, 38, 38, 0.06); }
-    .s-row-atr td:first-child { border-left: 4px solid #dc2626; }
-    .s-row-atr:hover td { background: rgba(220, 38, 38, 0.11); }
-    .s-row-atr .s-part-name { color: #b91c1c; font-weight: 700; }
+    .s-row-atr td { background: #ffffff; }
+    .s-row-atr td:first-child { border-left: 4px solid #b91c1c; }
+    .s-row-atr:hover td { background: #f8fafc; }
+    .s-row-atr .s-part-name { color: #991b1b; font-weight: 700; }
     .s-row-ok td { background: rgba(22, 163, 74, 0.05); }
     .s-row-ok td:first-child { border-left: 4px solid #16a34a; }
     .s-row-ok:hover td { background: rgba(22, 163, 74, 0.10); }
     .s-row-ok .s-part-name { color: #15803d; font-weight: 700; }
-    @media (prefers-color-scheme: dark) {
-      .s-row-atr td { background: rgba(220, 38, 38, 0.14); }
-      .s-row-atr:hover td { background: rgba(220, 38, 38, 0.22); }
-      .s-row-atr .s-part-name { color: #fca5a5; }
-      .s-row-ok td { background: rgba(22, 163, 74, 0.12); }
-      .s-row-ok:hover td { background: rgba(22, 163, 74, 0.20); }
-      .s-row-ok .s-part-name { color: #86efac; }
-    }
+    
     .btn-excel { background: #16a34a; color: #fff; font-weight: 700; }
     .btn-excel:hover { background: #15803d; }
     .btn-modo { background: #0f766e; color: #fff; font-weight: 700; border: 1px solid rgba(255,255,255,0.22); }
@@ -302,9 +287,7 @@
     .simples-line { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--bd); font-size: 13.5px; }
     .simples-line:last-child { border-bottom: none; }
     .simples-total { font-weight: 800; font-size: 15px; padding-top: 10px; border-top: 2px solid var(--bd); margin-top: 4px; }
-    @media (prefers-color-scheme: dark) {
-      .simples-banner { background: #064e3b; border-color: #059669; color: #d1fae5; }
-    }
+    
 
 
     /* === v33: Padrao visual Moderacao das Inscricoes (contornos coloridos + visao grafica rapida) === */
@@ -352,7 +335,7 @@
     .slista-pills-row { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
     .slista-pill-grp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .slista-grp-lbl { font-size: 11.5px; font-weight: 700; color: var(--mu); text-transform: uppercase; letter-spacing: .03em; margin-right: 2px; }
-    .s-pill.er-pill:not(.active) { border-color: #fca5a5; color: #b91c1c; background: #fef2f2; }
+    .s-pill.er-pill:not(.active) { border-color: #b91c1c; color: #991b1b; background: #ffffff; font-weight: 700; }
 
     /* === v58: Card de Verba de Gastos (Orçamentos IBCT + Almoços/Lanches + Cantina) === */
     .verba-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; margin-bottom: 12px; }
@@ -369,10 +352,7 @@
     .verba-orc-box { background: var(--bg); border: 1px solid var(--bd); border-radius: 10px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .verba-orc-box.lib { border-left: 4px solid var(--ok); background: #f0fdf4; }
     .verba-orc-box.prev { border-left: 4px solid var(--wn); background: #fffbeb; }
-    @media (prefers-color-scheme: dark) {
-      .verba-orc-box.lib { background: rgba(21, 128, 61, 0.16); }
-      .verba-orc-box.prev { background: rgba(180, 83, 9, 0.16); }
-    }
+    
 
     /* === v54: Blocos visuais claros do Controle Sitio & Adiantamento IBCT === */
     .sitio-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 12px; }
@@ -402,13 +382,7 @@
     .sitio-dev-stat strong { font-size: 14.5px; }
     .sitio-prog-bar { height: 8px; border-radius: 999px; background: rgba(15,23,42,0.1); overflow: hidden; margin-bottom: 10px; }
     .sitio-prog-fill { height: 100%; background: #16a34a; transition: width .25s ease; }
-    @media (prefers-color-scheme: dark) {
-      .sitio-block.ok { background: rgba(22,163,74,0.12); border-color: rgba(134,239,172,0.35); }
-      .sitio-block.wn { background: rgba(217,119,6,0.12); border-color: rgba(253,230,138,0.35); }
-      .sitio-block.bl { background: rgba(37,99,235,0.12); border-color: rgba(191,219,254,0.35); }
-      .sitio-choice-btn.active-retiro { background: rgba(22,163,74,0.2); color: #bbf7d0; }
-      .sitio-choice-btn.active-ibct { background: rgba(217,119,6,0.2); color: #fde68a; }
-    }
+    
 
     /* Modo Simples: Diagramação Pensando na Ana */
     body.modo-simples .container { display: flex; flex-direction: column; }
@@ -472,10 +446,7 @@
       font-size: 11.5px;
       line-height: 1.3;
     }
-    @media (prefers-color-scheme: dark) {
-      .comp-steps-wrap { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border-color: #334155; }
-      .comp-step-card.active { background: #1e3a5f; border-color: #60a5fa; }
-    }
+    
 
     #hubResumoTitulo {
       display: none;
@@ -494,14 +465,33 @@
       color: var(--pr);
     }
 
+
     .ana-steps-wrap {
-      background: linear-gradient(135deg, #f0fdfa 0%, #eff6ff 100%);
-      border: 1px solid #bae6fd;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
       border-radius: 14px;
       padding: 12px 14px 14px;
       margin-bottom: 14px;
       box-shadow: 0 2px 6px rgba(15,23,42,0.05);
     }
+    .ana-step-card[data-stab="s-pix"] { border-top: 4px solid #1d4ed8; }
+    .ana-step-card[data-stab="s-pix"].active { border-color: #1d4ed8; background: #eff6ff; box-shadow: 0 4px 12px rgba(29,78,216,0.14); }
+    .ana-step-card[data-stab="s-pix"].active .ana-step-num,
+    .ana-step-card[data-stab="s-pix"].active .ana-step-open { background: #1d4ed8; color: #fff; }
+    .ana-step-card[data-stab="s-pix"] .ana-step-stat { color: #1e40af; background: #dbeafe; }
+
+    .ana-step-card[data-stab="s-lista"] { border-top: 4px solid #0f766e; }
+    .ana-step-card[data-stab="s-lista"].active { border-color: #0f766e; background: #f0fdfa; box-shadow: 0 4px 12px rgba(15,118,110,0.14); }
+    .ana-step-card[data-stab="s-lista"].active .ana-step-num,
+    .ana-step-card[data-stab="s-lista"].active .ana-step-open { background: #0f766e; color: #fff; }
+    .ana-step-card[data-stab="s-lista"] .ana-step-stat { color: #115e59; background: #ccfbf1; }
+
+    .ana-step-card[data-stab="s-caixa"] { border-top: 4px solid #15803d; }
+    .ana-step-card[data-stab="s-caixa"].active { border-color: #15803d; background: #f0fdf4; box-shadow: 0 4px 12px rgba(21,128,61,0.14); }
+    .ana-step-card[data-stab="s-caixa"].active .ana-step-num,
+    .ana-step-card[data-stab="s-caixa"].active .ana-step-open { background: #15803d; color: #fff; }
+    .ana-step-card[data-stab="s-caixa"] .ana-step-stat { color: #166534; background: #dcfce7; }
+
     .ana-steps-hdr {
       display: flex;
       justify-content: space-between;
@@ -655,8 +645,8 @@
       gap: 10px;
       border-bottom: 1px solid var(--bd);
     }
-    .ana-mov-card.in .ana-mov-hdr { background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); }
-    .ana-mov-card.out .ana-mov-hdr { background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); }
+    .ana-mov-card.in .ana-mov-hdr { background: #f0fdf4; border-bottom: 2px solid #bbf7d0; }
+    .ana-mov-card.out .ana-mov-hdr { background: #ffffff; border-bottom: 2px solid #cbd5e1; }
     .ana-mov-hdr-info h3 { margin: 0; font-size: 15.5px; font-weight: 800; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .ana-mov-card.in .ana-mov-hdr-info h3 { color: #166534; }
     .ana-mov-card.out .ana-mov-hdr-info h3 { color: #991b1b; }
@@ -688,15 +678,7 @@
       border-radius: 10px;
       font-size: 13px;
     }
-    @media (prefers-color-scheme: dark) {
-      .ana-mov-card.in .ana-mov-hdr { background: linear-gradient(135deg, #052e16 0%, #14532d 100%); }
-      .ana-mov-card.out .ana-mov-hdr { background: linear-gradient(135deg, #450a0a 0%, #7f1d1d 100%); }
-      .ana-mov-card.in .ana-mov-hdr-info h3 { color: #bbf7d0; }
-      .ana-mov-card.out .ana-mov-hdr-info h3 { color: #fecaca; }
-      .ana-mov-sub { color: #cbd5e1; }
-      .ana-mov-tot { background: rgba(15,23,42,0.7); border-color: rgba(255,255,255,0.12); }
-      .ana-mov-empty { background: rgba(15,23,42,0.35); }
-    }
+    
 
 
     .ds-file-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
@@ -744,9 +726,14 @@
       </div>
       <div id="loginErro" class="alert-sql" style="background:#fef2f2;border-color:#fca5a5;color:#991b1b;" hidden></div>
       <form id="formLogin">
-        <div class="field"><label>Seu nome (Tesouraria / Coordenação)</label><input id="loginNome" autocomplete="off" placeholder="Ex.: Tesouraria / Coordenação" required></div>
-        <div class="field"><label>PIN de Acesso</label><input id="loginPin" type="password" inputmode="numeric" autocomplete="off" placeholder="Digite o PIN" required></div>
+        <div class="field"><label>Seu nome (Tesouraria / Coordenação)</label><input id="loginNome" name="username" autocomplete="username" placeholder="Ex.: Ana Elisa (Tesouraria)" required></div>
+        <div class="field"><label>PIN de Acesso</label><input id="loginPin" name="password" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Digite o PIN" required></div>
+        <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:var(--tx);margin:10px 0 12px;cursor:pointer;line-height:1.35;">
+          <input type="checkbox" id="loginSalvarCred" style="margin-top:2px;width:16px;height:16px;accent-color:var(--ac);" checked>
+          <span><strong>Salvar credenciais neste dispositivo</strong><br><span style="font-size:11.5px;color:var(--mu);">Ao abrir no seu notebook, entra direto com seu nome e PIN salvos.</span></span>
+        </label>
         <button id="btnLoginSubmit" type="submit" class="btn btn-primary" style="width:100%;padding:10px;">Entrar com Segurança</button>
+        <button id="btnEsquecerCred" type="button" class="btn btn-sec" style="width:100%;margin-top:8px;padding:7px;font-size:12px;" hidden>🗑️ Esquecer credenciais salvas neste dispositivo</button>
       </form>
     </div>
   </div>
@@ -910,7 +897,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v65 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v65</strong> (28/12/2026 · <code>hub-financeiro-retiro-2027-v65-2026-12-28</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v66 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v66</strong> (28/12/2026 · <code>hub-financeiro-retiro-2027-v66-2026-12-28</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a></div>
   </footer>
 
@@ -3743,7 +3730,7 @@
         didDrawPage: (d) => {
           doc.setFontSize(8);
           doc.setTextColor(120, 120, 120);
-          doc.text(`Hub Financeiro v65 (IBCT) · Gerado em ${new Date().toLocaleString("pt-BR")} · Página ${d.pageNumber}`, 12, 203);
+          doc.text(`Hub Financeiro v66 (IBCT) · Gerado em ${new Date().toLocaleString("pt-BR")} · Página ${d.pageNumber}`, 12, 203);
         }
       });
 
@@ -7267,13 +7254,51 @@ Documento agregado em conformidade com a LGPD (Lei nº 13.709/2018)`, { x: 0.7, 
     let idleTimer = null;
     const IDLE_MS = 15 * 60 * 1000;
 
-    function encerrarSessao(motivo) {
+    const SAVED_CRED_KEY = "hub_fin_2027_saved_cred_v1";
+    function lerCredenciaisSalvas() {
+      try {
+        const raw = localStorage.getItem(SAVED_CRED_KEY);
+        if (!raw) return null;
+        const obj = JSON.parse(raw);
+        return (obj && obj.nome && obj.pin) ? obj : null;
+      } catch (_) { return null; }
+    }
+    function atualizarTelaCredenciaisSalvas() {
+      const saved = lerCredenciaisSalvas();
+      const btnEsq = document.getElementById("btnEsquecerCred");
+      const chk = document.getElementById("loginSalvarCred");
+      if (saved) {
+        const nEl = document.getElementById("loginNome");
+        const pEl = document.getElementById("loginPin");
+        if (nEl && !nEl.value) nEl.value = saved.nome;
+        if (pEl && !pEl.value) pEl.value = saved.pin;
+        if (chk) chk.checked = true;
+        if (btnEsq) btnEsq.hidden = false;
+      } else {
+        if (btnEsq) btnEsq.hidden = true;
+      }
+    }
+    const _btnEsq = document.getElementById("btnEsquecerCred");
+    if (_btnEsq) {
+      _btnEsq.onclick = () => {
+        localStorage.removeItem(SAVED_CRED_KEY);
+        sessionStorage.removeItem("hub_manual_logout");
+        document.getElementById("loginNome").value = "";
+        document.getElementById("loginPin").value = "";
+        document.getElementById("loginSalvarCred").checked = false;
+        _btnEsq.hidden = true;
+      };
+    }
+
+    function encerrarSessao(motivo, manualLogout) {
       sessionStorage.removeItem(AUTH_KEY);
       sessionStorage.removeItem(OP_KEY);
+      if (manualLogout) sessionStorage.setItem("hub_manual_logout", "1");
       operador = "";
       document.getElementById("loginPin").value = "";
       document.body.classList.add("auth-locked");
       document.getElementById("telaLogin").hidden = false;
+      atualizarTelaCredenciaisSalvas();
       if (motivo) {
         const err = document.getElementById("loginErro");
         err.hidden = false;
@@ -7292,7 +7317,7 @@ Documento agregado em conformidade com a LGPD (Lei nº 13.709/2018)`, { x: 0.7, 
       document.addEventListener(ev, resetIdleTimer, { passive: true });
     });
 
-    document.getElementById("btnSair").onclick = () => encerrarSessao("Sessão encerrada pelo operador.");
+    document.getElementById("btnSair").onclick = () => encerrarSessao("Sessão encerrada pelo operador.", true);
     document.getElementById("btnPrivacidade").onclick = () => {
       const ativo = document.body.classList.toggle("privacy-blur");
       document.getElementById("btnPrivacidade").textContent = ativo ? "👁 Mostrar Valores" : "👁 Ocultar Valores";
@@ -7306,12 +7331,29 @@ Documento agregado em conformidade com a LGPD (Lei nº 13.709/2018)`, { x: 0.7, 
     function aplicarOp() {
       document.getElementById("opLabel").textContent = operador ? `Operador: ${operador}` : "";
     }
+    atualizarTelaCredenciaisSalvas();
     if (sessionStorage.getItem(AUTH_KEY) === "1" && operador) {
       document.body.classList.remove("auth-locked");
       document.getElementById("telaLogin").hidden = true;
       aplicarOp();
       resetIdleTimer();
       iniciarSupabase();
+    } else if (sessionStorage.getItem("hub_manual_logout") !== "1") {
+      const _savedCred = lerCredenciaisSalvas();
+      if (_savedCred) {
+        sha256Hex(SUPABASE_CONFIG.pinSalt + _savedCred.pin).then(h => {
+          if (h === SUPABASE_CONFIG.pinHash) {
+            operador = _savedCred.nome;
+            sessionStorage.setItem(OP_KEY, _savedCred.nome);
+            sessionStorage.setItem(AUTH_KEY, "1");
+            document.body.classList.remove("auth-locked");
+            document.getElementById("telaLogin").hidden = true;
+            aplicarOp();
+            resetIdleTimer();
+            iniciarSupabase();
+          }
+        });
+      }
     }
     document.getElementById("formLogin").addEventListener("submit", async e => {
       e.preventDefault();
@@ -7347,6 +7389,12 @@ Documento agregado em conformidade com a LGPD (Lei nº 13.709/2018)`, { x: 0.7, 
       tentativasLogin = 0;
       errBox.hidden = true;
       operador = nome;
+      sessionStorage.removeItem("hub_manual_logout");
+      if (document.getElementById("loginSalvarCred")?.checked) {
+        localStorage.setItem(SAVED_CRED_KEY, JSON.stringify({ nome, pin }));
+      } else {
+        localStorage.removeItem(SAVED_CRED_KEY);
+      }
       sessionStorage.setItem(OP_KEY, nome);
       sessionStorage.setItem(AUTH_KEY, "1");
       document.body.classList.remove("auth-locked");
