@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v66 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v67 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -779,7 +779,11 @@
         <div>
           <div class="ana-steps-hdr-title">🧭 O que você quer fazer agora? <span class="ana-steps-hdr-sub">(Escolha 1 dos 3 passos abaixo)</span></div>
         </div>
-        <button type="button" class="btn-xs" onclick="document.getElementById('hubResumoTitulo')?.scrollIntoView({behavior:'smooth'})">📊 Ver Resumo &amp; Gráficos ↓</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="btn-xs" style="background:#eff6ff;border-color:#93c5fd;color:#1e3a8a;" onclick="document.getElementById('modalRoteiroPix').hidden=false">📖 Roteiro PIX (v7)</button>
+          <button type="button" class="btn-xs" style="background:#f0fdf4;border-color:#86efac;color:#166534;" onclick="document.getElementById('modalGuiaAna').hidden=false">📘 Guia da Ana (v2)</button>
+          <button type="button" class="btn-xs" onclick="document.getElementById('hubResumoTitulo')?.scrollIntoView({behavior:'smooth'})">📊 Ver Resumo &amp; Gráficos ↓</button>
+        </div>
       </div>
       <div class="ana-steps-grid">
         <button type="button" class="tab ana-step-card active" data-stab="s-pix">
@@ -897,7 +901,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v66 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v66</strong> (28/12/2026 · <code>hub-financeiro-retiro-2027-v66-2026-12-28</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v67 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v67</strong> (28/12/2026 · <code>hub-financeiro-retiro-2027-v67-2026-12-28</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a></div>
   </footer>
 
@@ -1251,46 +1255,87 @@
     </div>
   </div>
 
-  <!-- Modal Roteiro Conciliação PIX -->
+  <!-- Modal Roteiro Conciliação PIX (v7) -->
   <div id="modalRoteiroPix" class="modal-bg" hidden onclick="if(event.target===this)this.hidden=true">
-    <div class="modal" style="max-width:740px;max-height:90vh;overflow-y:auto;">
+    <div class="modal" style="max-width:760px;max-height:90vh;overflow-y:auto;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
-        <h2 style="margin:0;">📖 Roteiro Rápido — Conciliação PIX no Hub Financeiro</h2>
+        <h2 style="margin:0;">📖 Roteiro Rápido — Conciliação PIX no Hub Financeiro (v7)</h2>
         <button type="button" class="btn-xs" onclick="document.getElementById('modalRoteiroPix').hidden=true">✕ Fechar</button>
       </div>
       <div style="background:#eff6ff;border-left:4px solid #1d4ed8;padding:10px 12px;border-radius:6px;font-size:12.5px;line-height:1.5;color:#1e3a8a;margin-bottom:12px;">
-        <strong>CONTEXTO &amp; PROPÓSITO DESTA FERRAMENTA:</strong> Esta conciliação no Hub Financeiro é uma <strong>"opção a mais de controle mais ágil a partir do extrato emitido pelo banco PagSeguro"</strong>, criada para auxiliar a Tesouraria no difícil controle dos recebimentos do Retiro via PIX (à vista ou parcelado). Como ainda há uma cultura incipiente entre os participantes — que muitas vezes não informam adequadamente no comprovante do PIX os centavos identificadores nem a qual evento o pagamento se refere —, precisamos caminhar com essa realidade e, do lado da inteligência dos sistemas de informação, prever e tratar essas variáveis para apoiar o trabalho da Tesouraria. <strong>Importante frisar que a opção manual continua disponível para uso da Tesouraria.</strong>
+        <strong>CONTEXTO &amp; PROPÓSITO (v67):</strong> O Conciliador PIX agiliza a conferência do extrato do PagSeguro (onde entram juntos dízimos, ofertas e pagamentos do Retiro). Mesmo quando o participante esquece os centavos identificadores (<code>,99</code> / <code>,98</code> / <code>,97</code>), o sistema aplica triagem inteligente com <strong>proteção contra falsos positivos</strong> e trava contra duplicidade. A opção manual na <strong>Planilha Direta (Seção 2)</strong> continua 100% integrada em fonte única.
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-bottom:12px;font-size:12.5px;line-height:1.45;">
         <div style="background:#f8fafc;border:1px solid var(--bd);border-left:3px solid var(--ac);padding:10px;border-radius:6px;">
-          <strong>1. Acessar o Hub Financeiro</strong><br>
-          • Link: <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600;word-break:break-all;">https://financeiro-retiro.ibct.org.br/</a><br>
-          • Informe <strong>Seu nome</strong> e o <strong>PIN: 2027</strong>.<br>
-          • Clique na aba <strong>🔄 Conciliador PIX</strong>.
+          <strong>1. Acessar &amp; Salvar no Notebook</strong><br>
+          • Endereço oficial: <strong>financeiro-retiro.ibct.org.br</strong><br>
+          • Informe <strong>Seu nome</strong>, o código de acesso da equipe e deixe marcado para lembrar no dispositivo (entra direto nos próximos acessos).<br>
+          • Clique em <strong>1 · Baixa do PagSeguro (PIX)</strong>.
         </div>
         <div style="background:#f8fafc;border:1px solid var(--bd);border-left:3px solid var(--ac);padding:10px;border-radius:6px;">
           <strong>2. Importar Extrato (.CSV / .OFX)</strong><br>
           • Selecione o arquivo exportado do PagSeguro/Banco.<br>
-          • Saídas/taxas são ignoradas automaticamente.<br>
-          • Use <strong>Apenas Retiro</strong> e a <strong>Busca Global</strong> para filtrar.
+          • Saídas/taxas são ignoradas e dízimos/ofertas com outros centavos (ex.: <code>,06</code>) vão para <em>Fora do Retiro</em>.<br>
+          • Clique em <strong>🎯 Apenas Retiro</strong> para isolar só o evento.
         </div>
         <div style="background:#f8fafc;border:1px solid var(--bd);border-left:3px solid var(--ac);padding:10px;border-radius:6px;">
-          <strong>3. Conferir Semáforo &amp; Destinos</strong><br>
-          • <strong>🟢 Pronto:</strong> centavos <code>,99</code> Inscrições · <code>,98</code> Cantina · <code>,97</code> Camisetas (R$ 35,00).<br>
-          • <strong>🟡 Revisar:</strong> sem centavos ou alerta manual (±3 dias). Confira e marque ✓.<br>
-          • <strong>🔵 Já Conciliada:</strong> travada pelo <strong>E2E</strong> (anti-duplicidade).
+          <strong>3. Conferir Semáforo &amp; Enviar p/ Ana</strong><br>
+          • <strong>🟢 Pronto:</strong> <code>,99</code> Inscrições · <code>,98</code> Cantina · <code>,97</code> Camisetas (R$ 35,00).<br>
+          • <strong>🟡 Revisar:</strong> sem centavos (só entra se nome + valor baterem) ou alerta manual (±3 dias).<br>
+          • Clique em <strong>📤 Enviar p/ Ana</strong> (PDF ou WhatsApp c/ dimensão da triagem, ex.: 11 de 238).
         </div>
         <div style="background:#f8fafc;border:1px solid var(--bd);border-left:3px solid var(--ac);padding:10px;border-radius:6px;">
           <strong>4. Simular (Teste) e Gravar</strong><br>
           • Clique em <strong>🧪 Simular Baixa</strong> para conferir na caixa azul sem alterar o banco.<br>
           • Estando certo, clique em <strong>✅ Salvar Banco de Dados</strong>.<br>
-          • O lote fica registrado no <strong>Histórico Semanal</strong>.
+          • Atualiza na hora a <strong>Planilha Direta (Seção 2)</strong>, o Caixa e o Painel.
         </div>
       </div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:10px;">
-        <a href="./roteiro_conciliacao_pix_hub_tesouraria_2027-v6.pdf" target="_blank" rel="noopener" class="btn-xs" style="text-decoration:none;padding:7px 12px;font-size:12.5px;background:#eff6ff;border-color:#93c5fd;color:#1e3a8a;">📄 Abrir PDF na URL</a>
-        <a href="./roteiro_conciliacao_pix_hub_tesouraria_2027-v6.pdf" target="_blank" rel="noopener" download="roteiro_conciliacao_pix_hub_tesouraria_2027-v6.pdf" class="btn-xs" style="text-decoration:none;padding:7px 12px;font-size:12.5px;">⬇ Baixar PDF</a>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--bd);">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <a href="./roteiro_conciliacao_pix_hub_tesouraria_2027-v7.pdf" target="_blank" rel="noopener" class="btn-xs" style="text-decoration:none;padding:7px 11px;font-size:12px;background:#eff6ff;border-color:#93c5fd;color:#1e3a8a;">📄 Abrir Roteiro PIX (v7)</a>
+          <a href="./roteiro_conciliacao_pix_hub_tesouraria_2027-v7.pdf" target="_blank" rel="noopener" download="roteiro_conciliacao_pix_hub_tesouraria_2027-v7.pdf" class="btn-xs" style="text-decoration:none;padding:7px 11px;font-size:12px;">⬇ Baixar Roteiro (v7)</a>
+          <a href="./guia_rapido_planilha_tesouraria_ana_retiro_2027-v2.pdf" target="_blank" rel="noopener" class="btn-xs" style="text-decoration:none;padding:7px 11px;font-size:12px;background:#f0fdf4;border-color:#86efac;color:#166534;">📘 Abrir Guia da Ana (v2)</a>
+          <a href="./guia_rapido_planilha_tesouraria_ana_retiro_2027-v2.pdf" target="_blank" rel="noopener" download="guia_rapido_planilha_tesouraria_ana_retiro_2027-v2.pdf" class="btn-xs" style="text-decoration:none;padding:7px 11px;font-size:12px;">⬇ Baixar Guia (v2)</a>
+        </div>
         <button type="button" class="btn btn-primary" style="padding:7px 14px;font-size:12.5px;" onclick="document.getElementById('modalRoteiroPix').hidden=true">Entendido, fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Guia Rápido da Ana (Seção 2 & Rotina Completa) -->
+  <div id="modalGuiaAna" class="modal-bg" hidden onclick="if(event.target===this)this.hidden=true">
+    <div class="modal" style="max-width:740px;max-height:90vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+        <h2 style="margin:0;">📘 Guia Rápido da Ana — Planilha Direta &amp; Rotina (v2)</h2>
+        <button type="button" class="btn-xs" onclick="document.getElementById('modalGuiaAna').hidden=true">✕ Fechar</button>
+      </div>
+      <div style="background:#f0fdf4;border-left:4px solid #15803d;padding:10px 12px;border-radius:6px;font-size:12.5px;line-height:1.5;color:#14532d;margin-bottom:12px;">
+        <strong>FONTE ÚNICA DE VERDADE:</strong> Tudo o que você lança na <strong>Planilha Direta (Seção 2)</strong> grava direto no Banco de Dados oficial e atualiza automaticamente o <strong>Conciliador PIX (Passo 1)</strong>, o <strong>Caixa (Passo 3)</strong> e o <strong>Painel Administrativo</strong> — sem precisar manter planilhas paralelas.
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-bottom:12px;font-size:12.5px;line-height:1.45;">
+        <div style="background:#f8fafc;border:1px solid var(--bd);border-left:3px solid #15803d;padding:10px;border-radius:6px;">
+          <strong>📊 Colunas da Planilha Direta (Seção 2)</strong><br>
+          • <strong>Identificação:</strong> <code>✓</code> (seleção), <code>Código</code> e <code>Nome / Responsável</code>.<br>
+          • <strong>Financeiro (automático):</strong> <code>Total Devido</code>, <code>Valor Pago</code> e <code>Saldo Devedor</code>.<br>
+          • <strong>Editável:</strong> <code>Valor a Lançar (R$)</code> (ou raio ⚡), <code>Forma de Pagamento</code>, <code>Data do Lançamento</code> e <code>Pagador / OBS</code>.
+        </div>
+        <div style="background:#f8fafc;border:1px solid var(--bd);border-left:3px solid #15803d;padding:10px;border-radius:6px;">
+          <strong>💳 3 Formas Oficiais &amp; Gravação</strong><br>
+          • Apenas <strong>PIX à Vista</strong>, <strong>PIX Parcelado</strong> ou <strong>Dinheiro em Espécie</strong>.<br>
+          • <strong>💾 Lançar:</strong> grava só aquela 1 linha na hora.<br>
+          • <strong>💾 Salvar Lote Marcado:</strong> grava todas as linhas marcadas com <code>✓</code> juntas.<br>
+          • <strong>👁 Detalhes:</strong> abre histórico, comprovante e exclusão.
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--bd);">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <a href="./guia_rapido_planilha_tesouraria_ana_retiro_2027-v2.pdf" target="_blank" rel="noopener" class="btn-xs" style="text-decoration:none;padding:7px 11px;font-size:12px;background:#f0fdf4;border-color:#86efac;color:#166534;">📄 Abrir Guia Rápido (1 pág.)</a>
+          <a href="./guia_rapido_planilha_tesouraria_ana_retiro_2027-v2.pdf" target="_blank" rel="noopener" download="guia_rapido_planilha_tesouraria_ana_retiro_2027-v2.pdf" class="btn-xs" style="text-decoration:none;padding:7px 11px;font-size:12px;">⬇ Baixar Guia (v2)</a>
+          <a href="./ebook_manual_tesouraria_facil_retiro_2027-v3.pdf" target="_blank" rel="noopener" class="btn-xs" style="text-decoration:none;padding:7px 11px;font-size:12px;background:#fefce8;border-color:#fde047;color:#854d0e;">📚 E-Book Completo (v3)</a>
+          <button type="button" class="btn-xs" style="padding:7px 11px;font-size:12px;background:#eff6ff;border-color:#93c5fd;color:#1e3a8a;" onclick="document.getElementById('modalGuiaAna').hidden=true;document.getElementById('modalRoteiroPix').hidden=false;">📖 Ver Roteiro PIX (v7)</button>
+        </div>
+        <button type="button" class="btn btn-primary" style="padding:7px 14px;font-size:12.5px;" onclick="document.getElementById('modalGuiaAna').hidden=true">Fechar</button>
       </div>
     </div>
   </div>
@@ -3730,7 +3775,7 @@
         didDrawPage: (d) => {
           doc.setFontSize(8);
           doc.setTextColor(120, 120, 120);
-          doc.text(`Hub Financeiro v66 (IBCT) · Gerado em ${new Date().toLocaleString("pt-BR")} · Página ${d.pageNumber}`, 12, 203);
+          doc.text(`Hub Financeiro v67 (IBCT) · Gerado em ${new Date().toLocaleString("pt-BR")} · Página ${d.pageNumber}`, 12, 203);
         }
       });
 
@@ -3934,7 +3979,8 @@
             <span>🔄 Conciliador de Extrato PIX em Lote (PagSeguro)</span>
             <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <span style="font-size:12px;font-weight:500;color:var(--mu);">Checagem manual 100% mantida</span>
-              <button type="button" class="btn btn-sec" style="padding:5px 11px;font-size:12px;" onclick="document.getElementById('modalRoteiroPix').hidden=false">📖 Roteiro de Conciliação PIX</button>
+              <button type="button" class="btn btn-sec" style="padding:5px 11px;font-size:12px;" onclick="document.getElementById('modalRoteiroPix').hidden=false">📖 Roteiro de Conciliação PIX (v7)</button>
+              <button type="button" class="btn btn-sec" style="padding:5px 11px;font-size:12px;background:#f0fdf4;border-color:#86efac;color:#166534;" onclick="document.getElementById('modalGuiaAna').hidden=false">📘 Guia da Ana (v2)</button>
             </span>
           </h2>
           <div style="font-size:12.5px;color:var(--mu);line-height:1.45;">
@@ -4926,9 +4972,9 @@
                 <th>Código</th>
                 <th>Nome / Responsável</th>
                 <th>Tipo</th>
-                <th class="num">Total</th>
-                <th class="num">Pago</th>
-                <th class="num">Saldo</th>
+                <th class="num">Total Devido</th>
+                <th class="num">Valor Pago</th>
+                <th class="num">Saldo Devedor</th>
                 <th>Situação</th>
                 <th style="width:130px;">Ação</th>
               </tr>
@@ -4973,7 +5019,11 @@
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <button type="button" class="s-pill ${sListaModo === "planilha" ? "active" : ""}" onclick="setSListaModo('planilha')">📊 Modo Planilha</button>
               <button type="button" class="s-pill ${sListaModo === "lista" ? "active" : ""}" onclick="setSListaModo('lista')">📋 Lista Compacta</button>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <button type="button" class="btn-xs" style="background:#f0fdf4;border-color:#86efac;color:#166534;padding:5px 10px;" onclick="document.getElementById('modalGuiaAna').hidden=false">📘 Guia da Ana (v2)</button>
+              <button type="button" class="btn-xs" style="background:#eff6ff;border-color:#93c5fd;color:#1e3a8a;padding:5px 10px;" onclick="document.getElementById('modalRoteiroPix').hidden=false">📖 Roteiro PIX (v7)</button>
               <span class="slista-count-badge">Exibindo ${rowsFilt.length} de ${rowsIns.length}</span>
+            </div>
             </div>
           </div>
 
