@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v62 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v63 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -884,7 +884,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v62 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v62</strong> (28/12/2026 · <code>hub-financeiro-retiro-2027-v62-2026-12-28</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v63 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v63</strong> (28/12/2026 · <code>hub-financeiro-retiro-2027-v63-2026-12-28</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a></div>
   </footer>
 
@@ -3580,9 +3580,17 @@
         ? (datas[0] === datas[datas.length - 1] ? fmtDataBR(datas[0]) : `${fmtDataBR(datas[0])} a ${fmtDataBR(datas[datas.length - 1])}`)
         : "—";
 
+      const totalExtrato = (concState.rawRows && concState.rawRows.length) ? concState.rawRows.length : concState.items.length;
+      const totalEntradas = concState.items.length;
+      const totalSaidas = concState.ignoredDebits || 0;
+      const filtradosFora = Math.max(0, totalExtrato - rows.length);
+      const pctPoupado = totalExtrato > 0 ? ((filtradosFora / totalExtrato) * 100).toFixed(1).replace(".", ",") : "0,0";
+      const pctRetiro = totalExtrato > 0 ? ((rows.length / totalExtrato) * 100).toFixed(1).replace(".", ",") : "0,0";
+
       const lines = [
         `*CONFERÊNCIA PIX — RETIRO ESPIRITUAL 2027 (IBCT)*`,
-        `Filtro: *${filterLabel}* | Registros: *${rows.length}* | Total: *${fmt(totalVal)}*`,
+        `Filtro: *${filterLabel}* | Extraídos: *${rows.length}* de *${totalExtrato}* registros do extrato | Total: *${fmt(totalVal)}*`,
+        `🎯 *Dimensão da Triagem:* *${rows.length}* lançamento(s) do Retiro (${pctRetiro}%) isolados de *${totalExtrato}* movimentações da conta (*${pctPoupado}%* do movimento geral da igreja filtrado automaticamente${totalSaidas ? ` · ${totalEntradas} entradas e ${totalSaidas} saídas/taxas` : ""}).`,
         `Período: ${periodo}${concState.fileName ? ` | Arquivo: ${concState.fileName}` : ""}`,
         ``,
         `📊 *Resumo:* 🟢 Prontas: ${ex.length} (${fmt(R(ex.reduce((a,x)=>a+x.val,0)))}) · 🟡 Revisar: ${rv.length} (${fmt(R(rv.reduce((a,x)=>a+x.val,0)))}) · 🔵 Já conciliadas: ${dp.length} (${fmt(R(dp.reduce((a,x)=>a+x.val,0)))})`,
@@ -3596,7 +3604,7 @@
 
       lines.push(``);
       lines.push(`_Gerado no Hub Financeiro (Retiro IBCT 2027)_`);
-      return { rows, totalVal, ex, rv, dp, fr, filterLabel, periodo, waText: lines.join("\n") };
+      return { rows, totalVal, ex, rv, dp, fr, filterLabel, periodo, totalExtrato, totalEntradas, totalSaidas, pctPoupado, pctRetiro, waText: lines.join("\n") };
     }
 
     window.abrirModalConcAna = function() {
@@ -3610,8 +3618,11 @@
       const waEl = document.getElementById("btnConcAnaWa");
       if (resEl) {
         resEl.innerHTML = `
-          <div><strong>Filtro selecionado:</strong> ${esc(data.filterLabel)} · <strong>${data.rows.length}</strong> registro(s) · <strong>Total: <span style="color:var(--ok);">${fmt(data.totalVal)}</span></strong></div>
-          <div style="font-size:12px;color:var(--mu);margin-top:4px;">
+          <div><strong>Filtro selecionado:</strong> ${esc(data.filterLabel)} · <strong>${data.rows.length}</strong> de <strong>${data.totalExtrato}</strong> registro(s) · <strong>Total: <span style="color:var(--ok);">${fmt(data.totalVal)}</span></strong></div>
+          <div style="font-size:12px;color:#5b21b6;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:6px;padding:6px 9px;margin-top:6px;">
+            🎯 <strong>Dimensão do Filtro:</strong> extraídos <b>${data.rows.length}</b> registro(s) do Retiro (<b>${data.pctRetiro}%</b>) de um total de <b>${data.totalExtrato}</b> movimentações do extrato (${data.totalEntradas} entradas · ${data.totalSaidas} saídas/taxas) — <b>${data.pctPoupado}%</b> da movimentação geral filtrada automaticamente.
+          </div>
+          <div style="font-size:12px;color:var(--mu);margin-top:5px;">
             Período: ${esc(data.periodo)} · 🟢 Prontas: <b>${data.ex.length}</b> · 🟡 Revisar: <b>${data.rv.length}</b> · 🔵 Já conciliadas: <b>${data.dp.length}</b>${data.fr.length ? ` · ⚪ Fora: <b>${data.fr.length}</b>` : ""}
           </div>
         `;
@@ -3662,12 +3673,19 @@
       doc.setFontSize(14);
       doc.text("Conferência PIX — Retiro Espiritual 2027 (IBCT)", 12, 10);
       doc.setFontSize(9.5);
-      doc.text(`Filtro: ${data.filterLabel}  |  Registros: ${data.rows.length}  |  Total: ${fmt(data.totalVal)}  |  Período: ${data.periodo}`, 12, 17);
+      doc.text(`Filtro: ${data.filterLabel}  |  Extraídos: ${data.rows.length} de ${data.totalExtrato} registros  |  Total: ${fmt(data.totalVal)}  |  Período: ${data.periodo}`, 12, 17);
+
+      doc.setFillColor(245, 243, 255);
+      doc.setDrawColor(221, 214, 254);
+      doc.rect(12, 24.5, 273, 7.5, "FD");
+      doc.setTextColor(91, 33, 182);
+      doc.setFontSize(8.8);
+      doc.text(`Dimensão da Triagem Automática: ${data.rows.length} lançamento(s) do Retiro (${data.pctRetiro}%) extraídos de ${data.totalExtrato} movimentações totais da conta (${data.pctPoupado}% do movimento geral filtrado; ${data.totalEntradas} entradas e ${data.totalSaidas} saídas/taxas).`, 15, 29.5);
 
       doc.setTextColor(40, 40, 40);
       doc.setFontSize(9);
       const sumLine = `Resumo: Prontas: ${data.ex.length} (${fmt(R(data.ex.reduce((a,x)=>a+x.val,0)))})  |  Revisar: ${data.rv.length} (${fmt(R(data.rv.reduce((a,x)=>a+x.val,0)))})  |  Já Conciliadas: ${data.dp.length} (${fmt(R(data.dp.reduce((a,x)=>a+x.val,0)))})`;
-      doc.text(sumLine, 12, 29);
+      doc.text(sumLine, 12, 37);
 
       const body = data.rows.map(r => [
         String(r.num),
@@ -3680,7 +3698,7 @@
       ]);
 
       doc.autoTable({
-        startY: 33,
+        startY: 40.5,
         head: [["#", "Data", "Situação", "Pagador / Descrição", "Valor", "Categoria", "Destino Identificado"]],
         body,
         theme: "grid",
@@ -3700,7 +3718,7 @@
         didDrawPage: (d) => {
           doc.setFontSize(8);
           doc.setTextColor(120, 120, 120);
-          doc.text(`Hub Financeiro v62 (IBCT) · Gerado em ${new Date().toLocaleString("pt-BR")} · Página ${d.pageNumber}`, 12, 203);
+          doc.text(`Hub Financeiro v63 (IBCT) · Gerado em ${new Date().toLocaleString("pt-BR")} · Página ${d.pageNumber}`, 12, 203);
         }
       });
 
