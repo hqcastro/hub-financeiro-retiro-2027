@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v61 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v62 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -884,7 +884,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v61 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v61</strong> (28/12/2026 · <code>hub-financeiro-retiro-2027-v61-2026-12-28</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v62 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v62</strong> (28/12/2026 · <code>hub-financeiro-retiro-2027-v62-2026-12-28</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a></div>
   </footer>
 
@@ -2830,10 +2830,20 @@
           ));
           const ehValorTipico = valoresTipicosIns.some(v => Math.abs(val - v) <= 0.05);
 
-          if (famNome.length >= 1) {
+          const famValorCompativel = famNome.some(i =>
+            (i.proxVal > 0.01 && Math.abs(val - i.proxVal) <= 0.05) ||
+            Math.abs(val - i.saldo) <= 0.05 ||
+            (cents === 0 && ((i.proxVal > 0.01 && Math.abs(val - Math.round(i.proxVal)) <= 1) || Math.abs(val - Math.round(i.saldo)) <= 1))
+          );
+          const canValorCompativel = canNome.length === 1 && canNome[0].deve > 0.01 && (
+            Math.abs(val - canNome[0].deve) <= 0.05 ||
+            (cents === 0 && Math.abs(val - Math.round(canNome[0].deve)) <= 1)
+          );
+
+          if (famNome.length >= 1 && (famValorCompativel || ehValorTipico)) {
             modulo = "ins";
             semCentavosMatch = true;
-          } else if (canNome.length === 1) {
+          } else if (canValorCompativel) {
             modulo = "can";
             semCentavosMatch = true;
           } else if (camMatch || Math.abs(val - opts.precoCam) <= 0.01 || Math.abs(val - halfCam) <= 0.01) {
@@ -3690,7 +3700,7 @@
         didDrawPage: (d) => {
           doc.setFontSize(8);
           doc.setTextColor(120, 120, 120);
-          doc.text(`Hub Financeiro v61 (IBCT) · Gerado em ${new Date().toLocaleString("pt-BR")} · Página ${d.pageNumber}`, 12, 203);
+          doc.text(`Hub Financeiro v62 (IBCT) · Gerado em ${new Date().toLocaleString("pt-BR")} · Página ${d.pageNumber}`, 12, 203);
         }
       });
 
