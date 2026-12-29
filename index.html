@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v68 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v69 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -901,7 +901,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v68 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v68</strong> (28/12/2026 · <code>hub-financeiro-retiro-2027-v68-2026-12-28</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v69 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v69</strong> (28/12/2026 · <code>hub-financeiro-retiro-2027-v69-2026-12-28</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a></div>
   </footer>
 
@@ -1263,7 +1263,7 @@
         <button type="button" class="btn-xs" onclick="document.getElementById('modalRoteiroPix').hidden=true">✕ Fechar</button>
       </div>
       <div style="background:#eff6ff;border-left:4px solid #1d4ed8;padding:10px 12px;border-radius:6px;font-size:12.5px;line-height:1.5;color:#1e3a8a;margin-bottom:12px;">
-        <strong>CONTEXTO &amp; PROPÓSITO (v68):</strong> O Conciliador PIX agiliza a conferência do extrato do PagSeguro (onde entram juntos dízimos, ofertas e pagamentos do Retiro). Mesmo quando o participante esquece os centavos identificadores (<code>,99</code> / <code>,98</code> / <code>,97</code>), o sistema aplica triagem inteligente com <strong>proteção contra falsos positivos</strong> e trava contra duplicidade. A opção manual na <strong>Planilha Direta (Seção 2)</strong> continua 100% integrada em fonte única.
+        <strong>CONTEXTO &amp; PROPÓSITO (v69):</strong> O Conciliador PIX agiliza a conferência do extrato do PagSeguro (onde entram juntos dízimos, ofertas e pagamentos do Retiro). Mesmo quando o participante esquece os centavos identificadores (<code>,99</code> / <code>,98</code> / <code>,97</code>), o sistema aplica triagem inteligente com <strong>proteção contra falsos positivos</strong> e trava contra duplicidade. A opção manual na <strong>Planilha Direta (Seção 2)</strong> continua 100% integrada em fonte única.
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-bottom:12px;font-size:12.5px;line-height:1.45;">
         <div style="background:#f8fafc;border:1px solid var(--bd);border-left:3px solid var(--ac);padding:10px;border-radius:6px;">
@@ -3775,7 +3775,7 @@
         didDrawPage: (d) => {
           doc.setFontSize(8);
           doc.setTextColor(120, 120, 120);
-          doc.text(`Hub Financeiro v68 (IBCT) · Gerado em ${new Date().toLocaleString("pt-BR")} · Página ${d.pageNumber}`, 12, 203);
+          doc.text(`Hub Financeiro v69 (IBCT) · Gerado em ${new Date().toLocaleString("pt-BR")} · Página ${d.pageNumber}`, 12, 203);
         }
       });
 
@@ -4819,7 +4819,7 @@
       const stLista = document.getElementById("stabStatLista");
       if (stLista) {
         const nPendIns = rowsIns.filter(r => r.saldo > 0.01).length;
-        stLista.textContent = `${nPendIns} c/ saldo · ${cam.pendQtd} cam. pend.`;
+        stLista.textContent = `${nPendIns} c/ saldo devedor · ${cam.pendQtd} cam. pend.`;
       }
       const stCaixa = document.getElementById("stabStatCaixa");
       if (stCaixa) {
@@ -5029,8 +5029,8 @@
 
           <div class="hub-mini-grid">
             <div class="hub-mini-box ok click ${sListaFiltro === "quit" ? "on" : ""}" onclick="setSListaFiltro('quit')" title="Clique para filtrar Quitadas"><b>${nQuit}</b><span>✅ Quitadas</span></div>
-            <div class="hub-mini-box ok click ${sListaFiltro === "pend" ? "on" : ""}" onclick="setSListaFiltro('pend')" title="Clique para filtrar Com Saldo"><b>${nParc}</b><span>🟢 Em dia (Parcial)</span></div>
-            <div class="hub-mini-box wn click ${sListaFiltro === "pend" ? "on" : ""}" onclick="setSListaFiltro('pend')" title="Clique para filtrar Com Saldo"><b>${nPend}</b><span>🟡 A iniciar / Pendente</span></div>
+            <div class="hub-mini-box ok click ${sListaFiltro === "pend" ? "on" : ""}" onclick="setSListaFiltro('pend')" title="Clique para filtrar Com Saldo Devedor"><b>${nParc}</b><span>🟢 Em dia (Parcial)</span></div>
+            <div class="hub-mini-box wn click ${sListaFiltro === "pend" ? "on" : ""}" onclick="setSListaFiltro('pend')" title="Clique para filtrar Com Saldo Devedor"><b>${nPend}</b><span>🟡 A iniciar / Pendente</span></div>
             <div class="hub-mini-box er click ${sListaFiltro === "atr" ? "on" : ""}" onclick="setSListaFiltro('atr')" title="Clique para filtrar Em atraso"><b>${nAtr}</b><span>🔴 Em atraso</span></div>
           </div>
 
@@ -5043,7 +5043,7 @@
               <div class="slista-pill-grp">
                 <span class="slista-grp-lbl">Situação:</span>
                 ${pill("todas", "Todas (" + rowsIns.length + ")")}
-                ${pill("pend", "Com Saldo (" + nComSaldo + ")")}
+                ${pill("pend", "Com Saldo Devedor (" + nComSaldo + ")")}
                 ${pill("atr", "Em Atraso (" + nAtr + ")", nAtr > 0 ? "er-pill" : "")}
                 ${pill("quit", "Quitadas (" + nQuit + ")")}
               </div>
