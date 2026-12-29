@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v69 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v72 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -492,6 +492,12 @@
     .ana-step-card[data-stab="s-caixa"].active .ana-step-open { background: #15803d; color: #fff; }
     .ana-step-card[data-stab="s-caixa"] .ana-step-stat { color: #166534; background: #dcfce7; }
 
+    .ana-step-card[data-stab="s-cantina"] { border-top: 4px solid #d97706; }
+    .ana-step-card[data-stab="s-cantina"].active { border-color: #d97706; background: #fffbeb; box-shadow: 0 4px 12px rgba(217,119,6,0.14); }
+    .ana-step-card[data-stab="s-cantina"].active .ana-step-num,
+    .ana-step-card[data-stab="s-cantina"].active .ana-step-open { background: #d97706; color: #fff; }
+    .ana-step-card[data-stab="s-cantina"] .ana-step-stat { color: #92400e; background: #fef3c7; }
+
     .ana-steps-hdr {
       display: flex;
       justify-content: space-between;
@@ -515,10 +521,13 @@
     }
     .ana-steps-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 10px;
     }
-    @media (max-width: 860px) {
+    @media (max-width: 1100px) {
+      .ana-steps-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
       .ana-steps-grid { grid-template-columns: 1fr; }
     }
     .ana-step-card {
@@ -769,7 +778,7 @@
 
     <div id="hubResumoTitulo" class="no-print">
       <span>📊 Termômetro Financeiro do Retiro (Resumo Geral &amp; Gráficos)</span>
-      <button type="button" class="btn-xs" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ Voltar para os 3 Passos</button>
+      <button type="button" class="btn-xs" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ Voltar para os 4 Passos</button>
     </div>
     <div class="kpi-grid" id="kpiGrid"></div>
     <div id="hubQuickStrip" class="hub-quick-strip no-print"></div>
@@ -777,11 +786,11 @@
     <div class="ana-steps-wrap no-print" id="tabsBarSimples" hidden>
       <div class="ana-steps-hdr">
         <div>
-          <div class="ana-steps-hdr-title">🧭 O que você quer fazer agora? <span class="ana-steps-hdr-sub">(Escolha 1 dos 3 passos abaixo)</span></div>
+          <div class="ana-steps-hdr-title">🧭 O que você quer fazer agora? <span class="ana-steps-hdr-sub">(Escolha 1 dos 4 passos abaixo)</span></div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-          <button type="button" class="btn-xs" style="background:#eff6ff;border-color:#93c5fd;color:#1e3a8a;" onclick="document.getElementById('modalRoteiroPix').hidden=false">📖 Roteiro PIX (v7)</button>
-          <button type="button" class="btn-xs" style="background:#f0fdf4;border-color:#86efac;color:#166534;" onclick="document.getElementById('modalGuiaAna').hidden=false">📘 Guia da Ana (v2)</button>
+          <button type="button" class="btn-xs" style="background:#eff6ff;border-color:#93c5fd;color:#1e3a8a;" onclick="document.getElementById('modalRoteiroPix').hidden=false">📖 Roteiro PIX (v8)</button>
+          <button type="button" class="btn-xs" style="background:#f0fdf4;border-color:#86efac;color:#166534;" onclick="document.getElementById('modalGuiaAna').hidden=false">📘 Guia da Ana (v3)</button>
           <button type="button" class="btn-xs" onclick="document.getElementById('hubResumoTitulo')?.scrollIntoView({behavior:'smooth'})">📊 Ver Resumo &amp; Gráficos ↓</button>
         </div>
       </div>
@@ -811,10 +820,40 @@
             <div class="ana-step-top">
               <span class="ana-step-num-wrap"><span class="ana-step-num">3</span> 💰 Caixa &amp; Planilha Excel</span>
               <span class="ana-step-open">Aberto</span>
+              <button type="button" class="tab ana-step-card" data-stab="s-cantina">
+          <div>
+            <div class="ana-step-top">
+              <span class="ana-step-num-wrap"><span class="ana-step-num">4</span> 🍔 Planilha da Cantina</span>
+              <span class="ana-step-open">Aberto</span>
             </div>
-            <div class="ana-step-desc">Conferir saldo em caixa, PIX × Dinheiro × VExpenses, anexar NFs e baixar o Excel.</div>
+            <div class="ana-step-desc">Conferir contas da Cantina PWA, saldos a receber e lançar pagamentos ou recargas manuais.</div>
           </div>
+          <span class="ana-step-stat" id="stabStatCantina">Carregando contas...</span>
+        </button>
+      </div>
+            <div class="ana-step-desc">Conferir saldo em caixa, PIX × Dinheiro × VExpenses, anexar NFs e baixar o Excel.</div>
+            <button type="button" class="tab ana-step-card" data-stab="s-cantina">
+          <div>
+            <div class="ana-step-top">
+              <span class="ana-step-num-wrap"><span class="ana-step-num">4</span> 🍔 Planilha da Cantina</span>
+              <span class="ana-step-open">Aberto</span>
+            </div>
+            <div class="ana-step-desc">Conferir contas da Cantina PWA, saldos a receber e lançar pagamentos ou recargas manuais.</div>
+          </div>
+          <span class="ana-step-stat" id="stabStatCantina">Carregando contas...</span>
+        </button>
+      </div>
           <span class="ana-step-stat" id="stabStatCaixa">Saldo em caixa: R$ 0,00</span>
+        </button>
+        <button type="button" class="tab ana-step-card" data-stab="s-cantina">
+          <div>
+            <div class="ana-step-top">
+              <span class="ana-step-num-wrap"><span class="ana-step-num">4</span> 🍔 Planilha da Cantina</span>
+              <span class="ana-step-open">Aberto</span>
+            </div>
+            <div class="ana-step-desc">Conferir contas da Cantina PWA, saldos a receber e lançar pagamentos ou recargas manuais.</div>
+          </div>
+          <span class="ana-step-stat" id="stabStatCantina">Carregando contas...</span>
         </button>
       </div>
     </div>
@@ -898,10 +937,11 @@
     <div id="tab-conciliador" class="tab-content" hidden></div>
     <div id="tab-s-lista" class="tab-content" hidden></div>
     <div id="tab-s-caixa" class="tab-content" hidden></div>
+    <div id="tab-s-cantina" class="tab-content" hidden></div>
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v69 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v69</strong> (28/12/2026 · <code>hub-financeiro-retiro-2027-v69-2026-12-28</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v72 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v72</strong> (28/12/2026 · <code>hub-financeiro-retiro-2027-v72-2026-12-28</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a></div>
   </footer>
 
@@ -1255,11 +1295,11 @@
     </div>
   </div>
 
-  <!-- Modal Roteiro Conciliação PIX (v7) -->
+  <!-- Modal Roteiro Conciliação PIX (v8) -->
   <div id="modalRoteiroPix" class="modal-bg" hidden onclick="if(event.target===this)this.hidden=true">
     <div class="modal" style="max-width:760px;max-height:90vh;overflow-y:auto;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
-        <h2 style="margin:0;">📖 Roteiro Rápido — Conciliação PIX no Hub Financeiro (v7)</h2>
+        <h2 style="margin:0;">📖 Roteiro Rápido — Conciliação PIX no Hub Financeiro (v8)</h2>
         <button type="button" class="btn-xs" onclick="document.getElementById('modalRoteiroPix').hidden=true">✕ Fechar</button>
       </div>
       <div style="background:#eff6ff;border-left:4px solid #1d4ed8;padding:10px 12px;border-radius:6px;font-size:12.5px;line-height:1.5;color:#1e3a8a;margin-bottom:12px;">
@@ -1293,10 +1333,10 @@
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--bd);">
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <a href="./roteiro_conciliacao_pix_hub_tesouraria_2027-v7.pdf" target="_blank" rel="noopener" class="btn-xs" style="text-decoration:none;padding:7px 11px;font-size:12px;background:#eff6ff;border-color:#93c5fd;color:#1e3a8a;">📄 Abrir Roteiro PIX (v7)</a>
-          <a href="./roteiro_conciliacao_pix_hub_tesouraria_2027-v7.pdf" target="_blank" rel="noopener" download="roteiro_conciliacao_pix_hub_tesouraria_2027-v7.pdf" class="btn-xs" style="text-decoration:none;padding:7px 11px;font-size:12px;">⬇ Baixar Roteiro (v7)</a>
-          <a href="./guia_rapido_planilha_tesouraria_ana_retiro_2027-v2.pdf" target="_blank" rel="noopener" class="btn-xs" style="text-decoration:none;padding:7px 11px;font-size:12px;background:#f0fdf4;border-color:#86efac;color:#166534;">📘 Abrir Guia da Ana (v2)</a>
-          <a href="./guia_rapido_planilha_tesouraria_ana_retiro_2027-v2.pdf" target="_blank" rel="noopener" download="guia_rapido_planilha_tesouraria_ana_retiro_2027-v2.pdf" class="btn-xs" style="text-decoration:none;padding:7px 11px;font-size:12px;">⬇ Baixar Guia (v2)</a>
+          <a href="./roteiro_conciliacao_pix_hub_tesouraria_2027-v8.pdf" target="_blank" rel="noopener" class="btn-xs" style="text-decoration:none;padding:7px 11px;font-size:12px;background:#eff6ff;border-color:#93c5fd;color:#1e3a8a;">📄 Abrir Roteiro PIX (v8)</a>
+          <a href="./roteiro_conciliacao_pix_hub_tesouraria_2027-v8.pdf" target="_blank" rel="noopener" download="roteiro_conciliacao_pix_hub_tesouraria_2027-v8.pdf" class="btn-xs" style="text-decoration:none;padding:7px 11px;font-size:12px;">⬇ Baixar Roteiro (v8)</a>
+          <a href="./guia_rapido_planilha_tesouraria_ana_retiro_2027-v3.pdf" target="_blank" rel="noopener" class="btn-xs" style="text-decoration:none;padding:7px 11px;font-size:12px;background:#f0fdf4;border-color:#86efac;color:#166534;">📘 Abrir Guia da Ana (v3)</a>
+          <a href="./guia_rapido_planilha_tesouraria_ana_retiro_2027-v3.pdf" target="_blank" rel="noopener" download="guia_rapido_planilha_tesouraria_ana_retiro_2027-v3.pdf" class="btn-xs" style="text-decoration:none;padding:7px 11px;font-size:12px;">⬇ Baixar Guia (v3)</a>
         </div>
         <button type="button" class="btn btn-primary" style="padding:7px 14px;font-size:12.5px;" onclick="document.getElementById('modalRoteiroPix').hidden=true">Entendido, fechar</button>
       </div>
@@ -1307,7 +1347,7 @@
   <div id="modalGuiaAna" class="modal-bg" hidden onclick="if(event.target===this)this.hidden=true">
     <div class="modal" style="max-width:740px;max-height:90vh;overflow-y:auto;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
-        <h2 style="margin:0;">📘 Guia Rápido da Ana — Planilha Direta &amp; Rotina (v2)</h2>
+        <h2 style="margin:0;">📘 Guia Rápido da Ana — Planilha Direta &amp; Rotina (v3)</h2>
         <button type="button" class="btn-xs" onclick="document.getElementById('modalGuiaAna').hidden=true">✕ Fechar</button>
       </div>
       <div style="background:#f0fdf4;border-left:4px solid #15803d;padding:10px 12px;border-radius:6px;font-size:12.5px;line-height:1.5;color:#14532d;margin-bottom:12px;">
@@ -1330,13 +1370,50 @@
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--bd);">
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <a href="./guia_rapido_planilha_tesouraria_ana_retiro_2027-v2.pdf" target="_blank" rel="noopener" class="btn-xs" style="text-decoration:none;padding:7px 11px;font-size:12px;background:#f0fdf4;border-color:#86efac;color:#166534;">📄 Abrir Guia Rápido (1 pág.)</a>
-          <a href="./guia_rapido_planilha_tesouraria_ana_retiro_2027-v2.pdf" target="_blank" rel="noopener" download="guia_rapido_planilha_tesouraria_ana_retiro_2027-v2.pdf" class="btn-xs" style="text-decoration:none;padding:7px 11px;font-size:12px;">⬇ Baixar Guia (v2)</a>
-          <a href="./ebook_manual_tesouraria_facil_retiro_2027-v4.pdf" target="_blank" rel="noopener" class="btn-xs" style="text-decoration:none;padding:7px 11px;font-size:12px;background:#fefce8;border-color:#fde047;color:#854d0e;">📚 E-Book Completo (v4)</a>
-          <button type="button" class="btn-xs" style="padding:7px 11px;font-size:12px;background:#eff6ff;border-color:#93c5fd;color:#1e3a8a;" onclick="document.getElementById('modalGuiaAna').hidden=true;document.getElementById('modalRoteiroPix').hidden=false;">📖 Ver Roteiro PIX (v7)</button>
+          <a href="./guia_rapido_planilha_tesouraria_ana_retiro_2027-v3.pdf" target="_blank" rel="noopener" class="btn-xs" style="text-decoration:none;padding:7px 11px;font-size:12px;background:#f0fdf4;border-color:#86efac;color:#166534;">📄 Abrir Guia Rápido (1 pág.)</a>
+          <a href="./guia_rapido_planilha_tesouraria_ana_retiro_2027-v3.pdf" target="_blank" rel="noopener" download="guia_rapido_planilha_tesouraria_ana_retiro_2027-v3.pdf" class="btn-xs" style="text-decoration:none;padding:7px 11px;font-size:12px;">⬇ Baixar Guia (v3)</a>
+          <a href="./ebook_manual_tesouraria_facil_retiro_2027-v5.pdf" target="_blank" rel="noopener" class="btn-xs" style="text-decoration:none;padding:7px 11px;font-size:12px;background:#fefce8;border-color:#fde047;color:#854d0e;">📚 E-Book Completo (v5)</a>
+          <button type="button" class="btn-xs" style="padding:7px 11px;font-size:12px;background:#eff6ff;border-color:#93c5fd;color:#1e3a8a;" onclick="document.getElementById('modalGuiaAna').hidden=true;document.getElementById('modalRoteiroPix').hidden=false;">📖 Ver Roteiro PIX (v8)</button>
         </div>
         <button type="button" class="btn btn-primary" style="padding:7px 14px;font-size:12.5px;" onclick="document.getElementById('modalGuiaAna').hidden=true">Fechar</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal Baixa Manual: Cantina (Passo 4) -->
+  <div id="modalBaixaCan" class="modal-bg" hidden onclick="if(event.target===this)this.hidden=true">
+    <div class="modal" style="max-width:560px;max-height:90vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+        <h2 style="margin:0;" id="bcanTitulo">🍔 Receber / Recarga — Cantina</h2>
+        <button type="button" class="btn-xs" onclick="document.getElementById('modalBaixaCan').hidden=true">✕ Fechar</button>
+      </div>
+      <div id="bcanResumo" style="background:var(--sf2);border:1px solid var(--bd);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:13px;"></div>
+      <form id="formBaixaCan">
+        <input type="hidden" id="bcanId">
+        <div class="row2">
+          <div class="field">
+            <label>Forma de Pagamento</label>
+            <select id="bcanForma">
+              <option value="PIX à Vista">PIX à Vista</option>
+              <option value="PIX Parcelado">PIX Parcelado</option>
+              <option value="Dinheiro em Espécie">Dinheiro em Espécie</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Valor Recebido (R$)</label>
+            <input type="number" step="0.01" min="0.01" id="bcanVal" required>
+          </div>
+        </div>
+        <div class="field">
+          <label>Pagador / Observação (opcional)</label>
+          <input type="text" id="bcanObs" placeholder="Ex.: Pagamento de consumo / recarga pré-paga">
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+          <button type="button" class="btn btn-sec" onclick="document.getElementById('modalBaixaCan').hidden=true">Cancelar</button>
+          <button type="submit" class="btn btn-primary">✅ Registrar na Cantina</button>
+        </div>
+      </form>
+      <div id="bcanHist" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--bd);"></div>
     </div>
   </div>
 
@@ -2151,7 +2228,7 @@
       const nfEnv = m.nfsLista.filter(n => n.enviadaTesouraria).length;
       const nfOk = m.nfsLista.filter(n => n.nfOk && !n.enviadaTesouraria).length;
       const nfPend = m.nfsLista.filter(n => !n.nfOk).length;
-      const tesWa = (dbData.configMap["tesouraria"] || {}).wa || "";
+      const tesWa = String((dbData.configMap["tesouraria"] || {}).wa || "").trim() || TES_DEF_WA;
 
       const ctDash = document.getElementById("ctabStatDash");
       if (ctDash) ctDash.textContent = `Cobertura: ${cobAtual}% · ${m.saldoProjetado >= 0 ? "Superávit" : "Déficit"}`;
@@ -3686,7 +3763,11 @@
       }
       if (preEl) preEl.textContent = data.waText;
       if (waEl) {
-        waEl.href = "https://wa.me/?text=" + encodeURIComponent(data.waText);
+        const tesWa = String((dbData.configMap["tesouraria"] || {}).wa || "").trim() || TES_DEF_WA;
+        const waDig = tesWa.replace(/\D/g, "");
+        const waNum = waDig ? (waDig.length <= 11 ? "55" + waDig : waDig) : "";
+        waEl.href = `https://wa.me/${waNum}?text=` + encodeURIComponent(data.waText);
+        waEl.textContent = `📲 Enviar p/ Tesouraria (${tesWa})`;
       }
       const modal = document.getElementById("modalConcAna");
       if (modal) modal.hidden = false;
@@ -3775,7 +3856,7 @@
         didDrawPage: (d) => {
           doc.setFontSize(8);
           doc.setTextColor(120, 120, 120);
-          doc.text(`Hub Financeiro v69 (IBCT) · Gerado em ${new Date().toLocaleString("pt-BR")} · Página ${d.pageNumber}`, 12, 203);
+          doc.text(`Hub Financeiro v72 (IBCT) · Gerado em ${new Date().toLocaleString("pt-BR")} · Página ${d.pageNumber}`, 12, 203);
         }
       });
 
@@ -3979,8 +4060,8 @@
             <span>🔄 Conciliador de Extrato PIX em Lote (PagSeguro)</span>
             <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <span style="font-size:12px;font-weight:500;color:var(--mu);">Checagem manual 100% mantida</span>
-              <button type="button" class="btn btn-sec" style="padding:5px 11px;font-size:12px;" onclick="document.getElementById('modalRoteiroPix').hidden=false">📖 Roteiro de Conciliação PIX (v7)</button>
-              <button type="button" class="btn btn-sec" style="padding:5px 11px;font-size:12px;background:#f0fdf4;border-color:#86efac;color:#166534;" onclick="document.getElementById('modalGuiaAna').hidden=false">📘 Guia da Ana (v2)</button>
+              <button type="button" class="btn btn-sec" style="padding:5px 11px;font-size:12px;" onclick="document.getElementById('modalRoteiroPix').hidden=false">📖 Roteiro de Conciliação PIX (v8)</button>
+              <button type="button" class="btn btn-sec" style="padding:5px 11px;font-size:12px;background:#f0fdf4;border-color:#86efac;color:#166534;" onclick="document.getElementById('modalGuiaAna').hidden=false">📘 Guia da Ana (v3)</button>
             </span>
           </h2>
           <div style="font-size:12.5px;color:var(--mu);line-height:1.45;">
@@ -4294,6 +4375,7 @@
         document.getElementById("tab-conciliador").hidden = (activeSimpleTab !== "s-pix");
         document.getElementById("tab-s-lista").hidden = (activeSimpleTab !== "s-lista");
         document.getElementById("tab-s-caixa").hidden = (activeSimpleTab !== "s-caixa");
+        document.getElementById("tab-s-cantina").hidden = (activeSimpleTab !== "s-cantina");
         if (activeSimpleTab === "s-pix") renderConciliador();
       } else {
         document.querySelectorAll("#tabsBar .tab").forEach(t => {
@@ -4301,6 +4383,7 @@
         });
         document.getElementById("tab-s-lista").hidden = true;
         document.getElementById("tab-s-caixa").hidden = true;
+        document.getElementById("tab-s-cantina").hidden = true;
         ["dash", "dre", "projecao", "extras", "nfs", "conciliador"].forEach(tb => {
           const el = document.getElementById("tab-" + tb);
           if (el) el.hidden = (activeTab !== tb);
@@ -4825,6 +4908,11 @@
       if (stCaixa) {
         stCaixa.textContent = `Saldo em caixa: ${fmt(saldoCaixa)}`;
       }
+      const canResumo = calcCantinaResumoHub();
+      const stCantina = document.getElementById("stabStatCantina");
+      if (stCantina) {
+        stCantina.textContent = `${canResumo.contas.length} conta(s) · ${fmt(canResumo.totalAReceber)} a receber`;
+      }
 
       const pill = (k, lbl, extraCls = "") => `<button type="button" class="s-pill ${extraCls} ${sListaFiltro === k ? "active" : ""}" onclick="setSListaFiltro('${k}')">${lbl}</button>`;
       const badgeSit = st => {
@@ -5020,8 +5108,8 @@
               <button type="button" class="s-pill ${sListaModo === "planilha" ? "active" : ""}" onclick="setSListaModo('planilha')">📊 Modo Planilha</button>
               <button type="button" class="s-pill ${sListaModo === "lista" ? "active" : ""}" onclick="setSListaModo('lista')">📋 Lista Compacta</button>
               <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-              <button type="button" class="btn-xs" style="background:#f0fdf4;border-color:#86efac;color:#166534;padding:5px 10px;" onclick="document.getElementById('modalGuiaAna').hidden=false">📘 Guia da Ana (v2)</button>
-              <button type="button" class="btn-xs" style="background:#eff6ff;border-color:#93c5fd;color:#1e3a8a;padding:5px 10px;" onclick="document.getElementById('modalRoteiroPix').hidden=false">📖 Roteiro PIX (v7)</button>
+              <button type="button" class="btn-xs" style="background:#f0fdf4;border-color:#86efac;color:#166534;padding:5px 10px;" onclick="document.getElementById('modalGuiaAna').hidden=false">📘 Guia da Ana (v3)</button>
+              <button type="button" class="btn-xs" style="background:#eff6ff;border-color:#93c5fd;color:#1e3a8a;padding:5px 10px;" onclick="document.getElementById('modalRoteiroPix').hidden=false">📖 Roteiro PIX (v8)</button>
               <span class="slista-count-badge">Exibindo ${rowsFilt.length} de ${rowsIns.length}</span>
             </div>
             </div>
@@ -5258,7 +5346,245 @@
       `;
 
       aplicarModoHub();
+      renderTabCantinaSimples(canResumo);
+
     }
+
+    let sCanFilter = "todas";
+    let sCanQuery = "";
+
+    function calcCantinaResumoHub() {
+      const contas = [];
+      let totalCons = 0, totalPago = 0, totalAReceber = 0, totalCredito = 0;
+      Object.entries(dbData.configMap).forEach(([k, v]) => {
+        if (k.startsWith("cnt-acc-") && v && v.id) {
+          let cons = 0, pago = 0;
+          const movs = [];
+          Object.entries(dbData.configMap).forEach(([mk, mv]) => {
+            if (mk.startsWith("cnt-mov-") && mv && mv.contaId === v.id) {
+              const val = Number(mv.valor || 0);
+              if (mv.tipo === "consumo") {
+                cons = R(cons + val);
+                movs.push({ ...mv, id: mk });
+              } else if (mv.tipo === "pagamento") {
+                const vTot = R(val + Number(mv.centId || 0));
+                pago = R(pago + vTot);
+                movs.push({ ...mv, id: mk, vTot });
+              }
+            }
+          });
+          movs.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+          const saldo = R(pago - cons);
+          const deve = Math.max(0, R(cons - pago));
+          const cred = Math.max(0, saldo);
+          totalCons = R(totalCons + cons);
+          totalPago = R(totalPago + pago);
+          totalAReceber = R(totalAReceber + deve);
+          totalCredito = R(totalCredito + cred);
+          contas.push({
+            id: v.id,
+            nome: v.nome || v.id,
+            modo: v.modo || "fiado",
+            consumido: cons,
+            pago,
+            saldo,
+            deve,
+            cred,
+            movs
+          });
+        }
+      });
+      contas.sort((a, b) => (b.deve - a.deve) || a.nome.localeCompare(b.nome));
+      return { contas, totalCons, totalPago, totalAReceber, totalCredito };
+    }
+
+    window.setSCanFilter = function(f) { sCanFilter = f; renderTabCantinaSimples(calcCantinaResumoHub()); };
+    window.setSCanQuery = function(q) {
+      sCanQuery = q;
+      renderTabCantinaSimples(calcCantinaResumoHub());
+      const inp = document.getElementById("sCanSearchInp");
+      if (inp) { inp.focus(); inp.setSelectionRange(q.length, q.length); }
+    };
+
+    function renderTabCantinaSimples(can) {
+      const pane = document.getElementById("tab-s-cantina");
+      if (!pane) return;
+      if (!can) can = calcCantinaResumoHub();
+      const q = sCanQuery.trim().toLowerCase();
+      const filtrados = can.contas.filter(c => {
+        if (sCanFilter === "deve" && c.deve <= 0.01) return false;
+        if (sCanFilter === "emdia" && c.deve > 0.01) return false;
+        if (q && !c.nome.toLowerCase().includes(q) && !c.id.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const nDeve = can.contas.filter(c => c.deve > 0.01).length;
+      const nEmDia = can.contas.filter(c => c.deve <= 0.01).length;
+      const pill = (k, lbl, extra = "") => `<button type="button" class="s-pill ${extra} ${sCanFilter === k ? "active" : ""}" onclick="setSCanFilter('${k}')">${lbl}</button>`;
+
+      pane.innerHTML = `
+        <div class="panel sec-wn">
+          <div class="slista-hdr">
+            <div>
+              <div class="slista-hdr-title" style="color:#b45309;">🍔 Planilha de Recebimentos — Cantina</div>
+              <div class="slista-hdr-sub">Contas da Cantina PWA com consumo, valores recebidos e saldo a receber. Tudo que for lançado aqui atualiza o Caixa, a DRE e a Cantina PWA.</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <button type="button" class="btn-xs" style="background:#f0fdf4;border-color:#86efac;color:#166534;padding:5px 10px;" onclick="document.getElementById('modalGuiaAna').hidden=false">📘 Guia da Ana (v3)</button>
+              <button type="button" class="btn-xs" style="background:#eff6ff;border-color:#93c5fd;color:#1e3a8a;padding:5px 10px;" onclick="document.getElementById('modalRoteiroPix').hidden=false">📖 Roteiro PIX (v8)</button>
+              <span class="slista-count-badge">Exibindo ${filtrados.length} de ${can.contas.length} conta(s)</span>
+            </div>
+          </div>
+
+          <div class="hub-mini-grid">
+            <div class="hub-mini-box ok click ${sCanFilter === "todas" ? "on" : ""}" onclick="setSCanFilter('todas')" title="Ver todas as contas"><b>${fmt(can.totalPago)}</b><span>✅ Total Recebido</span></div>
+            <div class="hub-mini-box bl"><b>${fmt(can.totalCons)}</b><span>🛒 Total Consumido</span></div>
+            <div class="hub-mini-box er click ${sCanFilter === "deve" ? "on" : ""}" onclick="setSCanFilter('deve')" title="Filtrar contas com débito"><b>${fmt(can.totalAReceber)}</b><span>🔴 A Receber (${nDeve})</span></div>
+            <div class="hub-mini-box ok click ${sCanFilter === "emdia" ? "on" : ""}" onclick="setSCanFilter('emdia')" title="Filtrar em dia / crédito"><b>${fmt(can.totalCredito)}</b><span>💚 Crédito Pré-pago (${nEmDia})</span></div>
+          </div>
+
+          <div class="slista-filter-box">
+            <div class="slista-search-row">
+              <input type="search" id="sCanSearchInp" value="${esc(sCanQuery)}" placeholder="🔍 Buscar nome da conta ou código..." oninput="setSCanQuery(this.value)">
+              ${sCanQuery ? `<button type="button" class="btn-xs" onclick="setSCanQuery('')">✕ Limpar busca</button>` : ""}
+            </div>
+            <div class="slista-pills-row">
+              <div class="slista-pill-grp">
+                <span class="slista-grp-lbl">Situação:</span>
+                ${pill("todas", `Todas (${can.contas.length})`)}
+                ${pill("deve", `Com Débito (${nDeve})`, nDeve > 0 ? "er-pill" : "")}
+                ${pill("emdia", `Em Dia / Crédito (${nEmDia})`)}
+              </div>
+            </div>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Conta / Participante</th>
+                  <th>Modalidade</th>
+                  <th class="num">Consumido</th>
+                  <th class="num">Pago / Recarga</th>
+                  <th class="num">Saldo / Deve</th>
+                  <th>Situação</th>
+                  <th style="width:155px;text-align:center;">Ação</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filtrados.length ? filtrados.map(c => {
+                  const rowCls = c.deve > 0.01 ? "s-row-atr" : "s-row-ok";
+                  const sitBadge = c.deve > 0.01
+                    ? `<span class="badge b-red">Deve ${fmt(c.deve)}</span>`
+                    : (c.cred > 0.01 ? `<span class="badge b-ok">Crédito ${fmt(c.cred)}</span>` : '<span class="badge b-ok">Quitada</span>');
+                  return `
+                    <tr class="s-row-click ${rowCls}" onclick="abrirBaixaCanHub('${esc(c.id)}')">
+                      <td><span class="s-part-name">${esc(c.nome)}</span> <span style="font-size:11px;color:var(--mu);">(${esc(c.id)})</span></td>
+                      <td>${c.modo === "prepago" ? "Pré-pago" : "Fiado / Pós-pago"}</td>
+                      <td class="num">${fmt(c.consumido)}</td>
+                      <td class="num" style="color:var(--ok);font-weight:700;">${fmt(c.pago)}</td>
+                      <td class="num" style="color:${c.deve > 0.01 ? "var(--er)" : "var(--ok)"};font-weight:800;">${c.deve > 0.01 ? "-" + fmt(c.deve) : fmt(c.cred)}</td>
+                      <td>${sitBadge}</td>
+                      <td style="text-align:center;"><button type="button" class="btn-xs" style="${c.deve > 0.01 ? "background:#d97706;color:#fff;border-color:#d97706;font-weight:700;" : ""}" onclick="event.stopPropagation();abrirBaixaCanHub('${esc(c.id)}')">💰 Receber / Recarga</button></td>
+                    </tr>
+                  `;
+                }).join("") : `<tr><td colspan="7" style="text-align:center;color:var(--mu);padding:18px;">Nenhuma conta da Cantina encontrada neste filtro.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    window.abrirBaixaCanHub = function(contaId) {
+      const can = calcCantinaResumoHub();
+      const c = can.contas.find(x => x.id === contaId);
+      if (!c) return;
+      document.getElementById("bcanId").value = contaId;
+      document.getElementById("bcanTitulo").textContent = `🍔 Cantina: ${c.nome}`;
+      document.getElementById("bcanResumo").innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;">
+          <span>Consumido: <strong>${fmt(c.consumido)}</strong></span>
+          <span>Pago: <strong style="color:var(--ok);">${fmt(c.pago)}</strong></span>
+          <span>${c.deve > 0.01 ? `Deve: <strong style="color:var(--er);">${fmt(c.deve)}</strong>` : `Crédito: <strong style="color:var(--ok);">${fmt(c.cred)}</strong>`}</span>
+        </div>
+      `;
+      document.getElementById("bcanVal").value = c.deve > 0.01 ? c.deve.toFixed(2) : "";
+      document.getElementById("bcanObs").value = "";
+
+      const movs = c.movs.slice(0, 15);
+      document.getElementById("bcanHist").innerHTML = `
+        <strong style="font-size:13px;">Últimas movimentações (${c.movs.length})</strong>
+        ${movs.length ? `
+          <div style="overflow-x:auto;margin-top:6px;">
+            <table>
+              <thead><tr><th>Data/Hora</th><th>Tipo</th><th>Descrição</th><th class="num">Valor</th><th></th></tr></thead>
+              <tbody>
+                ${movs.map(mv => `
+                  <tr>
+                    <td style="font-size:11.5px;">${esc(mv.dataHora || "-")}</td>
+                    <td>${mv.tipo === "pagamento" ? '<span class="badge b-ok">Pagamento</span>' : '<span class="badge b-mu">Consumo</span>'}</td>
+                    <td style="font-size:12px;">${esc(mv.descricao || "-")} ${mv.forma ? `<span style="color:var(--mu);">(${esc(mv.forma)})</span>` : ""}</td>
+                    <td class="num" style="color:${mv.tipo === "pagamento" ? "var(--ok)" : "var(--tx)"};font-weight:700;">${mv.tipo === "pagamento" ? "+" : "-"}${fmt(mv.vTot || mv.valor)}</td>
+                    <td>${mv.tipo === "pagamento" ? `<button type="button" class="btn-xs" style="color:var(--er);" onclick="excluirMovCanHub('${esc(mv.id)}','${esc(contaId)}')">Excluir</button>` : ""}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        ` : `<div style="font-size:12px;color:var(--mu);margin-top:4px;">Sem movimentações ainda.</div>`}
+      `;
+      document.getElementById("modalBaixaCan").hidden = false;
+    };
+
+    window.excluirMovCanHub = async function(movId, contaId) {
+      if (!confirm("Excluir este pagamento/recarga registrado na Cantina?")) return;
+      try {
+        const { error } = await sb.from("config").delete().eq("id", movId);
+        if (error) throw error;
+        await carregarTudo();
+        window.abrirBaixaCanHub(contaId);
+      } catch (err) {
+        alert("Erro ao excluir lançamento da Cantina: " + (err.message || err));
+      }
+    };
+
+    const formBaixaCanEl = document.getElementById("formBaixaCan");
+    if (formBaixaCanEl) {
+      formBaixaCanEl.addEventListener("submit", async function(e) {
+        e.preventDefault();
+        if (!sb || !navigator.onLine) return alert("Conecte-se à internet para salvar.");
+        const contaId = document.getElementById("bcanId").value;
+        const forma = document.getElementById("bcanForma").value;
+        const val = R(parseFloat(document.getElementById("bcanVal").value));
+        const obs = document.getElementById("bcanObs").value.trim();
+        if (!(val > 0)) return alert("Informe um valor válido.");
+        const acc = dbData.configMap["cnt-acc-" + contaId] || {};
+        const mid = "M_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+        const dados = {
+          id: mid,
+          contaId,
+          tipo: "pagamento",
+          referencia: acc.nome || contaId,
+          descricao: obs || "Pagamento / Recarga (Hub Tesouraria)",
+          forma,
+          valor: val,
+          centId: 0,
+          dataHora: new Date().toLocaleString("pt-BR"),
+          operador: operador || "Tesouraria",
+          ts: Date.now()
+        };
+        try {
+          const { error } = await sb.from("config").upsert({ id: "cnt-mov-" + mid, dados, updated_at: new Date().toISOString() });
+          if (error) throw error;
+          document.getElementById("modalBaixaCan").hidden = true;
+          await carregarTudo();
+          alert("Recebimento registrado na Cantina!");
+        } catch (err) {
+          alert("Erro ao salvar na Cantina: " + (err.message || err));
+        }
+      });
+    }
+
 
     window.setSListaFiltro = function(f) { sListaFiltro = f; renderModoSimples(processarConsolidado()); };
     window.setSListaModo = function(m) { sListaModo = m === "lista" ? "lista" : "planilha"; renderModoSimples(processarConsolidado()); };
@@ -7206,6 +7532,7 @@ Documento agregado em conformidade com a LGPD (Lei nº 13.709/2018)`, { x: 0.7, 
     };
 
     const TES_DEF_EMAIL = "ibcttesouraria@gmail.com";
+    const TES_DEF_WA = "(61) 8527-0362";
     const fmtEmailTes = e => {
       const s = String(e || "").trim() || TES_DEF_EMAIL;
       return /^ibcttesouraria@gmail\.com$/i.test(s) ? "Tesouraria IBCT <ibcttesouraria@gmail.com>" : s;
