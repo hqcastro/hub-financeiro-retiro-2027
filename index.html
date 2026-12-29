@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v77 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v78 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -922,7 +922,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v77 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v77</strong> (28/12/2026 · <code>hub-financeiro-retiro-2027-v77-2026-12-28</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v78 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v78</strong> (28/12/2026 · <code>hub-financeiro-retiro-2027-v78-2026-12-28</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a></div>
   </footer>
 
@@ -2912,7 +2912,12 @@
       const valoresTipicosIns = [565, 282.5, 188.33, 145, 72.5];
 
       const _extratoMDY = detectExtratoMDY(concState.rawRows, map.data);
+      const rawDatas = [];
       concState.rawRows.forEach((row, idx) => {
+        if (map.data >= 0 && String(row[map.data] || "").trim()) {
+          const _dtRaw = parseDataISO(row[map.data], _extratoMDY);
+          if (/^\d{4}-\d{2}-\d{2}$/.test(_dtRaw)) rawDatas.push(_dtRaw);
+        }
         const rawVal = map.valor >= 0 ? row[map.valor] : "";
         const val = parseValorExtrato(rawVal);
         const tipoTxt = map.tipo >= 0 ? normConc(row[map.tipo]) : "";
@@ -3155,6 +3160,8 @@
         });
       });
 
+      rawDatas.sort();
+      concState.periodoExtrato = rawDatas.length ? { ini: rawDatas[0], fim: rawDatas[rawDatas.length - 1] } : null;
       concState.items = items;
       concState.ignoredDebits = ignoredDebits;
       concState.simResult = null;
@@ -3730,9 +3737,11 @@
       const dp = rows.filter(r => r.status === "dup");
       const fr = rows.filter(r => r.status === "fora");
       const filterLabel = getConcFilterLabel();
-      const datas = rows.map(r => r.dataIso).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
-      const periodo = datas.length
-        ? (datas[0] === datas[datas.length - 1] ? fmtDataBR(datas[0]) : `${fmtDataBR(datas[0])} a ${fmtDataBR(datas[datas.length - 1])}`)
+      const datasAll = concState.periodoExtrato
+        ? [concState.periodoExtrato.ini, concState.periodoExtrato.fim]
+        : (concState.items.length ? concState.items : rows).map(r => r.dataIso).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+      const periodo = datasAll.length
+        ? (datasAll[0] === datasAll[datasAll.length - 1] ? fmtDataBR(datasAll[0]) : `${fmtDataBR(datasAll[0])} a ${fmtDataBR(datasAll[datasAll.length - 1])}`)
         : "—";
 
       const totalExtrato = (concState.rawRows && concState.rawRows.length) ? concState.rawRows.length : concState.items.length;
@@ -3877,7 +3886,7 @@
         didDrawPage: (d) => {
           doc.setFontSize(8);
           doc.setTextColor(120, 120, 120);
-          doc.text(`Hub Financeiro v77 (IBCT) · Gerado em ${new Date().toLocaleString("pt-BR")} · Página ${d.pageNumber}`, 12, 203);
+          doc.text(`Hub Financeiro v78 (IBCT) · Gerado em ${new Date().toLocaleString("pt-BR")} · Página ${d.pageNumber}`, 12, 203);
         }
       });
 
