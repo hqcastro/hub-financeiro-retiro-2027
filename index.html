@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Hub Financeiro v78 — Retiro Espiritual 2027 (IBCT)</title>
+  <title>Hub Financeiro v79 — Retiro Espiritual 2027 (IBCT)</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg?v=29" type="image/svg+xml">
   <meta name="theme-color" content="#6A1609">
@@ -922,7 +922,7 @@
   </div>
 
   <footer class="app-footer">
-    <div><strong>Hub Financeiro v78 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v78</strong> (28/12/2026 · <code>hub-financeiro-retiro-2027-v78-2026-12-28</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
+    <div><strong>Hub Financeiro v79 — Retiro Espiritual 2027 (IBCT)</strong> · Versão: <strong>v79</strong> (31/12/2026 · <code>hub-financeiro-retiro-2027-v79-2026-12-31</code>) · <button type="button" id="btnLimparCache" class="btn-xs">🧹 Limpar Cache Local</button></div>
     <div><b>URL:</b> <a href="https://financeiro-retiro.ibct.org.br/" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">https://financeiro-retiro.ibct.org.br/</a></div>
   </footer>
 
@@ -1500,6 +1500,7 @@
     let sListaModo = "planilha"; // "planilha" | "lista"
     const sPlanilhaDraft = {}; // famId -> { checked, val, forma, data, obs }
     let sListaQuery = "";
+    const sListaSel = new Set();
     let nfFilter = "todas";
 
     let dbData = {
@@ -3886,7 +3887,7 @@
         didDrawPage: (d) => {
           doc.setFontSize(8);
           doc.setTextColor(120, 120, 120);
-          doc.text(`Hub Financeiro v78 (IBCT) · Gerado em ${new Date().toLocaleString("pt-BR")} · Página ${d.pageNumber}`, 12, 203);
+          doc.text(`Hub Financeiro v79 (IBCT) · Gerado em ${new Date().toLocaleString("pt-BR")} · Página ${d.pageNumber}`, 12, 203);
         }
       });
 
@@ -4984,10 +4985,34 @@
       });
       const totalLotePlan = R(marcadosPlan.reduce((a, r) => a + (parseFloat(sPlanilhaDraft[r.id].val) || 0), 0));
 
+      const nFiltFam = rowsFilt.filter(r => r.tipo === "Família").length;
+      const nFiltInd = rowsFilt.filter(r => r.tipo === "Individual").length;
+      const filtTot = R(rowsFilt.reduce((a, r) => a + r.tot, 0));
+      const filtPago = R(rowsFilt.reduce((a, r) => a + r.pago, 0));
+      const filtSaldo = R(rowsFilt.reduce((a, r) => a + Math.max(0, r.saldo), 0));
+      const filtOpen = rowsFilt.filter(r => r.saldo > 0.01);
+      const spAllOpenChecked = filtOpen.length > 0 && filtOpen.every(r => sPlanilhaDraft[r.id] && sPlanilhaDraft[r.id].checked);
+      const spSelList = rowsFilt.filter(r => r.saldo > 0.01 && sPlanilhaDraft[r.id] && sPlanilhaDraft[r.id].checked);
+      const spSelFam = spSelList.filter(r => r.tipo === "Família").length;
+      const spSelInd = spSelList.filter(r => r.tipo === "Individual").length;
+      const slSelList = rowsFilt.filter(r => sListaSel.has(r.id));
+      const slSelFam = slSelList.filter(r => r.tipo === "Família").length;
+      const slSelInd = slSelList.filter(r => r.tipo === "Individual").length;
+      const slSelTot = R(slSelList.reduce((a, r) => a + r.tot, 0));
+      const slSelPago = R(slSelList.reduce((a, r) => a + r.pago, 0));
+      const slSelSaldo = R(slSelList.reduce((a, r) => a + Math.max(0, r.saldo), 0));
+      const slAllChecked = rowsFilt.length > 0 && rowsFilt.every(r => sListaSel.has(r.id));
+      const hasSListaFilter = !!(sListaQuery.trim() || sListaFiltro !== "todas" || sListaSel.size > 0);
+      const sListaResumoHtml = `
+        <div style="margin:8px 0 10px;padding:9px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;">
+          <div style="font-size:12.5px;"><strong>📊 Resultado da pesquisa:</strong> <strong>${rowsFilt.length}</strong> inscrição(ões) &rarr; <span class="badge" style="background:rgba(23,92,211,.12);color:#175cd3;">👨‍👩‍👧 ${nFiltFam} Família(s)</span> <span class="badge" style="background:rgba(13,148,136,.12);color:#0f766e;">👤 ${nFiltInd} Individual(is)</span></div>
+          <div style="font-size:12px;display:flex;flex-wrap:wrap;gap:10px;"><span>Previsto: <strong>${fmt(filtTot)}</strong></span><span>Pago: <strong style="color:var(--ok);">${fmt(filtPago)}</strong></span><span>Saldo: <strong style="color:${filtSaldo > 0.01 ? "var(--er)" : "var(--ok)"};">${fmt(filtSaldo)}</strong></span></div>
+        </div>
+      `;
       const spActionBar = sListaModo === "planilha" ? `
         <div class="sp-bar">
           <div style="font-size:12.5px;color:#14532d;">
-            <strong>📊 Lançamento em Planilha:</strong> <strong id="spCountLbl">${marcadosPlan.length}</strong> linha(s) pronta(s) · Total a gravar: <strong id="spTotalLbl">${fmt(totalLotePlan)}</strong>
+            <strong>📊 Lançamento em Planilha:</strong> <strong id="spCountLbl">${marcadosPlan.length}</strong> linha(s) pronta(s) (<span id="spSelBreakdown">${spSelFam} Família(s) · ${spSelInd} Individual(is)</span>) · Total a gravar: <strong id="spTotalLbl">${fmt(totalLotePlan)}</strong>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn btn-sec" style="padding:6px 11px;font-size:12px;" onclick="limparPlanilhaSimples()">🧹 Limpar Células</button>
@@ -5010,7 +5035,7 @@
                 <th colspan="5" class="sp-grp-lanc">Lançamento na Planilha (Editável)</th>
               </tr>
               <tr class="sp-col-row">
-                <th style="width:36px;text-align:center;">✓</th>
+                <th style="width:36px;text-align:center;"><input type="checkbox" id="spChkAll" ${spAllOpenChecked ? "checked" : ""} onchange="onSpChkAll(this.checked)" title="Marcar / desmarcar todas as inscrições em aberto da pesquisa"></th>
                 <th>Código</th>
                 <th>Nome / Responsável</th>
                 <th class="num">Total Devido</th>
@@ -5084,13 +5109,24 @@
           </table>
         </div>
         ${spActionBar}
+        <div style="display:flex;justify-content:flex-end;margin-top:8px;"><button type="button" class="btn-xs" onclick="resetSListaSearch(true)">↩️ Voltar à pesquisa inicial / Nova pesquisa</button></div>
       `;
 
       const listaClassicHtml = `
+        ${slSelList.length ? `
+          <div style="margin-bottom:10px;padding:9px 12px;border-radius:10px;border-left:4px solid var(--pr);background:rgba(23,92,211,.07);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;">
+            <div style="font-size:12.5px;"><strong>☑️ Selecionados (${slSelList.length}):</strong> <strong>${slSelFam}</strong> Família(s) · <strong>${slSelInd}</strong> Individual(is) &nbsp;|&nbsp; Total: <strong>${fmt(slSelTot)}</strong> · Pago: <strong style="color:var(--ok);">${fmt(slSelPago)}</strong> · Saldo: <strong style="color:var(--er);">${fmt(slSelSaldo)}</strong></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              ${slSelList.length === 1 ? `<button type="button" class="btn-xs" style="background:#0d9488;color:#fff;border-color:#0d9488;font-weight:700;" onclick="abrirBaixaSimples('${esc(slSelList[0].id)}')">💰 Dar Baixa em ${esc(slSelList[0].id)}</button>` : ""}
+              <button type="button" class="btn-xs" onclick="limparSelListaCompacta()">Limpar seleção</button>
+            </div>
+          </div>
+        ` : ""}
         <div style="overflow-x:auto;">
           <table>
             <thead>
               <tr>
+                <th style="width:34px;text-align:center;"><input type="checkbox" id="slChkAll" ${slAllChecked ? "checked" : ""} onchange="onSlChkAll(this.checked)" title="Selecionar todos da pesquisa"></th>
                 <th>Código</th>
                 <th>Nome / Responsável</th>
                 <th>Tipo</th>
@@ -5103,10 +5139,12 @@
             </thead>
             <tbody>
               ${rowsFilt.length ? rowsFilt.map(r => {
+                const isSel = sListaSel.has(r.id);
                 const rowCls = r.sit === "Em atraso" ? "s-row-atr" : ((r.sit === "Quitado" || r.sit === "Parcial") ? "s-row-ok" : "");
                 const saldoClr = r.sit === "Em atraso" ? "var(--er)" : (r.saldo > 0.01 ? "var(--wn)" : "var(--ok)");
                 return `
-                <tr class="s-row-click ${rowCls}" onclick="abrirBaixaSimples('${esc(r.id)}')">
+                <tr class="s-row-click ${rowCls}" style="${isSel ? "background:rgba(23,92,211,.08);" : ""}" onclick="abrirBaixaSimples('${esc(r.id)}')">
+                  <td style="text-align:center;" onclick="event.stopPropagation()"><input type="checkbox" class="sl-chk" ${isSel ? "checked" : ""} onchange="onSlChkChange('${esc(r.id)}', this.checked)"></td>
                   <td><strong class="s-part-name">${esc(r.id)}</strong></td>
                   <td><span class="s-part-name">${esc(r.resp)}</span>${(r.padrinhoNome || r.padrinhoTel) ? `<div style="font-size:11.5px;color:#0f766e;font-weight:600;">🤝 Padrinho: ${esc(r.padrinhoNome || r.padrinhoTel)}</div>` : ""}</td>
                   <td>${esc(r.tipo)}</td>
@@ -5117,10 +5155,11 @@
                   <td><button type="button" class="btn-xs" style="background:${r.saldo > 0.01 ? "#0d9488;color:#fff;border-color:#0d9488;font-weight:700;" : ""}" onclick="event.stopPropagation();abrirBaixaSimples('${esc(r.id)}')">${r.saldo > 0.01 ? "💰 Dar Baixa" : "👁 Detalhes"}</button></td>
                 </tr>
               `;
-              }).join("") : `<tr><td colspan="8" style="color:var(--mu);text-align:center;padding:18px;">Nenhuma inscrição encontrada para este filtro.</td></tr>`}
+              }).join("") : `<tr><td colspan="9" style="color:var(--mu);text-align:center;padding:18px;">Nenhuma inscrição encontrada para este filtro.</td></tr>`}
             </tbody>
           </table>
         </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:8px;"><button type="button" class="btn-xs" onclick="resetSListaSearch(true)">↩️ Voltar à pesquisa inicial / Nova pesquisa</button></div>
       `;
 
       document.getElementById("tab-s-lista").innerHTML = `
@@ -5159,7 +5198,7 @@
           <div class="slista-filter-box">
             <div class="slista-search-row">
               <input type="search" id="sListaSearch" value="${esc(sListaQuery)}" placeholder="🔍 Buscar participante, responsável, padrinho ou código (ex.: Ana, FAM-001)..." oninput="setSListaQuery(this.value)">
-              ${sListaQuery ? `<button type="button" class="btn-xs" onclick="setSListaQuery('')">✕ Limpar busca</button>` : ""}
+              ${hasSListaFilter ? `<button type="button" class="btn-xs" onclick="resetSListaSearch(true)">↩️ Nova pesquisa / Limpar</button>` : ""}
             </div>
             <div class="slista-pills-row">
               <div class="slista-pill-grp">
@@ -5176,6 +5215,7 @@
               </div>
             </div>
           </div>
+          ${sListaResumoHtml}
           ${sListaModo === "planilha" ? spTableHtml : listaClassicHtml}
         </div>
       `;
@@ -5637,11 +5677,89 @@
       });
       document.querySelectorAll("#spCountLbl").forEach(el => { el.textContent = String(qtd); });
       document.querySelectorAll("#spTotalLbl").forEach(el => { el.textContent = fmt(tot); });
+      let famQ = 0, indQ = 0;
+      const cons = processarConsolidado();
+      const mapTipo = {};
+      (cons.familias || []).forEach(x => { mapTipo[x.id] = x.tipo; });
+      Object.entries(sPlanilhaDraft).forEach(([fid, dr]) => {
+        if (dr && dr.checked && parseFloat(dr.val) > 0) {
+          if (mapTipo[fid] === "Individual") indQ++; else famQ++;
+        }
+      });
+      document.querySelectorAll("#spSelBreakdown").forEach(el => { el.textContent = `${famQ} Família(s) · ${indQ} Individual(is)`; });
       document.querySelectorAll("#btnSalvarLotePlan").forEach(btn => {
         btn.disabled = qtd === 0;
         btn.textContent = `💾 Salvar Lote Marcado (${qtd})`;
       });
     }
+
+    window.onSpChkAll = function(checked) {
+      const cons = processarConsolidado();
+      const qNorm = sListaQuery.trim().toLowerCase();
+      (cons.familias || []).forEach(f => {
+        const d = f.dados || {};
+        const pags = dbData.pagamentos.filter(p => p.fam === f.id);
+        const c = calcFamilia(d, pags);
+        if (c.saldo <= 0.01) return;
+        const tipo = (d.tipo === "I" || (Array.isArray(d.membros) && d.membros.length === 1)) ? "Individual" : "Família";
+        const atr = R(c.cron.filter(k => k.atrasado).reduce((a, k) => a + k.sd, 0));
+        if (sListaFiltro === "pend" && c.saldo <= 0.01) return;
+        if (sListaFiltro === "atr" && atr <= 0.01) return;
+        if (sListaFiltro === "quit" && c.saldo > 0.01) return;
+        if (sListaFiltro === "fam" && tipo !== "Família") return;
+        if (sListaFiltro === "ind" && tipo !== "Individual") return;
+        const resp = d.resp || f.id, pad = d.padrinhoNome || "";
+        if (qNorm && !f.id.toLowerCase().includes(qNorm) && !resp.toLowerCase().includes(qNorm) && !pad.toLowerCase().includes(qNorm)) return;
+        const abertas = c.cron.filter(k => k.sd > 0.01);
+        const proxVal = abertas.length ? R(abertas[0].sd) : R(c.saldo);
+        if (!sPlanilhaDraft[f.id]) sPlanilhaDraft[f.id] = { checked: false, val: "", forma: "PIX à Vista", data: new Date().toISOString().slice(0, 10), obs: "" };
+        sPlanilhaDraft[f.id].checked = !!checked;
+        if (checked && !(parseFloat(sPlanilhaDraft[f.id].val) > 0) && proxVal > 0) sPlanilhaDraft[f.id].val = Number(proxVal).toFixed(2);
+      });
+      renderModoSimples(cons);
+    };
+
+    window.onSlChkChange = function(famId, checked) {
+      if (checked) sListaSel.add(famId); else sListaSel.delete(famId);
+      renderModoSimples(processarConsolidado());
+    };
+
+    window.onSlChkAll = function(checked) {
+      const cons = processarConsolidado();
+      const qNorm = sListaQuery.trim().toLowerCase();
+      (cons.familias || []).forEach(f => {
+        const d = f.dados || {};
+        const pags = dbData.pagamentos.filter(p => p.fam === f.id);
+        const c = calcFamilia(d, pags);
+        const tipo = (d.tipo === "I" || (Array.isArray(d.membros) && d.membros.length === 1)) ? "Individual" : "Família";
+        const atr = R(c.cron.filter(k => k.atrasado).reduce((a, k) => a + k.sd, 0));
+        if (sListaFiltro === "pend" && c.saldo <= 0.01) return;
+        if (sListaFiltro === "atr" && atr <= 0.01) return;
+        if (sListaFiltro === "quit" && c.saldo > 0.01) return;
+        if (sListaFiltro === "fam" && tipo !== "Família") return;
+        if (sListaFiltro === "ind" && tipo !== "Individual") return;
+        const resp = d.resp || f.id, pad = d.padrinhoNome || "";
+        if (qNorm && !f.id.toLowerCase().includes(qNorm) && !resp.toLowerCase().includes(qNorm) && !pad.toLowerCase().includes(qNorm)) return;
+        if (checked) sListaSel.add(f.id); else sListaSel.delete(f.id);
+      });
+      renderModoSimples(cons);
+    };
+
+    window.limparSelListaCompacta = function() {
+      sListaSel.clear();
+      renderModoSimples(processarConsolidado());
+    };
+
+    window.resetSListaSearch = function(focusInput = true) {
+      sListaQuery = "";
+      sListaFiltro = "todas";
+      sListaSel.clear();
+      renderModoSimples(processarConsolidado());
+      if (focusInput) {
+        const inp = document.getElementById("sListaSearch");
+        if (inp) { inp.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => inp.focus(), 120); }
+      }
+    };
 
     window.onSpChkChange = function(famId, checked, proxVal) {
       if (!sPlanilhaDraft[famId]) return;
